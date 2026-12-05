@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { GridConfigs } from '../../models/configs/grid-configs';
+import { DEFAULT_GRID_ROW_HEIGHT, GridConfigs } from '../../models/configs/grid-configs';
 
 @Injectable()
 export class GridConfigsProvider<TGridConfigs extends GridConfigs = GridConfigs> {
@@ -21,8 +21,9 @@ export class GridConfigsProvider<TGridConfigs extends GridConfigs = GridConfigs>
     this._configs = {
       loadingDisplayText: 'Loading...',
       messageOnEmpty: 'No results',
+      messageOnFailed: 'The records could not be loaded.',
       recordBlockSize: 100,
-      rowHeight: 41.6,
+      rowHeight: DEFAULT_GRID_ROW_HEIGHT,
       rowsToDisplay: 6,
     } as TGridConfigs;
   }

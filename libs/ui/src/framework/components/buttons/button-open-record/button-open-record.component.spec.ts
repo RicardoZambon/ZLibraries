@@ -11,6 +11,7 @@ describe('ButtonOpenRecordComponent — navigation logic', () => {
   let mockTabService: { navigateCurrentTab: jest.Mock };
   let mockRouter: { url: string };
   let mockDataGridDataset: {
+    rowActivated: Subject<any>;
     selectedRowsChanged: Subject<any>;
     selectedRowKeys: string[];
     getRowID: jest.Mock;
@@ -28,6 +29,7 @@ describe('ButtonOpenRecordComponent — navigation logic', () => {
       url: '/contracts',
     };
     mockDataGridDataset = {
+      rowActivated: new Subject(),
       selectedRowsChanged: new Subject(),
       selectedRowKeys: [],
       getRowID: jest.fn(),

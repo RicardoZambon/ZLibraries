@@ -1,0 +1,62 @@
+@reference '../../../styles/theme.css';
+
+:host {
+  @apply block;
+}
+
+/* Matches lib-form-input: same border, radius, padding and focus ring. */
+.number-input-container {
+  @apply flex w-full items-stretch shadow-xs border;
+  border-color: var(--color-line-strong);
+  border-radius: var(--radius-field);
+  background-color: var(--color-surface-solid);
+  transition-property: border-color, box-shadow;
+  transition-duration: var(--duration-instant);
+
+  &:focus-within {
+    @apply ring-[length:var(--focus-ring-width)];
+    --tw-ring-color: var(--color-focus-ring);
+  }
+
+  /* A touched control with errors turns red, as lib-form-input does, without binding `invalid`. */
+  :host(.ng-invalid.ng-touched) &,
+  &.invalid {
+    border-color: var(--color-danger);
+
+    &:focus-within {
+      --tw-ring-color: var(--color-danger);
+    }
+  }
+
+  &.disabled,
+  &.read-only {
+    background-color: var(--color-surface-inset);
+  }
+}
+
+/* Zero width, then grow, so the native input's own width does not set the field's smallest size. */
+.number-field {
+  @apply w-0 min-w-0 flex-1 border-0 bg-transparent px-2 py-1 text-right;
+  color: var(--color-content-primary);
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+
+  &:focus,
+  &:focus-visible {
+    @apply outline-hidden;
+    box-shadow: none;
+  }
+}
+
+.affix {
+  @apply inline-flex shrink-0 items-center px-2 select-none;
+  color: var(--color-content-secondary);
+}
+
+.prefix {
+  @apply pr-0;
+}
+
+.suffix {
+  @apply pl-0;
+}

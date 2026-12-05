@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { DataGridDataset } from '../../services/datasets/data-grid.dataset';
 import { OnPushRender, renderUnderOnPush } from '../../../testing';
@@ -45,6 +46,7 @@ describe(`${DataGridRowComponent.name} under an OnPush ancestor`, () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideTranslateService(),
         {
           provide: DataGridDataset,
           useValue: {
