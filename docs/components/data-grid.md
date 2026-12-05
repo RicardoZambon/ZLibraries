@@ -103,8 +103,12 @@ The props that go with them:
 Empty values (`null`, `undefined`, `''`) show an empty cell. A value the type cannot read, such as
 text in a number column, shows as it is.
 
-Set `trueText` and `falseText` on every boolean column. Without them a screen reader hears nothing
-for the cell, and a false value looks the same as an empty one.
+A boolean cell always gives screen readers a text. Without `trueText` and `falseText` it uses the
+grid settings `booleanTrueText` and `booleanFalseText`: "Yes" and "No" in the library, the
+`Grid-Yes` and `Grid-No` keys with the framework's provider. Set the column's own texts when a plain
+yes or no is not clear enough. On screen, a false value and an empty one both show no check.
+
+In a `utc` column, a date with no time, such as `2026-12-05`, is a calendar day and is not shifted.
 
 ### Loading and paging
 
@@ -143,11 +147,15 @@ constructor() {
 | `hideBorders`       | Drops the outline and rounded corner, for a grid inside its own card.    |
 | `showTotalRows`     | Shows the total number of records under the rows. Default `false`.       |
 | `totalRowsText`     | The total's text, with a `{{ count }}` placeholder. See below.           |
+| `totalRowText`      | The same text for a total of exactly 1.                                  |
+| `booleanTrueText`   | Screen-reader text of a true boolean cell. Default "Yes".                |
+| `booleanFalseText`  | Screen-reader text of a false boolean cell. Default "No".                |
 
 The total shows only when `getData` returns `{ items, totalRows }`. A plain array has no total, so
-nothing shows. The count is formatted in the application's language. `totalRowsText` is a
-translation key or plain text. The library default is `{{ count }} records`; the framework's
-provider uses the `Grid-TotalRows` key.
+nothing shows. The count is formatted in the application's language. `totalRowsText` and
+`totalRowText` are translation keys or plain text. The library defaults are `{{ count }} records`
+and `{{ count }} record`; the framework's provider uses the `Grid-TotalRows` and `Grid-TotalRow`
+keys.
 
 The status texts are `messageOnEmpty`, `messageOnFailed`, `messageOnLazyLoad` and
 `loadingDisplayText`. They go through the translation pipe, so they may be keys or plain text. The

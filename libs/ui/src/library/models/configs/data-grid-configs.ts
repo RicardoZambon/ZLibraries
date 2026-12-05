@@ -39,4 +39,13 @@ export type DataGridConfigs = GridConfigs & {
    * formatted in the application's language. Defaults to `{{ count }} records`.
    */
   totalRowsText?: string;
+  /** The footer text when the total is exactly 1. Defaults to `{{ count }} record`. */
+  totalRowText?: string;
+  /**
+   * Hidden text a boolean cell gives screen readers for a true value, when its column sets no
+   * `trueText`. A translation key or plain text. Defaults to `Yes`.
+   */
+  booleanTrueText?: string;
+  /** The same for a false value, when the column sets no `falseText`. Defaults to `No`. */
+  booleanFalseText?: string;
 };

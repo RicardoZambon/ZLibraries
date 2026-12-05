@@ -24,6 +24,9 @@ export class FrameworkGridConfigsProvider extends DataGridConfigsProvider {
       selectAllText: 'Grid-SelectAll',
       selectRowText: 'Grid-SelectRow',
       totalRowsText: 'Grid-TotalRows',
+      totalRowText: 'Grid-TotalRow',
+      booleanTrueText: 'Grid-Yes',
+      booleanFalseText: 'Grid-No',
     } as DataGridConfigs);
   }
   //#endregion

@@ -113,6 +113,18 @@ describe('formatGridCellValue', () => {
       }
     });
 
+    it('keeps a date-only value on its day in a utc column, west of Greenwich too', () => {
+      const original: string | undefined = process.env['TZ'];
+      process.env['TZ'] = 'America/Sao_Paulo';
+      try {
+        expect(cellText('2026-12-05', { type: 'date', utc: true }, 'pt-BR')).toBe('05/12/2026');
+        // A value with a time is still shifted: 02:00 UTC is 23:00 the day before in Brazil.
+        expect(cellText('2026-12-05T02:00:00', { type: 'date', utc: true }, 'pt-BR')).toBe('04/12/2026');
+      } finally {
+        process.env['TZ'] = original;
+      }
+    });
+
     it('falls back to the raw text for a value that is not a date', () => {
       expect(cellText('not a date', { type: 'date' }, 'pt-BR')).toBe('not a date');
       expect(cellText('not a date', { type: 'datetime', utc: true }, 'en-US')).toBe('not a date');
@@ -131,7 +143,15 @@ describe('formatGridCellValue', () => {
       expect(cell(false, column)).toEqual({ kind: 'boolean', text: 'Paid-No', translate: true, checked: false });
     });
 
-    it('gives no hidden text when the column names none', () => {
+    it('uses the grid defaults when the column names no texts, and the column texts when it does', () => {
+      const defaults = { trueText: 'Grid-Yes', falseText: 'Grid-No' };
+      const bare: IGridColumn = { field: 'value', headerName: 'Value', type: 'boolean' };
+      expect(formatGridCellValue(true, bare, 'en-US', defaults).text).toBe('Grid-Yes');
+      expect(formatGridCellValue(false, bare, 'en-US', defaults).text).toBe('Grid-No');
+      expect(formatGridCellValue(true, { ...bare, trueText: 'Paid-Yes' }, 'en-US', defaults).text).toBe('Paid-Yes');
+    });
+
+    it('gives no hidden text when neither the column nor the defaults name one', () => {
       expect(cell(true, { type: 'boolean' })).toEqual({ kind: 'boolean', text: '', translate: false, checked: true });
     });
 

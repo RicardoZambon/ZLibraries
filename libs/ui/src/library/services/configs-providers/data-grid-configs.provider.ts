@@ -26,6 +26,9 @@ export class DataGridConfigsProvider extends GridConfigsProvider<DataGridConfigs
       selectRowText: 'Select row',
       showTotalRows: false,
       totalRowsText: '{{ count }} records',
+      totalRowText: '{{ count }} record',
+      booleanTrueText: 'Yes',
+      booleanFalseText: 'No',
     } as DataGridConfigs;
   }
   //#endregion
