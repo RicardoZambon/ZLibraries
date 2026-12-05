@@ -377,8 +377,8 @@ keeps the pattern simple while virtual scrolling adds and removes rows.
 ### Focus
 
 The grid is one Tab stop. Only one row has `tabindex="0"`: the focused row, or the first row when
-no row is focused. Every other row has `tabindex="-1"`. Tab moves into the grid on that row, and the
-next Tab leaves the grid.
+no row is focused. Every other row has `tabindex="-1"`. Tab moves into the grid on that row, then
+to that row's action buttons, if it has any, and the next Tab leaves the grid.
 
 The column chooser button is a Tab stop of its own, before the header. It sits outside the grid
 element, because a row holds only cells. It has `aria-haspopup="dialog"` and `aria-expanded`. The
@@ -395,10 +395,10 @@ goes back to the first row. The focus itself does not move.
 
 The focused row shows a ring in `--color-focus-ring` when it was reached with the keyboard.
 
-Controls inside a row, the row checkbox and the action buttons, have `tabindex="-1"`. Tab does not
-stop on them. Keyboard users select with Space on the row and open with Enter. Row actions have no
-key; offer the same action elsewhere, such as a toolbar button that works on the focused or
-selected row. A control a cell template adds keeps its own Tab stop unless you give it
+The row checkbox has `tabindex="-1"`: keyboard users select with Space on the row and open with
+Enter. The action buttons are Tab stops in the tabbable row only, so a keyboard user moves to a row
+with the arrow keys, then presses Tab to reach its actions. In the other rows they have
+`tabindex="-1"`. A control a cell template adds keeps its own Tab stop unless you give it
 `tabindex="-1"`. The select-all checkbox in the header stays in the Tab order.
 
 ### Keys

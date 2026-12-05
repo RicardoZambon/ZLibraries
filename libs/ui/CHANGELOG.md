@@ -37,7 +37,7 @@ packages are listed under [Package history](#package-history) at the end.
 ### Changed
 
 - In framework list views, a double click on a row now opens the record, the same way the Open button (`framework-button-open-record`) does. Screens with an Open button get it with no change. Set the new `openOnDoubleClick` grid setting to `false` to turn it off.
-- The row checkbox and the row action buttons of `lib-data-grid` are no longer Tab stops (`tabindex="-1"`), so Tab leaves the grid after one row. Keyboard users select with Space and open with Enter on the row. Row actions have no key; offer them elsewhere too, such as a toolbar button. The select-all checkbox stays a Tab stop.
+- The row checkbox of `lib-data-grid` is no longer a Tab stop (`tabindex="-1"`); keyboard users select with Space and open with Enter on the row. Row action buttons are Tab stops only in the grid's tabbable row, so Tab goes from that row to its actions, then out of the grid. The select-all checkbox stays a Tab stop.
 - The selection cell of a `lib-data-grid` row is now a `div` with a `label` inside, instead of a `label`. Styles that targeted `label.cell.selection` need `.cell.selection` instead.
 - The header and rows of `lib-data-grid` sit in a new wrapper with the `grid` class, inside a `grid-frame` wrapper, between the toolbar and the total. Each heading's text is in a `header-text` span. Styles that relied on `.header` or `.body` being direct children of the host need updating.
 

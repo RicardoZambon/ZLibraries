@@ -827,16 +827,26 @@ describe(`${DataGridComponent.name} keyboard and accessibility under an OnPush a
   });
 
   describe('roving tabindex', () => {
-    it('makes the first row the one Tab stop, and keeps cell controls out of the Tab order', async () => {
+    it('makes the first row the one Tab stop, with only that row actions in the Tab order', async () => {
       KeyboardDataset.multiSelect = true;
       const render: OnPushRender<DataGridComponent> = await renderLoaded();
 
       expect(tabIndexes(render)).toEqual(['0', '-1', '-1']);
-      const controls: HTMLElement[] = Array.from(
-        render.element.querySelectorAll<HTMLElement>('lib-data-grid-row input, lib-data-grid-row button'),
+      const checkboxes: HTMLElement[] = Array.from(
+        render.element.querySelectorAll<HTMLElement>('lib-data-grid-row input'),
       );
-      expect(controls.length).toBe(6);
-      expect(controls.every((control: HTMLElement) => control.getAttribute('tabindex') === '-1')).toBe(true);
+      expect(checkboxes.length).toBe(3);
+      expect(checkboxes.every((control: HTMLElement) => control.getAttribute('tabindex') === '-1')).toBe(true);
+
+      // Tab goes from the tabbable row to its actions, then out of the grid.
+      const actionTabIndexes = (): (string | null)[] =>
+        gridRows(render).map((row: HTMLElement) => row.querySelector('button.row-action')!.getAttribute('tabindex'));
+      expect(actionTabIndexes()).toEqual(['0', '-1', '-1']);
+
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      dataset.setFocusedRow(dataset.loadedKeys![2]);
+      await render.fixture.whenStable();
+      expect(actionTabIndexes()).toEqual(['-1', '-1', '0']);
     });
 
     it('moves the Tab stop to the focused row', async () => {
