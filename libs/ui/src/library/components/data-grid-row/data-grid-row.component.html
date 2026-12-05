@@ -4,7 +4,13 @@ role itself. The click handler is a mouse-only convenience. The checkbox is out 
 the Tab order (tabindex -1), because the row is the grid's one Tab stop; Space on
 the focused row toggles the selection instead. -->
 @if (dataGridDataset.configs.multiSelect) {
-  <div class="cell selection" role="gridcell" (onResize)="onResizeSelection($event)">
+  <!-- A quick second click on the checkbox undoes the first one; it must not open the record. -->
+  <div
+    class="cell selection"
+    role="gridcell"
+    (dblclick)="$event.stopPropagation()"
+    (onResize)="onResizeSelection($event)"
+  >
     <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
     <label class="selection-target" (click)="onToggleSelection($event)">
       <!-- Null, not false: an attribute binding writes disabled="false" for false, and any value at

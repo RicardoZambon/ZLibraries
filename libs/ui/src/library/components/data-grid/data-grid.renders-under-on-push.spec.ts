@@ -434,6 +434,18 @@ describe(`${DataGridComponent.name} row interaction under an OnPush ancestor`, (
 
       expect(activated).toEqual([]);
     });
+
+    it('emits nothing for a double click on the selection checkbox, which undoes a tick', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const activated: unknown[] = [];
+      dataset.rowActivated.subscribe((rowData: unknown) => activated.push(rowData));
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      const checkbox: HTMLInputElement = gridRows(render)[1].querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      checkbox.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+
+      expect(activated).toEqual([]);
+    });
   });
 
   describe('select all', () => {

@@ -22,7 +22,6 @@ packages are listed under [Package history](#package-history) at the end.
 - Grid columns take an `align` prop: `start`, `center` or `end`. Number, currency and percent columns default to `end` and use tabular figures; boolean columns default to `center`. The header follows the cells.
 - The `showTotalRows` grid setting shows the total number of records under the rows when `getData` returns `{ items, totalRows }`. `totalRowsText` sets the text, with a `{{ count }}` placeholder. The framework's grid settings use the new `Grid-TotalRows` key, in English and Portuguese.
 - A double click on a `lib-data-grid` row emits the new `rowActivated` event on the dataset, with the row's data. A disabled grid emits nothing.
-- In framework list views, a double click on a row opens the record, the same way the Open button (`framework-button-open-record`) does. Screens with an Open button get it with no change. Set the new `openOnDoubleClick` grid setting to `false` to turn it off.
 - A multi-select grid has a select-all checkbox in its header. It is ticked when every loaded row is selected and mixed when some are. Clicking it selects or clears every loaded row; rows not loaded yet are not selected.
 - The select-all and row checkboxes have accessible names, set with the new `selectAllText` and `selectRowText` grid settings. The library defaults are `Select all rows` and `Select row`. The framework's grid settings use the new `Grid-SelectAll` and `Grid-SelectRow` keys, in English and Portuguese.
 - Grid columns with `type: 'actions'` show a compact icon button per entry of `actions` in each row, such as edit or delete. Each `IGridRowAction` has an `icon`, a `label` (accessible name and tooltip), a `handler` that receives the row, and optional `intent: 'danger'`, `visible` and `disabled`. A click runs the handler without selecting or opening the row.
@@ -33,6 +32,7 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Changed
 
+- In framework list views, a double click on a row now opens the record, the same way the Open button (`framework-button-open-record`) does. Screens with an Open button get it with no change. Set the new `openOnDoubleClick` grid setting to `false` to turn it off.
 - The row checkbox and the row action buttons of `lib-data-grid` are no longer Tab stops (`tabindex="-1"`), so Tab leaves the grid after one row. Keyboard users select with Space and open with Enter on the row. Row actions have no key; offer them elsewhere too, such as a toolbar button. The select-all checkbox stays a Tab stop.
 - The selection cell of a `lib-data-grid` row is now a `div` with a `label` inside, instead of a `label`. Styles that targeted `label.cell.selection` need `.cell.selection` instead.
 - The header and rows of `lib-data-grid` sit in a new wrapper with the `grid` class, between the toolbar and the total. Styles that relied on `.header` or `.body` being direct children of the host need updating.
