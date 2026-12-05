@@ -17,10 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `lib-data-grid` columns can name a `type`: `text`, `number`, `currency`, `percent`, `date`, `datetime`, `boolean`, `enum` or `badge`. The grid then formats the value in the application's language, and again when the language changes. Columns without a type show the value as before, and a column's `template` still wins.
-- New column props for the types: `decimals`, `minDecimals`, `currency`, `utc` (a UTC value without a zone marker, shown in the user's time zone; a date with no time is kept on its day), `enumValues`, `badgeIntents`, and `trueText`/`falseText` (text for screen readers in a boolean cell). Boolean cells without their own texts use the new grid settings `booleanTrueText`/`booleanFalseText` ("Yes"/"No", or the framework keys `Grid-Yes`/`Grid-No`). A total of 1 uses `totalRowText` (`Grid-TotalRow`).
-- Grid columns take an `align` prop: `start`, `center` or `end`. Number, currency and percent columns default to `end` and use tabular figures; boolean columns default to `center`. The header follows the cells.
-- The `showTotalRows` grid setting shows the total number of records under the rows when `getData` returns `{ items, totalRows }`. `totalRowsText` sets the text, with a `{{ count }}` placeholder. The framework's grid settings use the new `Grid-TotalRows` key, in English and Portuguese.
 - A double click on a `lib-data-grid` row emits the new `rowActivated` event on the dataset, with the row's data. A disabled grid emits nothing.
 - A multi-select grid has a select-all checkbox in its header. It is ticked when every loaded row is selected and mixed when some are. Clicking it selects or clears every loaded row; rows not loaded yet are not selected.
 - The select-all and row checkboxes have accessible names, set with the new `selectAllText` and `selectRowText` grid settings. The library defaults are `Select all rows` and `Select row`. The framework's grid settings use the new `Grid-SelectAll` and `Grid-SelectRow` keys, in English and Portuguese.
@@ -37,12 +33,26 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 - A `.form-input` checkbox in the partial ("some, not all") state shows a dash on the accent fill. It used to look empty.
+
+### ⚠ Breaking Changes / Migration
+
+## [1.7.0] - 2026-12-05
+
+### Added
+
+- `lib-data-grid` columns can name a `type`: `text`, `number`, `currency`, `percent`, `date`, `datetime`, `boolean`, `enum` or `badge`. The grid then formats the value in the application's language, and again when the language changes. Columns without a type show the value as before, and a column's `template` still wins.
+- New column props for the types: `decimals`, `minDecimals`, `currency`, `utc` (a UTC value without a zone marker, shown in the user's time zone; a date with no time is kept on its day), `enumValues`, `badgeIntents`, and `trueText`/`falseText` (text for screen readers in a boolean cell). Boolean cells without their own texts use the new grid settings `booleanTrueText`/`booleanFalseText` ("Yes"/"No", or the framework keys `Grid-Yes`/`Grid-No`). A total of 1 uses `totalRowText` (`Grid-TotalRow`).
+- Grid columns take an `align` prop: `start`, `center` or `end`. Number, currency and percent columns default to `end` and use tabular figures; boolean columns default to `center`. The header follows the cells.
+- The `showTotalRows` grid setting shows the total number of records under the rows when `getData` returns `{ items, totalRows }`. `totalRowsText` sets the text, with a `{{ count }}` placeholder. The framework's grid settings use the new `Grid-TotalRows` key, in English and Portuguese.
+
+## [1.6.1] - 2026-12-05
+
+### Fixed
+
 - `lib-data-grid` shows its failure message when the first load fails. It used to stay blank.
 - `lib-data-grid` has a default failure message, "The records could not be loaded.", when used without the framework's grid settings. It used to show an empty line.
 - A `lib-data-grid` column whose `field` is a dot path, such as `customer.name`, shows an empty cell when a step is `null`. It used to throw and break the row.
 - The `hideBorders` grid setting now drops the grid's outline and rounded corner. It was accepted but did nothing.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.6.0] - 2026-12-05
 
@@ -2776,7 +2786,9 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.6.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.7.0...HEAD
+[1.7.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.7.0
+[1.6.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.1
 [1.6.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.0
 [1.5.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.5.0
 [1.4.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.4.1
