@@ -47,6 +47,7 @@ describe('The ribbon buttons under an OnPush ancestor', () => {
             getRowID: (key: string): string => key,
             loadFinished,
             refresh: (): void => undefined,
+            rowActivated: new Subject<unknown>(),
             selectedRowsChanged,
           },
         },

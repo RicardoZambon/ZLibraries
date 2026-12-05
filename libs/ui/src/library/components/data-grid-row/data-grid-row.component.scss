@@ -7,7 +7,9 @@
 }
 
 .cell {
-  @apply relative whitespace-nowrap overflow-hidden text-ellipsis content-center;
+  // The text of a cell can be selected and copied. The selection and actions cells are controls,
+  // not text.
+  @apply relative whitespace-nowrap overflow-hidden text-ellipsis content-center select-text;
 
   &.disabled {
     @apply pointer-events-none opacity-[.60] cursor-default overflow-hidden text-ellipsis;
@@ -24,8 +26,120 @@
   // both edges of the cell's `overflow: hidden` box in grids whose selection column is narrower
   // than the checkbox.
   &.selection {
-    @apply flex items-center;
+    @apply flex items-center select-none;
   }
+
+  // The label fills the selection cell, so a click anywhere in it still reaches the checkbox.
+  .selection-target {
+    @apply flex items-center self-stretch grow;
+  }
+
+  &.align-center {
+    @apply text-center;
+  }
+
+  &.align-end {
+    @apply text-end;
+  }
+
+  // Figures of one width, so the digits of a right-aligned column line up from row to row.
+  &.numeric {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// An actions cell: compact icon-only buttons side by side. The cell keeps its text alignment, so
+// the buttons sit at the end by default.
+.cell.actions {
+  @apply overflow-visible select-none;
+}
+
+// A pinned cell (`pinFirstColumn`): it sticks to the start of the grid while the other cells scroll
+// sideways under it. It reaches back over the row's start padding, or over the gap after the
+// selection column, so no text shows in front of it; its content box stays where it was. The
+// background is the row's own tint over the solid surface, so it hides what scrolls under it.
+.cell.pinned {
+  @apply sticky z-[1];
+  inset-inline-start: 0;
+  margin-inline-start: -1rem;
+  padding-inline-start: 1rem;
+  background:
+    linear-gradient(var(--grid-pinned-tint, transparent), var(--grid-pinned-tint, transparent)),
+    var(--color-surface-solid);
+
+  // The data column after a pinned selection column sticks right after it. The grid sets the offset
+  // from the selection column's width.
+  .cell.selection.pinned ~ & {
+    inset-inline-start: var(--grid-pin-offset, 0px);
+  }
+
+  // The last pinned cell ends in a line, where the scrolling cells pass under it.
+  &:not(.selection) {
+    box-shadow: 1px 0 0 var(--color-line-strong);
+
+    &:dir(rtl) {
+      box-shadow: -1px 0 0 var(--color-line-strong);
+    }
+  }
+}
+
+:host(.striped) {
+  --grid-pinned-tint: var(--state-hover);
+}
+
+:host(:hover),
+:host(.selected) {
+  --grid-pinned-tint: var(--state-selected);
+}
+
+// The row's focus ring is drawn inside the row, under a pinned cell. The first pinned cell draws
+// its start edge again.
+:host(:focus-visible) .cell.pinned:first-child {
+  box-shadow: inset var(--focus-ring-width) 0 0 var(--color-focus-ring);
+
+  &:not(.selection) {
+    box-shadow:
+      inset var(--focus-ring-width) 0 0 var(--color-focus-ring),
+      1px 0 0 var(--color-line-strong);
+  }
+}
+
+.row-action {
+  @apply inline-flex h-6 w-6 items-center justify-center align-middle cursor-pointer border border-transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-content-secondary);
+  transition-property: background-color, color;
+  transition-duration: var(--duration-instant);
+  transition-timing-function: var(--ease-standard);
+
+  & + & {
+    @apply ms-1;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--state-hover);
+    color: var(--color-content-primary);
+  }
+
+  &:focus-visible {
+    @apply outline-hidden ring-[length:var(--focus-ring-width)];
+    --tw-ring-color: var(--color-focus-ring);
+  }
+
+  &:disabled {
+    @apply cursor-default;
+    opacity: var(--opacity-disabled);
+  }
+
+  &.danger,
+  &.danger:hover:not(:disabled) {
+    color: var(--color-danger);
+  }
+}
+
+// The text a boolean cell gives screen readers in place of the check icon.
+.visually-hidden {
+  @apply sr-only;
 }
 
 .spacer {

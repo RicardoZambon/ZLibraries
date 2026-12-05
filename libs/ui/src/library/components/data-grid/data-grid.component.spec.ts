@@ -51,6 +51,7 @@ describe('DataGridComponent', () => {
       },
       columns: [],
       columnsSize: '',
+      effectiveRowHeight: 41.6,
       hasBeenLoaded: opts.hasBeenLoaded ?? false,
       isLoading: false,
       loadedRows: opts.loadedRows ?? undefined,
@@ -98,6 +99,8 @@ describe('DataGridComponent', () => {
     component.hasFailed = signal(false);
     component.headerRightMargin = signal(0);
     component.headerScrollLeft = signal(0);
+    component.horizontalScrollbarHeight = signal(0);
+    component.copiedCount = signal(null);
     component.loading = signal(false);
 
     // Variables

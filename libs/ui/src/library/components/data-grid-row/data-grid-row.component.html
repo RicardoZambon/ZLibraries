@@ -1,23 +1,53 @@
-<!-- A <label> rather than a clickable <div>: clicking anywhere in the cell still
-reaches the checkbox, natively. The click handler is a mouse-only convenience;
-the keyboard path is the nested checkbox, which is focusable and toggles with
-Space on its own. -->
+<!-- The cell is a gridcell and the <label> inside it fills it: clicking anywhere in
+the cell still reaches the checkbox, natively. A <label> cannot take the gridcell
+role itself. The click handler is a mouse-only convenience. The checkbox is out of
+the Tab order (tabindex -1), because the row is the grid's one Tab stop; Space on
+the focused row toggles the selection instead. -->
 @if (dataGridDataset.configs.multiSelect) {
-  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-  <label class="cell selection" (click)="onToggleSelection()" (onResize)="onResizeSelection($event)">
-    <!-- Null, not false: an attribute binding writes disabled="false" for false, and any value at
-    all disables a control, so every checkbox rendered disabled and faded. -->
-    <input class="form-input" type="checkbox" [attr.disabled]="disabled ? true : null" [(ngModel)]="selected" />
-  </label>
+  <!-- A quick second click on the checkbox undoes the first one; it must not open the record. -->
+  <div
+    class="cell selection"
+    role="gridcell"
+    [class.pinned]="pinFirstColumn"
+    (dblclick)="$event.stopPropagation()"
+    (onResize)="onResizeSelection($event)"
+  >
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <label class="selection-target" (click)="onToggleSelection($event)">
+      <!-- Null, not false: an attribute binding writes disabled="false" for false, and any value at
+      all disables a control, so every checkbox rendered disabled and faded. -->
+      <input
+        class="form-input"
+        tabindex="-1"
+        type="checkbox"
+        [attr.aria-label]="selectRowText | translate"
+        [attr.disabled]="disabled ? true : null"
+        [(ngModel)]="selected"
+      />
+    </label>
+  </div>
 }
-@for (column of columns; track column; let i = $index) {
-  <div #cell class="cell" [class.disabled]="disabled" [ngClass]="column.customClass">
+@for (column of columns; track column; let first = $first) {
+  <!-- With pinFirstColumn, the first data column, and the selection column before it, stay in place
+  while the rows scroll sideways. -->
+  <div
+    #cell
+    class="cell"
+    role="gridcell"
+    [class.pinned]="pinFirstColumn && first"
+    [class.actions]="column.type === 'actions' && !column.template"
+    [class.align-center]="alignOf(column) === 'center'"
+    [class.align-end]="alignOf(column) === 'end'"
+    [class.disabled]="disabled"
+    [class.numeric]="isNumeric(column)"
+    [ngClass]="column.customClass"
+  >
     @if (isFirstRow) {
-      <div class="spacer" (onResize)="onResize(i, $event)"></div>
+      <div class="spacer" (onResize)="onResize(column, $event)"></div>
     }
     <ng-container
       *ngTemplateOutlet="
-        column.template ? column.template : simpleTemplate;
+        column.template ? column.template : column.type === 'actions' ? actionsTemplate : simpleTemplate;
         context: { rowData: rowData, column: column }
       "
     >
@@ -25,6 +55,57 @@ Space on its own. -->
   </div>
 }
 
-<ng-template #simpleTemplate let-rowData="rowData" let-column="column">
-  <span>{{ getValue(column.field) }}</span>
+<!-- An actions column: an icon-only button per visible action. The click stops at the button, so
+it neither focuses nor selects the row, and a quick second click does not open it. The buttons are
+Tab stops only in the grid's tabbable row: Tab goes from that row to its actions, then out of the
+grid. In every other row they are out of the Tab order, so the grid stays one stop wide. -->
+<ng-template #actionsTemplate let-column="column">
+  @for (action of visibleActions(column); track action) {
+    <button
+      class="row-action"
+      type="button"
+      [attr.tabindex]="tabbable() ? 0 : -1"
+      [attr.aria-label]="action.label | translate"
+      [class.danger]="action.intent === 'danger'"
+      [disabled]="disabled || isActionDisabled(action)"
+      [libTooltip]="action.label"
+      (click)="onActionClicked($event, action)"
+      (dblclick)="$event.stopPropagation()"
+    >
+      <i aria-hidden="true" [class]="action.icon"></i>
+    </button>
+  }
+</ng-template>
+
+<!-- A column without a template. The column's type decides the formatting; with no type the
+value shows as it is. The translate pipe sits only in the branches that hold a translation key, so a
+plain cell renders as it always did. -->
+<ng-template #simpleTemplate let-column="column">
+  @let cell = formatCell(column);
+  @switch (cell.kind) {
+    @case ('boolean') {
+      @if (cell.checked) {
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+      }
+      @if (cell.translate) {
+        <span class="visually-hidden">{{ cell.text | translate }}</span>
+      }
+    }
+    @case ('badge') {
+      <lib-badge [intent]="cell.intent ?? 'neutral'">
+        @if (cell.translate) {
+          {{ cell.text | translate }}
+        } @else {
+          {{ cell.text }}
+        }
+      </lib-badge>
+    }
+    @default {
+      @if (cell.translate) {
+        <span>{{ cell.text | translate }}</span>
+      } @else {
+        <span>{{ cell.text }}</span>
+      }
+    }
+  }
 </ng-template>

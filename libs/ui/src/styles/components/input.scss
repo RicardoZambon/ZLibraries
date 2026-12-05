@@ -73,6 +73,19 @@ input[type='checkbox'].form-input {
     }
   }
 
+  /* Some, not all: a "select all" box over a partial selection. Without this rule the box showed
+     empty, because the forms plugin's white dash sat on the white fill. */
+  &:indeterminate {
+    @apply bg-none;
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+
+    &:before {
+      @apply content-['\f068'];
+      color: var(--color-content-on-accent);
+    }
+  }
+
   &:disabled {
     ~ label {
       @apply opacity-50;
