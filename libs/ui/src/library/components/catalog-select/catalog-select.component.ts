@@ -45,9 +45,16 @@ import { FormInputGroupComponent } from '../form-input-group/form-input-group.co
 import { FormInputComponent } from '../form-input/form-input.component';
 
 /**
- * A labelled searchable dropdown. It lists entries from a static `entriesList` or from a
- * `searchEndpoint`, writes the chosen value to `controlName` and its text to `displayControlName`
- * in the surrounding form group.
+ * A labelled field that picks one entry from a catalog. It works in one of two modes:
+ *
+ * - **Fixed list.** Pass the entries in `entriesList`, such as the members of an enum or
+ *   Yes/No/Maybe. No backend call is made. For a short list, set `searchable` to `false` and the
+ *   field becomes a plain picker.
+ * - **Search endpoint.** Set `searchEndpoint`, and the entries are searched on your API as the
+ *   user types.
+ *
+ * Either way it writes the chosen value to `controlName` and its text to `displayControlName` in
+ * the surrounding form group.
  */
 @Component({
   selector: 'lib-catalog-select',
@@ -91,7 +98,8 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
   /** Property of each `entriesList` item that holds its text. Defaults to `display`. */
   public readonly displayProperty: InputSignal<string> = input('display');
   /**
-   * Static entries to choose from when there is no `searchEndpoint`. Each item's text and value
+   * The entries of the fixed-list mode, used when there is no `searchEndpoint`. No backend call is
+   * made for them. Each item's text and value
    * are read from `displayProperty` and `valueProperty`; the text may be an observable, such as
    * a translation. Setting a new list refreshes the dropdown.
    */
@@ -147,8 +155,9 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
    */
   public readonly searchable: InputSignal<boolean> = input(true);
   /**
-   * URL the entries are searched from, with a POST of `{ maxResults, criteria, filters }`. When
-   * empty, `entriesList` is used instead. Changing it starts the search over.
+   * URL of the search-endpoint mode. The entries are searched there with a POST of
+   * `{ maxResults, criteria, filters }`. When empty, the field uses the fixed `entriesList` and
+   * calls no backend. Changing it starts the search over.
    */
   @Input() public set searchEndpoint(value: string | undefined) {
     if (this._searchEndpoint === value) {

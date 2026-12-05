@@ -35,14 +35,8 @@ label {
     }
   }
 
+  /* The skeleton draws the line and the pulse; the field only caps its width. */
   .loading {
-    @apply max-w-sm animate-pulse;
-
-    * {
-      /* The `dark:` here was the only one in the repo and keyed off the operating system, so
-         this skeleton went dark inside an otherwise light screen. The token handles it. */
-      @apply h-2.5 rounded-full w-full;
-      background-color: var(--color-surface-inset);
-    }
+    @apply max-w-sm;
   }
 }

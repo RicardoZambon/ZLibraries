@@ -1,16 +1,56 @@
 ---
 title: Catalog select
-summary: A labelled, searchable dropdown over a fixed list or a server search.
+summary: A labelled field that picks one entry from a fixed list or from a search endpoint.
 entryPoint: library
 api: [CatalogSelectComponent, CatalogService]
 storybook: library-form-components-catalog-select--primary
 ---
 
-`lib-catalog-select` lets the user pick one entry from a catalog. The entries come from a list you
-pass in, or from a search endpoint on your API. The field writes two controls of the surrounding
-form: the chosen value and its display text.
+`lib-catalog-select` lets the user pick one entry from a catalog. The field writes two controls of
+the surrounding form: the chosen value and its display text.
+
+## Two modes
+
+Pick the mode by where the entries come from.
+
+| Mode            | Set              | Use it for                                    | Backend call |
+| --------------- | ---------------- | --------------------------------------------- | ------------ |
+| Fixed list      | `entriesList`    | An enum, Yes/No/Maybe, any list you know now. | None         |
+| Search endpoint | `searchEndpoint` | A catalog too large to load, kept on the API. | A POST       |
+
+When `searchEndpoint` is empty, the field uses `entriesList`. Set one or the other.
+
+### Fixed list
+
+Pass the entries in `entriesList`. The field calls no backend. Typing filters the list by text,
+ignoring case.
 
 <!-- example: catalog-select-basic -->
+
+For a short list, such as Yes/No or a couple of roles, set `searchable` to `false`. The field then
+works as a plain picker: it opens on click, takes no typing and keeps its clear button.
+
+<!-- example: catalog-select-short-list -->
+
+`entriesList` takes any array. Each item's value and text are read from `valueProperty` and
+`displayProperty`, by default `value` and `display`. The text may be an observable, such as a
+translation from `TranslateService.get()`. A new array refreshes the dropdown.
+
+### Search endpoint
+
+Set `searchEndpoint` to a URL. The field POSTs `{ maxResults, criteria, filters }` to it, 500 ms
+after the user stops typing, and expects `{ entries, shouldUseCriteria }` back. When the first
+answer says `shouldUseCriteria: true`, the field asks for at least `minimumLengthSearch` characters
+(default 3) before it searches. See [Catalog search](../guides/backend-contract.md#catalog-search)
+for the contract.
+
+`filters` is sent with every search, and a changed filter set starts the search over. `maxEntries`
+caps the result count (default 100).
+
+Keep `searchable` on in this mode. An endpoint that asks for criteria returns nothing until the
+user types.
+
+<!-- example: catalog-select-remote -->
 
 ## Usage
 
@@ -49,7 +89,7 @@ protected readonly countries = [
   `displayControlName` for the text the input shows.
 - A `FormService` provided by the host component, as for every form field.
 - `HttpClient` (`provideHttpClient()`), even for a fixed list: the search service is always
-  created.
+  created, though it sends nothing.
 - The translations of the `@zambon-dev/ui/framework` files, for the dropdown's status messages. See
   [Internationalization](../guides/internationalization.md).
 
@@ -67,30 +107,6 @@ typeName: new FormControl<string>('Date'),
 ```
 
 <!-- example: catalog-select-enum -->
-
-### A fixed list
-
-`entriesList` takes any array. Each item's value and text are read from `valueProperty` and
-`displayProperty`, by default `value` and `display`. The text may be an observable, such as a
-translation from `TranslateService.get()`. Typing filters the list by text, ignoring case. A new
-array refreshes the dropdown.
-
-For a short list, set `searchable` to `false`. The field then works as a plain picker: it opens on
-click, takes no typing and keeps its clear button.
-
-<!-- example: catalog-select-short-list -->
-
-### A server search
-
-Set `searchEndpoint` to a URL. The field POSTs `{ maxResults, criteria, filters }` to it, 500 ms
-after the user stops typing, and expects `{ entries, shouldUseCriteria }` back. When the first answer
-says `shouldUseCriteria: true`, the field asks for at least `minimumLengthSearch` characters (default 3) before it searches. See [Catalog search](../guides/backend-contract.md#catalog-search) for the
-contract.
-
-`filters` is sent with every search, and a changed filter set starts the search over. `maxEntries`
-caps the result count (default 100).
-
-<!-- example: catalog-select-remote -->
 
 ### Inside a grid editor
 

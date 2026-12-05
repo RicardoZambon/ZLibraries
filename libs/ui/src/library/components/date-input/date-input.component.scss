@@ -1,0 +1,84 @@
+@reference '../../../styles/theme.css';
+
+:host {
+  @apply block;
+}
+
+/*
+ * The container draws the field's border, so the date text, the time text and the calendar button
+ * read as one control. It matches lib-form-input: same border, radius, padding and focus ring.
+ */
+.date-input-container {
+  @apply flex w-full items-stretch shadow-xs border;
+  border-color: var(--color-line-strong);
+  border-radius: var(--radius-field);
+  background-color: var(--color-surface-solid);
+  transition-property: border-color, box-shadow;
+  transition-duration: var(--duration-instant);
+
+  &:focus-within {
+    @apply ring-[length:var(--focus-ring-width)];
+    --tw-ring-color: var(--color-focus-ring);
+  }
+
+  /* A touched control with errors turns red, as lib-form-input does, without binding `invalid`. */
+  :host(.ng-invalid.ng-touched) &,
+  &.invalid {
+    border-color: var(--color-danger);
+
+    &:focus-within {
+      --tw-ring-color: var(--color-danger);
+    }
+  }
+
+  &.disabled,
+  &.read-only {
+    background-color: var(--color-surface-inset);
+  }
+}
+
+.date-field,
+.time-field {
+  @apply min-w-0 border-0 bg-transparent px-2 py-1;
+  color: var(--color-content-primary);
+  font-size: inherit;
+
+  &:focus,
+  &:focus-visible {
+    @apply outline-hidden;
+    box-shadow: none;
+  }
+
+  &::placeholder {
+    color: var(--color-content-subtle);
+  }
+}
+
+/*
+ * Zero width, then grow: a native input's own width (about 20 characters) would otherwise set the
+ * field's smallest size, and push it past a narrow grid or card at 375px.
+ */
+.date-field {
+  @apply w-0 flex-1;
+}
+
+.time-field {
+  @apply w-24 shrink-0 border-l;
+  border-color: var(--color-line);
+}
+
+.calendar-toggle {
+  @apply inline-flex w-9 shrink-0 cursor-pointer items-center justify-center;
+  color: var(--color-content-secondary);
+  border-radius: 0 var(--radius-field) var(--radius-field) 0;
+
+  &:hover:not(:disabled) {
+    background-color: var(--state-hover);
+    color: var(--color-content-primary);
+  }
+
+  &:disabled {
+    @apply cursor-default;
+    opacity: var(--opacity-disabled);
+  }
+}

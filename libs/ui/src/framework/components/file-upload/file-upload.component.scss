@@ -1,0 +1,128 @@
+@reference '../../../styles/theme.css';
+
+/* @use 'tailwindcss'; */
+
+:host {
+  @apply grid grid-cols-subgrid col-span-2;
+}
+
+.file-upload {
+  @apply flex flex-col gap-2 min-w-0;
+}
+
+.drop-zone {
+  @apply flex flex-col items-center justify-center gap-1 px-3 py-4 text-center cursor-pointer;
+  @apply border-2 border-dashed transition-colors;
+  border-color: var(--color-line-strong);
+  border-radius: var(--radius-field);
+  color: var(--color-content-secondary);
+
+  &:hover {
+    background-color: var(--state-hover);
+  }
+
+  &:focus-visible {
+    @apply outline-hidden ring-[length:var(--focus-ring-width)];
+    --tw-ring-color: var(--color-focus-ring);
+  }
+
+  &.drag-over {
+    border-color: var(--color-accent);
+    background-color: var(--state-selected);
+  }
+
+  &.invalid {
+    border-color: var(--color-danger);
+  }
+
+  .icon {
+    @apply text-2xl;
+    color: var(--color-content-subtle);
+  }
+
+  .prompt {
+    @apply break-words;
+    font-size: var(--text-ui);
+  }
+
+  .browse {
+    @apply underline;
+    color: var(--color-accent-strong);
+    font-weight: var(--font-weight-emphasis);
+  }
+
+  .hint {
+    @apply flex flex-wrap justify-center gap-x-3 break-words;
+    font-size: var(--text-caption);
+    color: var(--color-content-subtle);
+  }
+}
+
+/* The picker stays a real input so the browser handles it, but only the drop zone is shown. */
+.native-input {
+  @apply sr-only;
+}
+
+.rejections {
+  @apply flex flex-col gap-0.5 break-words empty:hidden;
+  font-size: var(--text-caption);
+  color: var(--color-danger);
+}
+
+.file-list {
+  @apply flex flex-col gap-1;
+}
+
+.file {
+  @apply grid items-center gap-x-2 px-2 py-1;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+  background-color: var(--color-surface-inset);
+  color: var(--color-content-primary);
+
+  .icon {
+    color: var(--color-content-subtle);
+  }
+
+  .name {
+    @apply truncate;
+  }
+
+  .size {
+    @apply whitespace-nowrap;
+    font-size: var(--text-caption);
+    color: var(--color-content-secondary);
+  }
+
+  .remove {
+    @apply flex items-center justify-center w-6 h-6 p-0 border-none bg-transparent cursor-pointer;
+    border-radius: var(--radius-control);
+    color: var(--color-content-subtle);
+
+    &:hover {
+      color: var(--color-content-primary);
+      background-color: var(--state-hover);
+    }
+
+    &:focus-visible {
+      @apply outline-hidden ring-[length:var(--focus-ring-width)];
+      --tw-ring-color: var(--color-focus-ring);
+    }
+  }
+
+  .progress {
+    @apply col-span-full h-1.5 mt-1 overflow-hidden rounded-full;
+    background-color: var(--color-line);
+
+    .bar {
+      @apply h-full rounded-full transition-[width];
+      background-color: var(--color-accent);
+    }
+  }
+}
+
+.value {
+  @apply block py-1;
+  color: var(--color-content-secondary);
+}

@@ -17,7 +17,22 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `lib-date-input`, a date or date-and-time field that shows and reads dates in the application's language, not the operating system's. Type the date (`05/12/2026` in Portuguese, `12/05/2026` in English) or pick it from a calendar. The value keeps the native shape: `yyyy-MM-dd`, or `yyyy-MM-ddTHH:mm` in `datetime` mode. It sets the `dateInvalid`, `dateMin` and `dateMax` errors.
+- `lib-calendar`, the month calendar the date field opens. It can also sit on a page.
+- `lib-number-input`, a number field that uses the application's language for the decimal and thousands separators. It supports `decimals`, `minDecimals`, `prefix`, `suffix` and `currency`, and sets the `numberInvalid`, `min` and `max` errors.
+- `LocaleService`, a signal with the locale of the language the application shows. It reads the `locale` translation key and follows language changes. The `locale-format` helpers that format and read dates and numbers for a locale are exported too.
+- `ToastService` and `framework-toast` in `@zambon-dev/ui/framework`: short, non-blocking messages in the bottom-right corner. Call `success()`, `info()`, `warning()` or `error()` with a translation key; no template change is needed. Success, info and warning close after five seconds, errors stay until closed, and the countdown pauses while the toast is hovered or focused. Adds the translation key `Toast-Close`.
+- `libTooltip` directive (`TooltipDirective`): a themed hint that shows on hover, on keyboard focus and on a long press, to use instead of the native `title` attribute. It takes a translation key or plain text, and accepts `tooltipPosition`, `tooltipDisabled` and `tooltipDelay`. Escape closes it, and the pointer can move onto it. Icon-only buttons still need `ariaLabel`.
+- `framework-file-upload`, a form field to drop or browse for files. It keeps a `File` or `File[]` in its control, checks `accept`, `maxFileSize` and `maxFiles`, and sets the `fileType`, `fileSize` or `maxFiles` errors for files it leaves out. It shows a read-only list outside edit mode and per-file progress bars from `progress`. It does no upload itself: start yours on `filesAdded`. Adds `FileUpload-*` keys to the framework translations.
+- `lib-badge`, a small coloured status label. Choose an `intent` (`neutral`, `success`, `warning`, `danger`, `info` or `accent`), and optionally an `icon` or a `dot`.
+- `lib-skeleton`, a pulsing loading placeholder: lines of text, a block or a circle, set with `shape`, `lines`, `width` and `height`. Screen readers skip it; mark the loading container with `aria-busy`.
+
 ### Changed
+
+- `lib-form-input` and `lib-form-input-group` with `type` `date`, `datetime-local` or `number` now use `lib-date-input` and `lib-number-input` instead of the native inputs. Dates and numbers show and are typed in the application's language. The control's value has the same shape as before.
+- The read-only text of a date or number field follows the application's language too. A date field without `format` used to show `yyyy-MM-dd`; it now shows the language's short date, such as `05/12/2026`. Pass `format` to keep a fixed pattern.
+- The form input group's loading placeholder is now a `lib-skeleton`. It looks the same, but stops pulsing when the user prefers reduced motion.
+- The catalog select documentation now introduces its two modes up front: a fixed list with no backend call, or a search endpoint.
 
 ### Deprecated
 

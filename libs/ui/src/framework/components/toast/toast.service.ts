@@ -1,0 +1,172 @@
+import {
+  createGlobalPositionStrategy,
+  createNoopScrollStrategy,
+  createOverlayRef,
+  OverlayRef,
+} from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
+import { isPlatformBrowser } from '@angular/common';
+import { DestroyRef, inject, Injectable, Injector, PLATFORM_ID, Signal, signal, WritableSignal } from '@angular/core';
+import { TOAST_STACK_SOURCE, ToastStackComponent, ToastStackSource } from './toast-stack.component';
+import {
+  Toast,
+  TOAST_DEFAULT_DURATIONS,
+  TOAST_MAX_VISIBLE,
+  ToastIntent,
+  ToastOptions,
+  ToastShortcutOptions,
+} from './toast.models';
+
+interface ToastTimer {
+  handle?: ReturnType<typeof setTimeout>;
+  remaining: number;
+  startedAt: number;
+}
+
+/**
+ * Shows short, non-blocking messages in the bottom-right corner of the screen. The first call adds
+ * the container to the page, so a template needs nothing.
+ */
+@Injectable({ providedIn: 'root' })
+export class ToastService implements ToastStackSource {
+  //#region Variables
+  private readonly injector: Injector = inject(Injector);
+  private readonly isBrowser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
+  private nextId = 1;
+  private overlayRef?: OverlayRef;
+  private readonly state: WritableSignal<readonly Toast[]> = signal([]);
+  private readonly timers: Map<number, ToastTimer> = new Map<number, ToastTimer>();
+  //#endregion
+
+  //#region Properties
+  /** The toasts on screen, oldest first. */
+  public readonly toasts: Signal<readonly Toast[]> = this.state.asReadonly();
+  //#endregion
+
+  //#region Constructor and Angular life cycle methods
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.timers.forEach((timer: ToastTimer) => clearTimeout(timer.handle));
+      this.timers.clear();
+      this.overlayRef?.dispose();
+      this.overlayRef = undefined;
+    });
+  }
+  //#endregion
+
+  //#region Public methods
+  /** Closes the toast with this id. Does nothing when it is already gone. */
+  public dismiss(id: number): void {
+    this.clearTimer(id);
+    this.state.update((toasts: readonly Toast[]) => toasts.filter((toast: Toast) => toast.id !== id));
+  }
+
+  /** Closes every toast. */
+  public dismissAll(): void {
+    this.timers.forEach((timer: ToastTimer) => clearTimeout(timer.handle));
+    this.timers.clear();
+    this.state.set([]);
+  }
+
+  /** Shows an error toast. It stays until closed unless `options.duration` says otherwise. Returns its id. */
+  public error(message: string, options?: ToastShortcutOptions): number {
+    return this.showIntent('error', message, options);
+  }
+
+  /** Shows an info toast. Returns its id. */
+  public info(message: string, options?: ToastShortcutOptions): number {
+    return this.showIntent('info', message, options);
+  }
+
+  /** Stops the countdown of a toast, for example while the user reads it. `resume()` restarts it. */
+  public pause(id: number): void {
+    const timer: ToastTimer | undefined = this.timers.get(id);
+    if (!timer?.handle) {
+      return;
+    }
+    clearTimeout(timer.handle);
+    timer.handle = undefined;
+    timer.remaining = Math.max(0, timer.remaining - (Date.now() - timer.startedAt));
+  }
+
+  /** Restarts the countdown of a paused toast with the time it had left. */
+  public resume(id: number): void {
+    const timer: ToastTimer | undefined = this.timers.get(id);
+    if (!timer || timer.handle) {
+      return;
+    }
+    this.startTimer(id, timer.remaining);
+  }
+
+  /**
+   * Shows a toast and returns its id. Beyond five toasts on screen the oldest one closes. The message
+   * and title are translation keys, translated with `params`.
+   */
+  public show(options: ToastOptions): number {
+    const intent: ToastIntent = options.intent ?? 'info';
+    const toast: Toast = {
+      duration: Math.max(0, options.duration ?? TOAST_DEFAULT_DURATIONS[intent]),
+      id: this.nextId++,
+      intent,
+      message: options.message,
+      params: options.params,
+      title: options.title,
+    };
+
+    const next: Toast[] = [...this.state(), toast];
+    next.splice(0, Math.max(0, next.length - TOAST_MAX_VISIBLE)).forEach((old: Toast) => this.clearTimer(old.id));
+    this.state.set(next);
+
+    if (toast.duration > 0) {
+      this.startTimer(toast.id, toast.duration);
+    }
+    this.ensureContainer();
+    return toast.id;
+  }
+
+  /** Shows a success toast. Returns its id. */
+  public success(message: string, options?: ToastShortcutOptions): number {
+    return this.showIntent('success', message, options);
+  }
+
+  /** Shows a warning toast. Returns its id. */
+  public warning(message: string, options?: ToastShortcutOptions): number {
+    return this.showIntent('warning', message, options);
+  }
+  //#endregion
+
+  //#region Private methods
+  private clearTimer(id: number): void {
+    clearTimeout(this.timers.get(id)?.handle);
+    this.timers.delete(id);
+  }
+
+  private ensureContainer(): void {
+    if (this.overlayRef || !this.isBrowser) {
+      return;
+    }
+    this.overlayRef = createOverlayRef(this.injector, {
+      panelClass: 'framework-toast-pane',
+      positionStrategy: createGlobalPositionStrategy(this.injector).bottom('1rem').right('1rem'),
+      scrollStrategy: createNoopScrollStrategy(),
+    });
+    const portalInjector: Injector = Injector.create({
+      parent: this.injector,
+      providers: [{ provide: TOAST_STACK_SOURCE, useValue: this }],
+    });
+    this.overlayRef.attach(new ComponentPortal(ToastStackComponent, null, portalInjector));
+  }
+
+  private showIntent(intent: ToastIntent, message: string, options?: ToastShortcutOptions): number {
+    return this.show({ ...options, intent, message });
+  }
+
+  private startTimer(id: number, delay: number): void {
+    const timer: ToastTimer = this.timers.get(id) ?? { remaining: delay, startedAt: 0 };
+    timer.remaining = delay;
+    timer.startedAt = Date.now();
+    timer.handle = setTimeout(() => this.dismiss(id), delay);
+    this.timers.set(id, timer);
+  }
+  //#endregion
+}

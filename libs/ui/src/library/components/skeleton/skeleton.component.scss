@@ -1,0 +1,43 @@
+@reference '../../../styles/theme.css';
+
+/*
+ * The fill is --color-surface-inset, the token the form field's loading placeholder already used.
+ * There is no skeleton token of its own; the inset surface follows the theme, so the placeholder
+ * stays light in a light screen and dark in a dark one.
+ */
+:host {
+  @apply block animate-pulse;
+}
+
+:host(.shape-text) {
+  @apply flex flex-col gap-2;
+}
+
+.lib-skeleton-line {
+  @apply block h-2.5 w-full rounded-full;
+  background-color: var(--color-surface-inset);
+
+  /* The last line of a paragraph rarely reaches the edge. */
+  &:last-child:not(:first-child) {
+    @apply w-3/5;
+  }
+}
+
+:host(.shape-block) {
+  @apply w-full h-16;
+  border-radius: var(--radius-field);
+  background-color: var(--color-surface-inset);
+}
+
+:host(.shape-circle) {
+  @apply w-10 shrink-0 rounded-full;
+  aspect-ratio: 1;
+  background-color: var(--color-surface-inset);
+}
+
+/* Standing still, the shape still reads as a placeholder. */
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}

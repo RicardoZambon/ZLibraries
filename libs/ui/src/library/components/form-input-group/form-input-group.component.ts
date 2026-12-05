@@ -17,6 +17,7 @@ import { filter, takeUntil } from 'rxjs';
 import { FormService } from '../../services';
 import { BaseComponent } from '../base.component';
 import { FormInputComponent } from '../form-input/form-input.component';
+import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 /**
  * A labelled form field: a label, a `lib-form-input` (or your own template), its validation
@@ -26,7 +27,7 @@ import { FormInputComponent } from '../form-input/form-input.component';
   selector: 'lib-form-input-group',
   templateUrl: './form-input-group.component.html',
   styleUrls: ['./form-input-group.component.scss'],
-  imports: [FormInputComponent, KeyValuePipe, NgStyle, NgTemplateOutlet, TranslatePipe],
+  imports: [FormInputComponent, KeyValuePipe, NgStyle, NgTemplateOutlet, SkeletonComponent, TranslatePipe],
   host: {
     '[class.full-height]': 'isFullHeight()',
     // Angular keeps static attributes in the DOM even when a directive consumes them as an

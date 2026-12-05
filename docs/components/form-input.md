@@ -51,15 +51,24 @@ that nested group.
 ### Field types
 
 `type` takes `textarea`, `checkbox` (drawn as a switch) or any native input type, such as `text`,
-`number`, `date`, `datetime-local` or `email`. A `number` field writes `null` rather than an empty
-string when cleared. A `date` field stores `yyyy-MM-dd` strings.
+`number`, `date`, `datetime-local` or `email`.
+
+Dates and numbers do not use the native inputs. `date` and `datetime-local` render a
+[date input](./date-input.md), and `number` renders a [number input](./number-input.md). Both show
+and read values in the application's language, not the browser's. The control keeps the native
+shape: a `date` field stores `yyyy-MM-dd` strings, a `datetime-local` field stores
+`yyyy-MM-ddTHH:mm`, and a `number` field stores a number, or `null` when cleared. For `max`, a
+currency or a unit, use those components directly.
 
 ### Read-only display
 
 The field shows an input while the form is enabled or `FormService` is in edit mode. Otherwise it
-shows text, formatted by `format`: a `DatePipe` pattern for dates (a `date` field defaults to
-`yyyy-MM-dd`) or a `DecimalPipe` digits string for numbers. A checkbox shows a ticked or empty box
-icon.
+shows text. Dates and numbers follow the application's language: `05/12/2026` and `1.234,5` in
+Portuguese, `12/05/2026` and `1,234.5` in English. The text changes when the language changes.
+
+`format` overrides that. On a date it is a `DatePipe` pattern, applied in Angular's `LOCALE_ID`. On a
+number it is a `DecimalPipe` digits string, such as `1.2-2`, applied in the application's language;
+it also sets the decimals of the input. A checkbox shows a ticked or empty box icon.
 
 `disabledControlName` shows another control's value in that read-only text. Use it to show a name
 while the form holds an ID.
