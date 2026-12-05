@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.8.0] - 2026-12-05
+
+### Added
+
 - A double click on a `lib-data-grid` row emits the new `rowActivated` event on the dataset, with the row's data. A disabled grid emits nothing.
 - A multi-select grid has a select-all checkbox in its header. It is ticked when every loaded row is selected and mixed when some are. Clicking it selects or clears every loaded row; rows not loaded yet are not selected.
 - The select-all and row checkboxes have accessible names, set with the new `selectAllText` and `selectRowText` grid settings. The library defaults are `Select all rows` and `Select row`. The framework's grid settings use the new `Grid-SelectAll` and `Grid-SelectRow` keys, in English and Portuguese.
@@ -26,15 +40,9 @@ packages are listed under [Package history](#package-history) at the end.
 
 - In framework list views, a double click on a row now opens the record, the same way the Open button (`framework-button-open-record`) does. Screens with an Open button get it with no change. Set the new `openOnDoubleClick` grid setting to `false` to turn it off.
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - A `.form-input` checkbox in the partial ("some, not all") state shows a dash on the accent fill. It used to look empty.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.7.0] - 2026-12-05
 
@@ -2786,7 +2794,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.7.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.8.0...HEAD
+[1.8.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.8.0
 [1.7.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.7.0
 [1.6.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.1
 [1.6.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.0
