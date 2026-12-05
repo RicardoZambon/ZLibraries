@@ -3,6 +3,7 @@ import { DataGridComponent } from '@zambon-dev/ui/library';
 import { DataGridBasicExample } from '../../examples/data-grid/data-grid-basic.example';
 import { DataGridColumnSettingsExample } from '../../examples/data-grid/data-grid-column-settings.example';
 import { DataGridChildListExample } from '../../examples/data-grid/data-grid-child-list.example';
+import { DataGridDensityAndCopyExample } from '../../examples/data-grid/data-grid-density-and-copy.example';
 import { DataGridKeyboardExample } from '../../examples/data-grid/data-grid-keyboard.example';
 import { DataGridLoadFailureExample } from '../../examples/data-grid/data-grid-load-failure.example';
 import { DataGridMultiSelectExample } from '../../examples/data-grid/data-grid-multi-select.example';
@@ -18,6 +19,7 @@ const meta: Meta<DataGridComponent> = {
         DataGridBasicExample,
         DataGridChildListExample,
         DataGridColumnSettingsExample,
+        DataGridDensityAndCopyExample,
         DataGridKeyboardExample,
         DataGridLoadFailureExample,
         DataGridMultiSelectExample,
@@ -87,6 +89,14 @@ export const Keyboard: Story = {
  */
 export const ColumnSettings: Story = {
   render: () => ({ template: `<example-data-grid-column-settings></example-data-grid-column-settings>` }),
+};
+
+/**
+ * A compact grid wider than its frame, with the first column pinned while the rest scrolls sideways.
+ * Tick rows and press Ctrl+C or Cmd+C to copy them as tab-separated text.
+ */
+export const DensityAndCopy: Story = {
+  render: () => ({ template: `<example-data-grid-density-and-copy></example-data-grid-density-and-copy>` }),
 };
 
 export const Disabled: Story = {

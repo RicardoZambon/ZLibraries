@@ -1,6 +1,27 @@
 import { GridConfigs } from './grid-configs';
 
+/** How tightly a data grid sets its rows. See `DataGridConfigs.density`. */
+export type DataGridDensity = 'comfortable' | 'compact';
+
 export type DataGridConfigs = GridConfigs & {
+  /**
+   * How tightly the grid sets its rows. `compact` uses 32px rows and tighter cell padding, for
+   * dense screens. A `rowHeight` other than the default 41.6px still wins, in either density.
+   * Defaults to `comfortable`.
+   */
+  density?: DataGridDensity;
+  /**
+   * Keeps the first visible data column in place while the grid scrolls sideways. The selection
+   * column of a multi-select grid stays with it. Defaults to `false`.
+   */
+  pinFirstColumn?: boolean;
+  /**
+   * What screen readers hear after Ctrl+C or Cmd+C copies rows, as a translation key or plain text.
+   * `{{ count }}` is replaced by the number of rows copied. Defaults to `Copied {{ count }} rows`.
+   */
+  copiedText?: string;
+  /** The same text when exactly one row was copied. Defaults to `Copied 1 row`. */
+  copiedRowText?: string;
   /** Drops the grid's outline and rounded corner, for a grid that sits inside a card of its own. */
   hideBorders?: boolean;
   /**

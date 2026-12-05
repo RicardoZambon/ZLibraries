@@ -30,6 +30,8 @@ export class FrameworkGridConfigsProvider extends DataGridConfigsProvider {
       columnChooserText: 'Grid-Columns',
       resetColumnsText: 'Grid-ResetColumns',
       resizeColumnText: 'Grid-ResizeColumn',
+      copiedText: 'Grid-Copied',
+      copiedRowText: 'Grid-CopiedRow',
     } as DataGridConfigs);
   }
   //#endregion

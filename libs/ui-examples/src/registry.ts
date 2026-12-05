@@ -131,6 +131,14 @@ export const EXAMPLES: readonly ExampleEntry[] = [
       import('./examples/data-grid/data-grid-column-settings.example').then((m) => m.DataGridColumnSettingsExample),
     files: [file('data-grid/data-grid-column-settings.example.ts')],
   },
+  {
+    id: 'data-grid-density-and-copy',
+    title: 'Density and copy',
+    description: 'A compact grid with a pinned first column, and Ctrl+C to copy the selected rows.',
+    load: () =>
+      import('./examples/data-grid/data-grid-density-and-copy.example').then((m) => m.DataGridDensityAndCopyExample),
+    files: [file('data-grid/data-grid-density-and-copy.example.ts')],
+  },
 
   // Catalog select
   {

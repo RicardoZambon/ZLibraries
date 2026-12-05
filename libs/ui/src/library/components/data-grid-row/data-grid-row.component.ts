@@ -100,10 +100,17 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
    *
    * A click on the label around the selection checkbox is skipped: the browser forwards it to the
    * checkbox, and that second click reaches the row too. Handling both toggled the row twice.
+   *
+   * A click that ends with text selected inside the grid is skipped too: it was a drag to select
+   * that text, so the user can copy it without selecting or focusing the row.
    */
   @HostListener('click', ['$event'])
   public setFocus(event?: MouseEvent): void {
     if (event?.target instanceof HTMLLabelElement && event.target.classList.contains('selection-target')) {
+      return;
+    }
+
+    if (this.hasTextSelectionInGrid()) {
       return;
     }
 
@@ -117,8 +124,21 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   }
 
   /**
+   * Keeps a double or triple click from selecting a word or the cell's text: the double click opens
+   * the record, and a selection left behind would make its second click count as a text selection.
+   * Dragging still selects text. A control in a cell keeps its own behaviour.
+   */
+  @HostListener('mousedown', ['$event'])
+  public preventMultiClickSelection(event: MouseEvent): void {
+    const target: EventTarget | null = event.target;
+    if (event.detail > 1 && !(target instanceof HTMLInputElement || target instanceof HTMLButtonElement)) {
+      event.preventDefault();
+    }
+  }
+
+  /**
    * Announces the row as activated through the dataset's `rowActivated`. Runs on a double click on
-   * the row; does nothing while disabled. The host is `select-none`, so no text gets selected.
+   * the row; does nothing while disabled.
    */
   @HostListener('dblclick')
   public activate(): void {
@@ -168,6 +188,11 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
 
   protected get rowKey(): string {
     return this.dataGridDataset.getRowInternalKey(this.rowData);
+  }
+
+  /** Whether the grid keeps its first data column, and its selection column, in place sideways. */
+  protected get pinFirstColumn(): boolean {
+    return this.dataGridDataset.configs.pinFirstColumn ?? false;
   }
 
   protected get selectRowText(): string {
@@ -300,6 +325,18 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Private methods
+  /** Whether the document has a non-empty text selection that starts or ends inside this row's grid. */
+  private hasTextSelectionInGrid(): boolean {
+    const host: HTMLElement = this.elementRef.nativeElement;
+    const selection: Selection | null = host.ownerDocument?.getSelection?.() ?? null;
+    if (!selection || selection.isCollapsed || selection.toString().trim() === '') {
+      return false;
+    }
+
+    const grid: Element = host.closest('lib-data-grid') ?? host;
+    return grid.contains(selection.anchorNode) || grid.contains(selection.focusNode);
+  }
+
   private refreshSelection(): void {
     this.selected.set(this.isRowDataSelected);
   }

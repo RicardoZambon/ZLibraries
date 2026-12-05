@@ -26,9 +26,9 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { debounceTime, filter, fromEvent, Subject, takeUntil } from 'rxjs';
-import { getGridColumnAlign } from '../../helpers/grid-cell-format';
+import { formatGridCellValue, getGridColumnAlign, GridCellDisplay } from '../../helpers/grid-cell-format';
 import { formatLocaleNumber } from '../../helpers/locale-format';
 import { GridColumnAlign, IGridColumn } from '../../models';
 import { DataGridConfigs } from '../../models/configs';
@@ -50,11 +50,25 @@ const DEFAULT_COLUMN_CHOOSER_TEXT = 'Choose columns';
 const DEFAULT_RESET_COLUMNS_TEXT = 'Reset columns';
 const DEFAULT_RESIZE_COLUMN_TEXT = 'Resize {{ column }}';
 
+/** What the status region says after a copy, when the configs give no text. */
+const DEFAULT_COPIED_TEXT = 'Copied {{ count }} rows';
+const DEFAULT_COPIED_ROW_TEXT = 'Copied 1 row';
+
+/** How long the status region keeps the copy announcement, in milliseconds. */
+const COPIED_ANNOUNCEMENT_TIME = 5000;
+
 /** How far ArrowLeft and ArrowRight on a resize handle change the column's width, in pixels. */
 const RESIZE_STEP = 16;
 
 /** The rows' column gap in pixels, which a row's subgrid takes out of each cell between two others. */
 const ROW_CELL_GAP = 16;
+
+/**
+ * How far a pinned cell reaches back over the row's start padding, or over the gap after the
+ * selection column, in pixels. It is padding inside the cell, so a measured pinned cell is this
+ * much wider than its content.
+ */
+const PINNED_CELL_BLEED = 16;
 
 /** Gives each column chooser an id of its own, for the button's aria-controls. */
 let nextColumnChooserId = 0;
@@ -72,6 +86,8 @@ let nextColumnChooserId = 0;
     '[class.no-borders]': 'showButtons()',
     '[class.hide-borders]': 'configs.hideBorders === true',
     '[class.has-column-chooser]': 'showColumnChooser && !isHideColumns',
+    '[class.compact]': "configs.density === 'compact'",
+    '[class.pin-first-column]': 'pinFirstColumn',
   },
   imports: [A11yModule, DataGridRowComponent, NgStyle, ScrollingModule, TooltipDirective, TranslatePipe],
 })
@@ -104,6 +120,13 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   protected readonly hasFailed: WritableSignal<boolean> = signal(false);
   protected readonly headerRightMargin: WritableSignal<number> = signal(0);
   protected readonly headerScrollLeft: WritableSignal<number> = signal(0);
+  /**
+   * The height in pixels of the body's horizontal scrollbar while the columns are wider than the
+   * grid, else 0. The body grows by it, so the scrollbar does not cover the last row.
+   */
+  protected readonly horizontalScrollbarHeight: WritableSignal<number> = signal(0);
+  /** How many rows the last copy put on the clipboard, while the status region announces it. */
+  protected readonly copiedCount: WritableSignal<number | null> = signal(null);
   protected readonly loading: WritableSignal<boolean> = signal(false);
   /** Whether the column chooser popover is open. */
   protected readonly columnChooserOpen: WritableSignal<boolean> = signal(false);
@@ -111,12 +134,14 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   protected readonly minColumnWidth: number = MIN_GRID_COLUMN_WIDTH;
 
   private bodyResized$: Subject<void> = new Subject<void>();
+  private copiedTimer?: ReturnType<typeof setTimeout>;
   /**
    * The key of a row the keyboard moved to that was not rendered yet. It gets the DOM focus after
    * the virtual scroll renders it; see focusPendingRow.
    */
   private pendingFocusKey: string | null = null;
   private bodyResizeObserver?: ResizeObserver;
+  private contentResizeObserver?: ResizeObserver;
   private columnChooserRef?: OverlayRef;
   private readonly document: Document = inject(DOCUMENT);
   private readonly injector: Injector = inject(Injector);
@@ -131,6 +156,7 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   private readonly localeService: LocaleService = inject(LocaleService);
   private ngZone: NgZone = inject(NgZone);
   private router: Router = inject(Router);
+  private readonly translateService: TranslateService = inject(TranslateService);
   private selectionColRealSize?: number;
   //#endregion
 
@@ -147,7 +173,32 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
       rowsToDisplay = rowsCount;
     }
 
-    return rowsToDisplay * this.configs.rowHeight;
+    return rowsToDisplay * this.rowHeight + this.horizontalScrollbarHeight();
+  }
+
+  /** The height in pixels of each row: `rowHeight`, or 32px in a `compact` grid at the default. */
+  protected get rowHeight(): number {
+    return this.dataGridDataset.effectiveRowHeight;
+  }
+
+  /** Whether the first data column, and the selection column, stay in place sideways. */
+  protected get pinFirstColumn(): boolean {
+    return this.configs.pinFirstColumn ?? false;
+  }
+
+  /** The first column the header and the rows show, which `pinFirstColumn` pins. */
+  protected get firstColumn(): IGridColumn | undefined {
+    return this.columns[0];
+  }
+
+  /**
+   * Where the pinned data column sticks after a pinned selection column: the selection cell's full
+   * width, its reach over the row's padding included. `null` until the selection cell is measured.
+   */
+  protected get pinOffset(): string | null {
+    return this.pinFirstColumn && this.selectionColRealSize
+      ? `${this.selectionColRealSize + PINNED_CELL_BLEED}px`
+      : null;
   }
 
   /**
@@ -256,9 +307,11 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   }
 
   protected get selectionColWidth(): string {
-    return this.selectionColRealSize
-      ? `${this.selectionColRealSize}px`
-      : (this.configs.multiSelectSize ?? 'min-content');
+    if (!this.selectionColRealSize) {
+      return this.configs.multiSelectSize ?? 'min-content';
+    }
+    // A pinned selection cell measures its content; the heading's box also holds the bleed.
+    return `${this.selectionColRealSize + (this.pinFirstColumn ? PINNED_CELL_BLEED : 0)}px`;
   }
 
   /**
@@ -295,6 +348,12 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
    * assistive technology, because a message is not a row and has no place in the grid's role tree.
    */
   protected get statusText(): string {
+    const copiedCount: number | null = this.copiedCount();
+    if (copiedCount !== null) {
+      return copiedCount === 1
+        ? (this.configs.copiedRowText ?? DEFAULT_COPIED_ROW_TEXT)
+        : (this.configs.copiedText ?? DEFAULT_COPIED_TEXT);
+    }
     if (this.loading()) {
       return this.configs.loadingDisplayText ?? '';
     }
@@ -347,7 +406,7 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   /** How many rows a PageDown or PageUp moves: the rows that fit in the viewport, at least one. */
   private get pageSize(): number {
     const viewportHeight: number = this.viewport()?.measureViewportSize('vertical') ?? 0;
-    const rows: number = Math.floor(viewportHeight / this.configs.rowHeight);
+    const rows: number = Math.floor(viewportHeight / this.rowHeight);
     return Math.max(1, rows > 0 ? rows : (this.configs.rowsToDisplay ?? 1));
   }
 
@@ -479,6 +538,7 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
       }
       this.viewport()?.checkViewportSize();
       this.syncHeaderScroll();
+      this.measureHorizontalScrollbar();
     });
 
     this.ngZone.runOutsideAngular(() => {
@@ -486,14 +546,27 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
         this.bodyResized$.next();
       });
       this.bodyResizeObserver.observe(this.bodyElement()!.nativeElement);
+
+      // The rows growing wider or narrower than the body, such as after a load or a column resize,
+      // adds or takes away the horizontal scrollbar without the body resizing. Measured right away:
+      // it only writes a signal.
+      const contentWrapper: Element | null | undefined = viewportElement?.querySelector(
+        '.cdk-virtual-scroll-content-wrapper',
+      );
+      if (contentWrapper) {
+        this.contentResizeObserver = new ResizeObserver(() => this.measureHorizontalScrollbar());
+        this.contentResizeObserver.observe(contentWrapper);
+      }
     });
   }
 
   public override ngOnDestroy(): void {
     this.bodyResizeObserver?.disconnect();
+    this.contentResizeObserver?.disconnect();
     this.stopColumnResize?.();
     this.columnChooserRef?.dispose();
     this.columnChooserRef = undefined;
+    clearTimeout(this.copiedTimer);
     super.ngOnDestroy();
   }
   //#endregion
@@ -521,7 +594,16 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
    * itself counts, so a control inside a cell keeps its own keys. A disabled grid ignores them all.
    */
   protected onKeydown(event: KeyboardEvent): void {
-    if (this.disabled() || event.altKey || event.ctrlKey || event.metaKey) {
+    if (this.disabled()) {
+      return;
+    }
+
+    if (this.isCopyShortcut(event)) {
+      this.onCopyKeydown(event);
+      return;
+    }
+
+    if (event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
 
@@ -574,6 +656,40 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
 
     event.preventDefault();
     this.moveFocusTo(targetIndex, loadedKeys);
+  }
+
+  /**
+   * Ctrl+C or Cmd+C on a focused row copies rows as tab-separated text, one line per row: the
+   * selected rows of a multi-select grid that has a selection, else the focused row. Text the user
+   * selected is left to the browser's own copy. Without the Clipboard API nothing happens.
+   */
+  protected onCopyKeydown(event: KeyboardEvent): void {
+    const target: EventTarget | null = event.target;
+    if (!(target instanceof HTMLElement) || target.tagName !== 'LIB-DATA-GRID-ROW' || this.hasTextSelection()) {
+      return;
+    }
+
+    const loadedKeys: string[] = this.dataGridDataset.loadedKeys ?? [];
+    const index = Number(target.dataset['rowIndex']);
+    if (!Number.isInteger(index) || index < 0 || index >= loadedKeys.length) {
+      return;
+    }
+
+    const clipboard: Clipboard | undefined = this.document.defaultView?.navigator?.clipboard;
+    if (typeof clipboard?.writeText !== 'function') {
+      return;
+    }
+
+    const selectedKeys: string[] = this.isShowMultiSelect
+      ? loadedKeys.filter((key: string) => this.dataGridDataset.isKeySelected(key))
+      : [];
+    const keys: string[] = selectedKeys.length > 0 ? selectedKeys : [loadedKeys[index]];
+
+    event.preventDefault();
+    clipboard.writeText(this.rowsAsText(keys)).then(
+      () => this.announceCopied(keys.length),
+      () => undefined,
+    );
   }
 
   /** The column chooser button: opens the chooser, or closes it when it is open. */
@@ -686,6 +802,22 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     return text.replace(/\{\{\s*count\s*\}\}/g, this.formattedTotalRows);
   }
 
+  /** The number of rows the last copy took, in the application's language, for the status region. */
+  protected get formattedCopiedCount(): string {
+    return formatLocaleNumber(this.copiedCount() ?? 0, this.localeService.locale(), { maxFractionDigits: 0 });
+  }
+
+  /** Puts the copied rows' count into the status text, when it is plain text the pipe left alone. */
+  protected fillCopiedCount(text: string): string {
+    return this.copiedCount() === null ? text : text.replace(/\{\{\s*count\s*\}\}/g, this.formattedCopiedCount);
+  }
+
+  /** The translateX a pinned heading takes to stay in place while the header row moves sideways. */
+  protected pinnedHeaderTransform(): string | null {
+    const scrollLeft: number = this.headerScrollLeft();
+    return this.pinFirstColumn && scrollLeft ? `translateX(${scrollLeft}px)` : null;
+  }
+
   /**
    * The width of a header cell, in pixels: the width of the column's cell measured in the first
    * row, or before that the width the user gave the column. `null` until either is known.
@@ -729,6 +861,77 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   //#endregion
 
   //#region Private methods
+  /**
+   * Says through the status region how many rows were copied, for a while. The same text twice in
+   * a row would not be announced again, so the region is emptied first and filled a moment later.
+   */
+  private announceCopied(count: number): void {
+    clearTimeout(this.copiedTimer);
+    if (this.copiedCount() !== null) {
+      this.copiedCount.set(null);
+      this.copiedTimer = setTimeout(() => this.announceCopied(count), 100);
+      return;
+    }
+    this.copiedCount.set(count);
+    this.copiedTimer = setTimeout(() => this.copiedCount.set(null), COPIED_ANNOUNCEMENT_TIME);
+  }
+
+  /** The text a copy takes from a cell: what the cell shows, translated, on one line. */
+  private cellText(rowData: unknown, column: IGridColumn): string {
+    const value: unknown = column.field
+      .split('.')
+      .reduce(
+        (current: unknown, field: string) => (current as Record<string, unknown> | null | undefined)?.[field],
+        rowData,
+      );
+    const cell: GridCellDisplay = formatGridCellValue(value, column, this.localeService.locale(), {
+      trueText: this.configs.booleanTrueText ?? 'Yes',
+      falseText: this.configs.booleanFalseText ?? 'No',
+    });
+    const text: string = cell.translate ? String(this.translateService.instant(cell.text)) : cell.text;
+    return text.replace(/[\t\r\n]+/g, ' ');
+  }
+
+  /** Whether the document has a non-empty text selection, which the browser's own copy takes. */
+  private hasTextSelection(): boolean {
+    const selection: Selection | null = this.document.getSelection?.() ?? null;
+    return !!selection && !selection.isCollapsed && selection.toString().trim() !== '';
+  }
+
+  /** Whether the key is Ctrl+C, or Cmd+C on a Mac. */
+  private isCopyShortcut(event: KeyboardEvent): boolean {
+    return (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key?.toLowerCase() === 'c';
+  }
+
+  /**
+   * Measures the body's horizontal scrollbar: the viewport's height less its client height, while
+   * its content is wider than it. Writes the signal only on a change. Skipped while detached; see
+   * isBodyAttached.
+   */
+  private measureHorizontalScrollbar(): void {
+    const viewportElement: HTMLElement | undefined = this.viewport()?.elementRef?.nativeElement;
+    if (!viewportElement || !this.isBodyAttached) {
+      return;
+    }
+
+    const overflows: boolean = viewportElement.scrollWidth > viewportElement.clientWidth;
+    const height: number = overflows ? Math.max(0, viewportElement.offsetHeight - viewportElement.clientHeight) : 0;
+    if (this.horizontalScrollbarHeight() !== height) {
+      this.horizontalScrollbarHeight.set(height);
+    }
+  }
+
+  /** The rows as tab-separated text, one line per row, of the visible columns but `actions` ones. */
+  private rowsAsText(keys: string[]): string {
+    const columns: IGridColumn[] = this.columns.filter((column: IGridColumn) => column.type !== 'actions');
+    return keys
+      .map((key: string) => {
+        const rowData: unknown = this.dataGridDataset.getRowData(key);
+        return columns.map((column: IGridColumn) => this.cellText(rowData, column)).join('\t');
+      })
+      .join('\n');
+  }
+
   /**
    * Opens the column chooser in a CDK overlay under its button. The focus moves to its first
    * control and stays inside until Escape or a click outside closes it.
@@ -789,7 +992,11 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     if (width !== undefined) {
       return width;
     }
-    const cellWidth: number = column.realSize ?? headerCell?.getBoundingClientRect().width ?? 0;
+    let cellWidth: number = column.realSize ?? headerCell?.getBoundingClientRect().width ?? 0;
+    // A pinned cell holds its reach over the padding or gap before it; the track does not.
+    if (this.pinFirstColumn && column === this.firstColumn) {
+      cellWidth -= PINNED_CELL_BLEED;
+    }
     return Math.max(MIN_GRID_COLUMN_WIDTH, cellWidth + ROW_CELL_GAP);
   }
 

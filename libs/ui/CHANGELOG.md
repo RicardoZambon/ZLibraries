@@ -33,6 +33,9 @@ packages are listed under [Package history](#package-history) at the end.
 - Users can resize `lib-data-grid` columns. The new `resizableColumns` grid setting adds a handle at the end of each header cell, except on the selection and `actions` columns. Drag it, or focus it and press Arrow Left or Arrow Right to change the width by 16px; a double click gives the column its declared `size` back. Columns are at least 48px wide. The handle is a `separator` named by the new `resizeColumnText` setting ("Resize {{ column }}", or the framework key `Grid-ResizeColumn`).
 - The new `columnsStateKey` grid setting keeps the hidden columns and the widths in `localStorage` under `zambon-dev.grid.{key}`, as `{ hidden, widths }` by column `field`, and restores them when the grid starts. Reset columns clears it.
 - `DataGridDataset` has `visibleColumns`, `isColumnHidden`, `isColumnHideable`, `canHideColumn`, `setColumnHidden`, `getColumnWidth`, `setColumnWidth`, `resetColumns`, `restoreColumnsState` and `saveColumnsState`, to read and change the columns from code. `IGridColumnsState` and `MIN_GRID_COLUMN_WIDTH` are exported.
+- Ctrl+C, or Cmd+C on a Mac, on a focused `lib-data-grid` row copies rows as tab-separated text, one line per row, ready to paste into a spreadsheet. A multi-select grid with ticked rows copies those; otherwise the focused row. Cells are copied as they show: typed columns formatted, `enum` and `badge` values translated, booleans as their screen-reader text. `actions` and hidden columns are left out. Without the Clipboard API the keys do nothing, and a text selection is left to the browser's own copy. Screen readers hear the new `copiedText` and `copiedRowText` settings ("Copied {{ count }} rows" and "Copied 1 row", or the framework keys `Grid-Copied` and `Grid-CopiedRow`, in English and Portuguese).
+- The new `density` grid setting takes `comfortable` (the default, as before) or `compact`, which uses 32px rows, a slimmer header and tighter cells. A `rowHeight` other than the default 41.6px still wins. `DataGridDataset.effectiveRowHeight` gives the height in use, and `DEFAULT_GRID_ROW_HEIGHT`, `COMPACT_GRID_ROW_HEIGHT` and `DataGridDensity` are exported.
+- The new `pinFirstColumn` grid setting keeps the first visible column, and the selection column of a multi-select grid, in place while the grid scrolls sideways, with a line where the pinned part ends. Default `false`.
 
 ### Changed
 
@@ -40,6 +43,7 @@ packages are listed under [Package history](#package-history) at the end.
 - The row checkbox of `lib-data-grid` is no longer a Tab stop (`tabindex="-1"`); keyboard users select with Space and open with Enter on the row. Row action buttons are Tab stops only in the grid's tabbable row, so Tab goes from that row to its actions, then out of the grid. The select-all checkbox stays a Tab stop.
 - The selection cell of a `lib-data-grid` row is now a `div` with a `label` inside, instead of a `label`. Styles that targeted `label.cell.selection` need `.cell.selection` instead.
 - The header and rows of `lib-data-grid` sit in a new wrapper with the `grid` class, inside a `grid-frame` wrapper, between the toolbar and the total. Each heading's text is in a `header-text` span. Styles that relied on `.header` or `.body` being direct children of the host need updating.
+- The text in `lib-data-grid` cells can now be selected and copied. The header, the selection checkboxes and the action buttons stay unselectable. A click that ends a text selection no longer selects or focuses the row, and a double click still opens the record without selecting a word.
 
 ### Deprecated
 
@@ -54,6 +58,7 @@ packages are listed under [Package history](#package-history) at the end.
 - The `hideBorders` grid setting now drops the grid's outline and rounded corner. It was accepted but did nothing.
 - The focused `lib-data-grid` row now gets the `focused` class and its stronger border. The class never applied.
 - A click on the edge of a row's selection cell, next to the checkbox, selects or clears the row once. It used to toggle it twice, so the row stayed as it was; with `selectOnClick: false` the checkbox showed ticked anyway.
+- When the `lib-data-grid` columns are wider than the grid, the horizontal scrollbar no longer covers half of the last row, and a few rows no longer get a vertical scrollbar. The grid grows by the scrollbar's height.
 
 ### ⚠ Breaking Changes / Migration
 

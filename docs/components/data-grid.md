@@ -136,7 +136,11 @@ constructor() {
 
 | Setting             | What it does                                                                     |
 | ------------------- | -------------------------------------------------------------------------------- |
-| `rowHeight`         | Row height in pixels. Every row has the same height.                             |
+| `rowHeight`         | Row height in pixels. Every row has the same height. Default 41.6.               |
+| `density`           | `comfortable` or `compact`. See [Density](#density). Default `comfortable`.      |
+| `pinFirstColumn`    | Keeps the first column in place sideways. See [Small screens](#small-screens).   |
+| `copiedText`        | What screen readers hear after a copy. See [Copying](#copying).                  |
+| `copiedRowText`     | The same text when one row was copied.                                           |
 | `rowsToDisplay`     | How many rows the grid is at least tall, while it has that many.                 |
 | `multiSelect`       | Adds a checkbox column for selecting several rows.                               |
 | `selectOnClick`     | In a multi-select grid, whether clicking a row ticks it. Default `true`.         |
@@ -202,6 +206,67 @@ are not selected, and they come in unselected as the user scrolls.
 The header checkbox is named by `selectAllText` and each row's checkbox by `selectRowText`. They
 are translation keys or plain text. The library defaults are `Select all rows` and `Select row`;
 the framework's provider uses the `Grid-SelectAll` and `Grid-SelectRow` keys.
+
+## Copying
+
+The text of a cell can be selected with the pointer and copied as usual. A drag that selects text
+does not select or open the row. A double click still opens the record, and does not select a word.
+
+Ctrl+C, or Cmd+C on a Mac, on a focused row copies whole rows as tab-separated text, one line per
+row. It pastes into a spreadsheet as cells. A multi-select grid with ticked rows copies those, in
+the grid's order; otherwise the focused row is copied. Only **loaded** rows are copied.
+
+<!-- example: data-grid-density-and-copy -->
+
+Each cell is copied as it shows: typed columns formatted in the application's language, `enum` and
+`badge` values translated, and booleans as their screen-reader text, such as "Yes". Hidden columns
+and `actions` columns are left out. A column with a `template` is copied as its value formatted by
+its `type`, not as the template renders it. Tabs and line breaks inside a value become spaces.
+
+The grid writes through `navigator.clipboard.writeText`. Where the Clipboard API is missing, such
+as on a page not served over HTTPS, the keys do nothing. When the user has selected text, Ctrl+C is
+left to the browser, which copies that text.
+
+After a copy, screen readers hear "Copied 3 rows" from the grid's polite status region. The text is
+`copiedText`, with a `{{ count }}` placeholder, and `copiedRowText` for a single row. They are
+translation keys or plain text. The library defaults are `Copied {{ count }} rows` and
+`Copied 1 row`; the framework's provider uses the `Grid-Copied` and `Grid-CopiedRow` keys.
+
+## Density
+
+Set `density: 'compact'` for tighter rows on dense screens. A compact grid has 32px rows, a slimmer
+header and less padding in each cell. The default, `comfortable`, is the grid as it always was.
+
+```ts
+constructor() {
+  super();
+  this.configs = { ...this.configs, density: 'compact' };
+}
+```
+
+A `rowHeight` of your own wins in either density. The rule is: a compact grid uses 32px while
+`rowHeight` is the default 41.6px, and any other value is kept. That holds whether the dataset or
+your configs provider sets it. Setting `rowHeight: 41.6` yourself is the same as not setting it.
+`DataGridDataset.effectiveRowHeight` gives the height the grid uses.
+
+## Small screens
+
+When the columns are wider than the grid, the rows scroll sideways and the header follows them.
+The grid makes room for the horizontal scrollbar, so it never covers the last row.
+
+Set `pinFirstColumn: true` to keep the first column in place while the rest scrolls under it. In a
+multi-select grid the selection column stays with it. A thin line marks where the pinned part ends.
+The pinned column is the first one the user sees: when the user hides the first column, the next
+one is pinned. Pinned columns can be resized as usual.
+
+```ts
+constructor() {
+  super();
+  this.configs = { ...this.configs, pinFirstColumn: true };
+}
+```
+
+Keep the pinned column narrow, such as a name or a code, so the other columns keep room to scroll.
 
 ## Column settings
 
@@ -410,6 +475,7 @@ with the arrow keys, then presses Tab to reach its actions. In the other rows th
 | Page Down, Page Up   | Move by as many rows as the grid shows.              |
 | Space                | In a multi-select grid, select the row, or clear it. |
 | Enter                | Activate the row: `rowActivated`, as a double click. |
+| Ctrl+C, Cmd+C        | Copy the selected rows, or the focused row.          |
 
 Moving the focus makes the row the dataset's focused row. A single-select grid also selects it, as
 a click does. A multi-select grid leaves the selection alone; Space changes it.
@@ -427,5 +493,6 @@ The grid has no component tokens. It reads `--color-surface-solid`, `--color-lin
 `--color-line-strong` for its frame and header, `--state-hover` for the row under the pointer and
 `--state-selected` with `--color-line-selected` for selected rows. Row action buttons use
 `--color-content-secondary`, `--state-hover` on hover, `--color-danger` for `danger`, and
-`--color-focus-ring` for the keyboard focus ring. Its corner radius is
+`--color-focus-ring` for the keyboard focus ring. Pinned cells use `--color-surface-solid` under
+the row's tint, and `--color-line-strong` for the line at their end. Its corner radius is
 `--surface-radius`, which falls back to `0.5rem`. See [Theming](../guides/design-tokens.md).

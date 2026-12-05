@@ -49,6 +49,8 @@
   "Format-DateTime": "MM/dd/yyyy hh:mm a",
   "Format-Number": "1.0",
   "Grid-Columns": "Choose columns",
+  "Grid-Copied": "Copied {{ count }} rows",
+  "Grid-CopiedRow": "Copied 1 row",
   "Grid-Loading": "Loading...",
   "Grid-Message-Empty": "No records found.",
   "Grid-Message-Failed": "An error occurred while loading the records. Please try again later.",

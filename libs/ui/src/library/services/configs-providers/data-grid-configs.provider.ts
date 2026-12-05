@@ -34,6 +34,10 @@ export class DataGridConfigsProvider extends GridConfigsProvider<DataGridConfigs
       resetColumnsText: 'Reset columns',
       resizableColumns: false,
       resizeColumnText: 'Resize {{ column }}',
+      density: 'comfortable',
+      pinFirstColumn: false,
+      copiedText: 'Copied {{ count }} rows',
+      copiedRowText: 'Copied 1 row',
     } as DataGridConfigs;
   }
   //#endregion
