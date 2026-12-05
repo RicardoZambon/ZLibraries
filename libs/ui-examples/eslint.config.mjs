@@ -19,8 +19,11 @@ export default [
   {
     files: ['**/*.html'],
     rules: {
-      // `lib-form-input` renders a native input, so a label wrapping it is associated with it.
-      '@angular-eslint/template/label-has-associated-control': ['error', { controlComponents: ['lib-form-input'] }],
+      // These render a native input, so a label wrapping them is associated with it.
+      '@angular-eslint/template/label-has-associated-control': [
+        'error',
+        { controlComponents: ['lib-date-input', 'lib-form-input', 'lib-number-input'] },
+      ],
     },
   },
   {

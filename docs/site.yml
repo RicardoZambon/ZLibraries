@@ -34,20 +34,27 @@ components:
       - form-group
       - form-input-group
       - form-input
+      - date-input
+      - number-input
       - catalog-select
+      - file-upload
   - title: Layout
     pages:
       - group-container
       - group-accordion
       - group-scroll-spy
+      - skeleton
   - title: Data
     pages:
       - data-grid
+      - badge
       - audit-history
   - title: Overlays
     pages:
       - modal
       - confirm-and-error-modals
+      - toast
+      - tooltip
       - multi-select
       - multi-editor
   - title: Application shell

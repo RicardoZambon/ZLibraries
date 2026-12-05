@@ -21,6 +21,7 @@ export class GridConfigsProvider<TGridConfigs extends GridConfigs = GridConfigs>
     this._configs = {
       loadingDisplayText: 'Loading...',
       messageOnEmpty: 'No results',
+      messageOnFailed: 'The records could not be loaded.',
       recordBlockSize: 100,
       rowHeight: 41.6,
       rowsToDisplay: 6,

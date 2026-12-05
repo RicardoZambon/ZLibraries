@@ -1,0 +1,74 @@
+<div class="calendar-header">
+  <button
+    class="calendar-nav"
+    type="button"
+    [attr.aria-label]="previousMonthLabel()"
+    [disabled]="isPreviousDisabled()"
+    (click)="onPreviousMonth()"
+    (keydown.escape)="onEscape($event)"
+  >
+    <i class="fa-solid fa-chevron-left fa-fw" aria-hidden="true"></i>
+  </button>
+  <span class="calendar-title" aria-live="polite">{{ monthLabel() }}</span>
+  <button
+    class="calendar-nav"
+    type="button"
+    [attr.aria-label]="nextMonthLabel()"
+    [disabled]="isNextDisabled()"
+    (click)="onNextMonth()"
+    (keydown.escape)="onEscape($event)"
+  >
+    <i class="fa-solid fa-chevron-right fa-fw" aria-hidden="true"></i>
+  </button>
+</div>
+
+<!-- The grid owns the arrow keys; each day is a real button with roving tabindex. -->
+<!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+<table #grid class="calendar-grid" role="grid" [attr.aria-label]="monthLabel()" (keydown)="onKeydown($event)">
+  <thead>
+    <tr>
+      @for (weekday of weekdays(); track $index) {
+        <th scope="col" [attr.abbr]="weekday.long">
+          <span aria-hidden="true">{{ weekday.short }}</span>
+          <span class="visually-hidden">{{ weekday.long }}</span>
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (week of weeks(); track $index) {
+      <tr>
+        @for (day of week; track day.key) {
+          <td [attr.aria-selected]="day.isSelected">
+            <button
+              class="calendar-day"
+              type="button"
+              [class.is-outside]="day.isOutsideMonth"
+              [class.is-today]="day.isToday"
+              [class.is-selected]="day.isSelected"
+              [attr.aria-current]="day.isToday ? 'date' : null"
+              [attr.aria-label]="day.fullLabel"
+              [attr.tabindex]="day.isActive ? 0 : -1"
+              [disabled]="day.isDisabled"
+              (click)="onDayClick(day)"
+            >
+              {{ day.label }}
+            </button>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="calendar-footer">
+  <button
+    class="calendar-today"
+    type="button"
+    [disabled]="isTodayDisabled()"
+    (click)="onToday()"
+    (keydown.escape)="onEscape($event)"
+  >
+    {{ todayLabel() }}
+  </button>
+</div>

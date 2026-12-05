@@ -1,0 +1,83 @@
+@reference '../../../styles/theme.css';
+
+/* @use 'tailwindcss'; */
+
+/*
+ * The card is the solid surface in both themes. The intent shows as a coloured edge and icon, so
+ * the message keeps the normal text colour and its contrast.
+ */
+:host {
+  --toast-intent-color: var(--color-info);
+
+  @apply flex items-start gap-3 py-3 pl-4 pr-2;
+  @apply border border-l-4;
+  pointer-events: auto;
+  border-color: var(--color-line);
+  border-left-color: var(--toast-intent-color);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-solid);
+  color: var(--color-content-primary);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--text-body);
+  animation: toast-enter var(--duration-short) var(--ease-emphasized);
+}
+
+:host([data-intent='success']) {
+  --toast-intent-color: var(--color-success);
+}
+
+:host([data-intent='error']) {
+  --toast-intent-color: var(--color-danger);
+}
+
+:host([data-intent='warning']) {
+  --toast-intent-color: var(--color-warning);
+}
+
+.toast-icon {
+  @apply mt-0.5 shrink-0;
+  color: var(--toast-intent-color);
+  font-size: var(--text-ui);
+}
+
+.toast-body {
+  @apply flex-1 min-w-0;
+  overflow-wrap: anywhere;
+}
+
+.toast-title {
+  font-weight: var(--font-weight-emphasis);
+}
+
+.toast-message {
+  white-space: pre-line;
+}
+
+.toast-close {
+  @apply -my-1 flex size-8 shrink-0 items-center justify-center cursor-pointer;
+  border-radius: var(--radius-control);
+  color: var(--color-content-secondary);
+
+  &:hover {
+    background-color: var(--state-hover);
+  }
+
+  &:focus-visible {
+    @apply outline-hidden ring-[length:var(--focus-ring-width)];
+    --tw-ring-color: var(--color-focus-ring);
+  }
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* The duration tokens already collapse under reduced motion. This also drops the slide. */
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}

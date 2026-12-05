@@ -15,11 +15,24 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { takeUntil } from 'rxjs';
-import { IGridColumn } from '../../models';
+import {
+  formatGridCellValue,
+  getGridColumnAlign,
+  GridCellDisplay,
+  isNumericGridColumn,
+} from '../../helpers/grid-cell-format';
+import { GridColumnAlign, IGridColumn, IGridRowAction } from '../../models';
 import { DataGridDataset } from '../../services/datasets/data-grid.dataset';
+import { LocaleService } from '../../services/locale.service';
+import { BadgeComponent } from '../badge/badge.component';
 import { BaseComponent } from '../base.component';
+import { TooltipDirective } from '../tooltip/tooltip.directive';
+
+/** The selection checkbox's accessible name when the configs give none. */
+const DEFAULT_SELECT_ROW_TEXT = 'Select row';
 
 /**
  * One row of `lib-data-grid`. Renders a cell per dataset column, using the column's template when
@@ -29,13 +42,26 @@ import { BaseComponent } from '../base.component';
   selector: 'lib-data-grid-row',
   templateUrl: './data-grid-row.component.html',
   host: {
-    '[class.focused]': 'dataGridDataset.focusedRowKey === rowData',
+    role: 'row',
+    '[attr.aria-rowindex]': 'ariaRowIndex',
+    '[attr.aria-selected]': 'dataGridDataset.isKeySelected(rowKey)',
+    '[attr.data-row-index]': 'rowIndex()',
+    '[attr.tabindex]': 'disabled ? null : tabbable() ? 0 : -1',
+    '[class.focused]': 'dataGridDataset.focusedRowKey === rowKey',
     '[class.selected]': 'dataGridDataset.isKeySelected(rowKey)',
     '[class.striped]': 'rowIndex() % 2 === 1',
   },
   styleUrls: ['./data-grid-row.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, NgClass, NgTemplateOutlet, NgxResizeObserverModule],
+  imports: [
+    BadgeComponent,
+    FormsModule,
+    NgClass,
+    NgTemplateOutlet,
+    NgxResizeObserverModule,
+    TooltipDirective,
+    TranslatePipe,
+  ],
 })
 export class DataGridRowComponent extends BaseComponent implements OnInit {
   //#region ViewChilds, Inputs, Outputs
@@ -56,6 +82,13 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
    */
   public readonly rowIndex: InputSignal<number> = input(0);
 
+  /**
+   * Whether this row is the grid's one Tab stop (`tabindex="0"`). The grid sets it on the focused
+   * row, or on the first row when none is focused; every other row is `tabindex="-1"`.
+   * Defaults to `false`.
+   */
+  public readonly tabbable: InputSignal<boolean> = input(false);
+
   /** Emits the width in pixels of the selection checkbox cell whenever it changes. */
   @Output() public selectionResized: EventEmitter<number> = new EventEmitter<number>();
   //#endregion
@@ -64,15 +97,33 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   /**
    * Makes this row the dataset's focused row. In a multi-select grid that selects on click, it
    * also syncs the checkbox. Runs on a click on the row; does nothing while disabled.
+   *
+   * A click on the label around the selection checkbox is skipped: the browser forwards it to the
+   * checkbox, and that second click reaches the row too. Handling both toggled the row twice.
    */
-  @HostListener('click')
-  public setFocus(): void {
+  @HostListener('click', ['$event'])
+  public setFocus(event?: MouseEvent): void {
+    if (event?.target instanceof HTMLLabelElement && event.target.classList.contains('selection-target')) {
+      return;
+    }
+
     if (!this.disabled) {
       this.dataGridDataset.setFocusedRow(this.rowKey);
 
       if (this.dataGridDataset.configs.multiSelect && (this.dataGridDataset.configs.selectOnClick ?? true)) {
         this.selected.set(this.isRowDataSelected);
       }
+    }
+  }
+
+  /**
+   * Announces the row as activated through the dataset's `rowActivated`. Runs on a double click on
+   * the row; does nothing while disabled. The host is `select-none`, so no text gets selected.
+   */
+  @HostListener('dblclick')
+  public activate(): void {
+    if (!this.disabled) {
+      this.dataGridDataset.rowActivated.emit(this.rowData);
     }
   }
   //#endregion
@@ -88,6 +139,7 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
 
   private _rowData!: any;
   private elementRef: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly localeService: LocaleService = inject(LocaleService);
   //#endregion
 
   //#region Properties
@@ -96,8 +148,14 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
     return this._rowData;
   }
 
+  /** The row's 1-based `aria-rowindex`. The header row is 1, so the first data row is 2. */
+  protected get ariaRowIndex(): number {
+    return this.rowIndex() + (this.dataGridDataset.configs.hideColumnHeaders ? 1 : 2);
+  }
+
+  /** The columns the row shows: the dataset's columns without the hidden ones. */
   protected get columns(): IGridColumn[] {
-    return this.dataGridDataset.columns;
+    return this.dataGridDataset.visibleColumns;
   }
 
   private get isLaidOut(): boolean {
@@ -110,6 +168,10 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
 
   protected get rowKey(): string {
     return this.dataGridDataset.getRowInternalKey(this.rowData);
+  }
+
+  protected get selectRowText(): string {
+    return this.dataGridDataset.configs.selectRowText ?? DEFAULT_SELECT_ROW_TEXT;
   }
   //#endregion
 
@@ -132,7 +194,21 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Event handlers
-  protected onResize(colIndex: number, event: ResizeObserverEntry): void {
+  /**
+   * Runs the action's handler with this row's data. The click stops here, so the row is neither
+   * focused nor selected.
+   */
+  protected onActionClicked(event: Event, action: IGridRowAction): void {
+    event.stopPropagation();
+
+    if (this.disabled || this.isActionDisabled(action)) {
+      return;
+    }
+
+    action.handler(this.rowData);
+  }
+
+  protected onResize(column: IGridColumn, event: ResizeObserverEntry): void {
     const width: number = event.contentRect.width;
 
     // A zero means one of two very different things. Before the grid is laid out every column
@@ -151,8 +227,8 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
     // which virtual scrolling keeps changing. Measuring once and latching left the header copying
     // a width the body no longer had, and with many columns that drift accumulated into cells
     // sitting under the wrong heading.
-    if (this.columns[colIndex].realSize !== width) {
-      this.columns[colIndex].realSize = width;
+    if (column.realSize !== width) {
+      column.realSize = width;
     }
   }
 
@@ -161,7 +237,14 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
     this.selectionResized.emit(width);
   }
 
-  protected onToggleSelection(): void {
+  protected onToggleSelection(event: MouseEvent): void {
+    // A click on the label around the checkbox is followed by the click the browser forwards to the
+    // checkbox. Only that second one counts: handling both toggled twice, which left the checkbox
+    // ticked and the row not selected.
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+
     if (
       this.disabled ||
       (this.dataGridDataset.configs.multiSelect && (this.dataGridDataset.configs.selectOnClick ?? true))
@@ -180,8 +263,39 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Public methods
+  protected alignOf(column: IGridColumn): GridColumnAlign {
+    return getGridColumnAlign(column);
+  }
+
+  /**
+   * The cell of a column without a template, formatted by the column's type. Reads the locale
+   * signal, so the row renders again when the application language changes.
+   */
+  protected formatCell(column: IGridColumn): GridCellDisplay {
+    const configs = this.dataGridDataset.configs;
+    return formatGridCellValue(this.getValue(column.field), column, this.localeService.locale(), {
+      trueText: configs.booleanTrueText ?? 'Yes',
+      falseText: configs.booleanFalseText ?? 'No',
+    });
+  }
+
+  protected isActionDisabled(action: IGridRowAction): boolean {
+    return action.disabled?.(this.rowData) ?? false;
+  }
+
+  /** The actions of an `actions` column that show in this row. */
+  protected visibleActions(column: IGridColumn): IGridRowAction[] {
+    return (column.actions ?? []).filter((action: IGridRowAction) => action.visible?.(this.rowData) ?? true);
+  }
+
+  protected isNumeric(column: IGridColumn): boolean {
+    return isNumericGridColumn(column);
+  }
+
   protected getValue(field: string): any {
-    return field.split('.').reduce((value: any, field: string) => value[field], this.rowData);
+    // A null step in a dot path, such as `customer.name` with no customer, shows an empty cell
+    // rather than throwing and breaking the row.
+    return field.split('.').reduce((value: any, field: string) => value?.[field], this.rowData);
   }
   //#endregion
 

@@ -27,6 +27,86 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### ⚠ Breaking Changes / Migration
 
+## [1.9.0] - 2026-12-05
+
+### Added
+
+- `lib-data-grid` follows the WAI-ARIA grid pattern, at row level. The header and rows have the `grid`, `row`, `columnheader` and `gridcell` roles, with `aria-rowindex`, `aria-rowcount` (from `totalRows` when the load returns it), `aria-selected` and, in a multi-select grid, `aria-multiselectable`. The new `gridLabel` setting names the grid for screen readers, as a translation key or plain text; it has no default.
+- `lib-data-grid` works from the keyboard. The grid is one Tab stop: the focused row, or the first row. Arrow Up and Down, Home, End, Page Up and Page Down move between rows and make the row the dataset's focused row; a single-select grid selects it, as a click does. A row outside the rendered rows is scrolled into view and focused, and moving near the end loads the next block. Space selects or clears the row in a multi-select grid. Enter emits `rowActivated`, so the framework's Open button opens the record on Enter as it does on a double click. A disabled grid ignores the keys. The focused row shows a `--color-focus-ring` outline.
+- `DataGridDataset.moveFocusedRow(key)` focuses a row the way the arrow keys do: it selects only in a single-select grid.
+- Screen readers hear the grid's loading, lazy-load, empty and failure messages through a polite status region.
+- Users can hide and show `lib-data-grid` columns. The new `columnChooser` grid setting adds a button at the end of the header that opens a list of the columns with a checkbox each, and a Reset columns button. The last visible data column cannot be hidden. New column props: `hidden` starts a column hidden, and `hideable: false` keeps one always visible; `actions` columns are not hideable unless they say so. The button and the reset have the new `columnChooserText` and `resetColumnsText` settings ("Choose columns" and "Reset columns", or the framework keys `Grid-Columns` and `Grid-ResetColumns`).
+- Users can resize `lib-data-grid` columns. The new `resizableColumns` grid setting adds a handle at the end of each header cell, except on the selection and `actions` columns. Drag it, or focus it and press Arrow Left or Arrow Right to change the width by 16px; a double click gives the column its declared `size` back. Columns are at least 48px wide. The handle is a `separator` named by the new `resizeColumnText` setting ("Resize {{ column }}", or the framework key `Grid-ResizeColumn`).
+- The new `columnsStateKey` grid setting keeps the hidden columns and the widths in `localStorage` under `zambon-dev.grid.{key}`, as `{ hidden, widths }` by column `field`, and restores them when the grid starts. Reset columns clears it.
+- `DataGridDataset` has `visibleColumns`, `isColumnHidden`, `isColumnHideable`, `canHideColumn`, `setColumnHidden`, `getColumnWidth`, `setColumnWidth`, `resetColumns`, `restoreColumnsState` and `saveColumnsState`, to read and change the columns from code. `IGridColumnsState` and `MIN_GRID_COLUMN_WIDTH` are exported.
+
+### Changed
+
+- The row checkbox of `lib-data-grid` is no longer a Tab stop (`tabindex="-1"`); keyboard users select with Space and open with Enter on the row. Row action buttons are Tab stops only in the grid's tabbable row, so Tab goes from that row to its actions, then out of the grid. The select-all checkbox stays a Tab stop.
+- The selection cell of a `lib-data-grid` row is now a `div` with a `label` inside, instead of a `label`. Styles that targeted `label.cell.selection` need `.cell.selection` instead.
+- The header and rows of `lib-data-grid` sit in a new wrapper with the `grid` class, inside a `grid-frame` wrapper, between the toolbar and the total. Each heading's text is in a `header-text` span. Styles that relied on `.header` or `.body` being direct children of the host need updating.
+
+### Fixed
+
+- The focused `lib-data-grid` row now gets the `focused` class and its stronger border. The class never applied.
+- A click on the edge of a row's selection cell, next to the checkbox, selects or clears the row once. It used to toggle it twice, so the row stayed as it was; with `selectOnClick: false` the checkbox showed ticked anyway.
+
+## [1.8.0] - 2026-12-05
+
+### Added
+
+- A double click on a `lib-data-grid` row emits the new `rowActivated` event on the dataset, with the row's data. A disabled grid emits nothing.
+- A multi-select grid has a select-all checkbox in its header. It is ticked when every loaded row is selected and mixed when some are. Clicking it selects or clears every loaded row; rows not loaded yet are not selected.
+- The select-all and row checkboxes have accessible names, set with the new `selectAllText` and `selectRowText` grid settings. The library defaults are `Select all rows` and `Select row`. The framework's grid settings use the new `Grid-SelectAll` and `Grid-SelectRow` keys, in English and Portuguese.
+- Grid columns with `type: 'actions'` show a compact icon button per entry of `actions` in each row, such as edit or delete. Each `IGridRowAction` has an `icon`, a `label` (accessible name and tooltip), a `handler` that receives the row, and optional `intent: 'danger'`, `visible` and `disabled`. A click runs the handler without selecting or opening the row.
+
+### Changed
+
+- In framework list views, a double click on a row now opens the record, the same way the Open button (`framework-button-open-record`) does. Screens with an Open button get it with no change. Set the new `openOnDoubleClick` grid setting to `false` to turn it off.
+
+### Fixed
+
+- A `.form-input` checkbox in the partial ("some, not all") state shows a dash on the accent fill. It used to look empty.
+
+## [1.7.0] - 2026-12-05
+
+### Added
+
+- `lib-data-grid` columns can name a `type`: `text`, `number`, `currency`, `percent`, `date`, `datetime`, `boolean`, `enum` or `badge`. The grid then formats the value in the application's language, and again when the language changes. Columns without a type show the value as before, and a column's `template` still wins.
+- New column props for the types: `decimals`, `minDecimals`, `currency`, `utc` (a UTC value without a zone marker, shown in the user's time zone; a date with no time is kept on its day), `enumValues`, `badgeIntents`, and `trueText`/`falseText` (text for screen readers in a boolean cell). Boolean cells without their own texts use the new grid settings `booleanTrueText`/`booleanFalseText` ("Yes"/"No", or the framework keys `Grid-Yes`/`Grid-No`). A total of 1 uses `totalRowText` (`Grid-TotalRow`).
+- Grid columns take an `align` prop: `start`, `center` or `end`. Number, currency and percent columns default to `end` and use tabular figures; boolean columns default to `center`. The header follows the cells.
+- The `showTotalRows` grid setting shows the total number of records under the rows when `getData` returns `{ items, totalRows }`. `totalRowsText` sets the text, with a `{{ count }}` placeholder. The framework's grid settings use the new `Grid-TotalRows` key, in English and Portuguese.
+
+## [1.6.1] - 2026-12-05
+
+### Fixed
+
+- `lib-data-grid` shows its failure message when the first load fails. It used to stay blank.
+- `lib-data-grid` has a default failure message, "The records could not be loaded.", when used without the framework's grid settings. It used to show an empty line.
+- A `lib-data-grid` column whose `field` is a dot path, such as `customer.name`, shows an empty cell when a step is `null`. It used to throw and break the row.
+- The `hideBorders` grid setting now drops the grid's outline and rounded corner. It was accepted but did nothing.
+
+## [1.6.0] - 2026-12-05
+
+### Added
+
+- `lib-date-input`, a date or date-and-time field that shows and reads dates in the application's language, not the operating system's. Type the date (`05/12/2026` in Portuguese, `12/05/2026` in English) or pick it from a calendar. The value keeps the native shape: `yyyy-MM-dd`, or `yyyy-MM-ddTHH:mm` in `datetime` mode. It sets the `dateInvalid`, `dateMin` and `dateMax` errors.
+- `lib-calendar`, the month calendar the date field opens. It can also sit on a page.
+- `lib-number-input`, a number field that uses the application's language for the decimal and thousands separators. It supports `decimals`, `minDecimals`, `prefix`, `suffix` and `currency`, and sets the `numberInvalid`, `min` and `max` errors.
+- `LocaleService`, a signal with the locale of the language the application shows. It reads the `locale` translation key and follows language changes. The `locale-format` helpers that format and read dates and numbers for a locale are exported too.
+- `ToastService` and `framework-toast` in `@zambon-dev/ui/framework`: short, non-blocking messages in the bottom-right corner. Call `success()`, `info()`, `warning()` or `error()` with a translation key; no template change is needed. Success, info and warning close after five seconds, errors stay until closed, and the countdown pauses while the toast is hovered or focused. Screen readers hear each toast through the CDK `LiveAnnouncer`. Adds the translation key `Toast-Close`.
+- `libTooltip` directive (`TooltipDirective`): a themed hint that shows on hover, on keyboard focus and on a long press, to use instead of the native `title` attribute. It takes a translation key or plain text, and accepts `tooltipPosition`, `tooltipDisabled` and `tooltipDelay`. Escape closes it, and the pointer can move onto it. Icon-only buttons still need `ariaLabel`.
+- `framework-file-upload`, a form field to drop or browse for files. It keeps a `File` or `File[]` in its control, checks `accept`, `maxFileSize` and `maxFiles`, and lists each file it leaves out with the reason (also emitted through `filesRejected`). It shows a read-only list outside edit mode and per-file progress bars from `progress`. It does no upload itself: start yours on `filesAdded`. Adds `FileUpload-*` keys to the framework translations.
+- `lib-badge`, a small coloured status label. Choose an `intent` (`neutral`, `success`, `warning`, `danger`, `info` or `accent`), and optionally an `icon` or a `dot`.
+- `lib-skeleton`, a pulsing loading placeholder: lines of text, a block or a circle, set with `shape`, `lines`, `width` and `height`. Screen readers skip it; mark the loading container with `aria-busy`.
+
+### Changed
+
+- `lib-form-input` and `lib-form-input-group` with `type` `date`, `datetime-local` or `number` now use `lib-date-input` and `lib-number-input` instead of the native inputs. Dates and numbers show and are typed in the application's language. The control's value has the same shape as before.
+- The read-only text of a date or number field follows the application's language too. A date field without `format` used to show `yyyy-MM-dd`; it now shows the language's short date, such as `05/12/2026`. Pass `format` to keep a fixed pattern.
+- The form input group's loading placeholder is now a `lib-skeleton`. It is easier to see in the light theme, and stops pulsing when the user prefers reduced motion.
+- The catalog select documentation now introduces its two modes up front: a fixed list with no backend call, or a search endpoint.
+
 ## [1.5.0] - 2026-11-08
 
 ### Added
@@ -2738,7 +2818,12 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.5.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.9.0...HEAD
+[1.9.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.9.0
+[1.8.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.8.0
+[1.7.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.7.0
+[1.6.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.1
+[1.6.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.0
 [1.5.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.5.0
 [1.4.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.4.1
 [1.4.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.4.0

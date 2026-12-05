@@ -1,0 +1,5 @@
+@if (shape() === 'text') {
+  @for (line of lineIndexes(); track line) {
+    <span class="lib-skeleton-line" [style.height]="height() ?? null"></span>
+  }
+}
