@@ -1,20 +1,28 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import { ListRange } from '@angular/cdk/collections';
+import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { TemplatePortal } from '@angular/cdk/portal';
 import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
-import { NgStyle } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser, NgStyle } from '@angular/common';
 import {
   afterEveryRender,
+  afterNextRender,
   AfterViewInit,
   Component,
   ElementRef,
   inject,
+  Injector,
   input,
   InputSignal,
   NgZone,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   Signal,
   signal,
+  TemplateRef,
   viewChild,
+  ViewContainerRef,
   WritableSignal,
 } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
@@ -24,10 +32,11 @@ import { getGridColumnAlign } from '../../helpers/grid-cell-format';
 import { formatLocaleNumber } from '../../helpers/locale-format';
 import { GridColumnAlign, IGridColumn } from '../../models';
 import { DataGridConfigs } from '../../models/configs';
-import { DataGridDataset } from '../../services';
+import { DataGridDataset, MIN_GRID_COLUMN_WIDTH } from '../../services';
 import { LocaleService } from '../../services/locale.service';
 import { BaseComponent } from '../base.component';
 import { DataGridRowComponent } from '../data-grid-row/data-grid-row.component';
+import { TooltipDirective } from '../tooltip/tooltip.directive';
 
 /** The footer text when the configs give none. */
 const DEFAULT_TOTAL_ROWS_TEXT = '{{ count }} records';
@@ -35,6 +44,20 @@ const DEFAULT_TOTAL_ROW_TEXT = '{{ count }} record';
 
 /** The select-all checkbox's accessible name when the configs give none. */
 const DEFAULT_SELECT_ALL_TEXT = 'Select all rows';
+
+/** The column chooser's texts and the resize handle's name when the configs give none. */
+const DEFAULT_COLUMN_CHOOSER_TEXT = 'Choose columns';
+const DEFAULT_RESET_COLUMNS_TEXT = 'Reset columns';
+const DEFAULT_RESIZE_COLUMN_TEXT = 'Resize {{ column }}';
+
+/** How far ArrowLeft and ArrowRight on a resize handle change the column's width, in pixels. */
+const RESIZE_STEP = 16;
+
+/** The rows' column gap in pixels, which a row's subgrid takes out of each cell between two others. */
+const ROW_CELL_GAP = 16;
+
+/** Gives each column chooser an id of its own, for the button's aria-controls. */
+let nextColumnChooserId = 0;
 
 /**
  * A virtual-scrolling grid driven by the `DataGridDataset` provided around it. The dataset holds
@@ -48,14 +71,19 @@ const DEFAULT_SELECT_ALL_TEXT = 'Select all rows';
   host: {
     '[class.no-borders]': 'showButtons()',
     '[class.hide-borders]': 'configs.hideBorders === true',
+    '[class.has-column-chooser]': 'showColumnChooser && !isHideColumns',
   },
-  imports: [DataGridRowComponent, NgStyle, ScrollingModule, TranslatePipe],
+  imports: [A11yModule, DataGridRowComponent, NgStyle, ScrollingModule, TooltipDirective, TranslatePipe],
 })
 export class DataGridComponent extends BaseComponent implements OnInit, AfterViewInit, OnDestroy {
   //#region ViewChilds, Inputs, Outputs
   private readonly bodyElement: Signal<ElementRef<HTMLDivElement> | undefined> =
     viewChild<ElementRef<HTMLDivElement>>('body');
   private readonly viewport: Signal<CdkVirtualScrollViewport | undefined> = viewChild(CdkVirtualScrollViewport);
+  private readonly columnChooserButton: Signal<ElementRef<HTMLButtonElement> | undefined> =
+    viewChild<ElementRef<HTMLButtonElement>>('columnChooserButton');
+  private readonly columnChooserTemplate: Signal<TemplateRef<unknown> | undefined> =
+    viewChild<TemplateRef<unknown>>('columnChooserTemplate');
 
   /** Disables the rows, so they cannot be focused or selected. Defaults to `false`. */
   public readonly disabled: InputSignal<boolean> = input(false);
@@ -77,6 +105,10 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   protected readonly headerRightMargin: WritableSignal<number> = signal(0);
   protected readonly headerScrollLeft: WritableSignal<number> = signal(0);
   protected readonly loading: WritableSignal<boolean> = signal(false);
+  /** Whether the column chooser popover is open. */
+  protected readonly columnChooserOpen: WritableSignal<boolean> = signal(false);
+  protected readonly columnChooserId: string = `lib-data-grid-columns-${nextColumnChooserId++}`;
+  protected readonly minColumnWidth: number = MIN_GRID_COLUMN_WIDTH;
 
   private bodyResized$: Subject<void> = new Subject<void>();
   /**
@@ -85,6 +117,14 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
    */
   private pendingFocusKey: string | null = null;
   private bodyResizeObserver?: ResizeObserver;
+  private columnChooserRef?: OverlayRef;
+  private readonly document: Document = inject(DOCUMENT);
+  private readonly injector: Injector = inject(Injector);
+  private readonly overlay: Overlay = inject(Overlay);
+  private readonly platformId: object = inject(PLATFORM_ID);
+  /** Ends the column drag in progress, if any: removes its listeners and saves the width. */
+  private stopColumnResize?: () => void;
+  private readonly viewContainerRef: ViewContainerRef = inject(ViewContainerRef);
   private gridRoute = '';
   private isGridCurrentUrl = false;
   private lastPosition = 0;
@@ -128,8 +168,30 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     return -1;
   }
 
+  /** The columns the header shows: the dataset's columns without the hidden ones. */
   protected get columns(): IGridColumn[] {
-    return this.dataGridDataset.columns;
+    return this.dataGridDataset.visibleColumns;
+  }
+
+  /** The columns the chooser lists: every column the user may hide, hidden or not. */
+  protected get hideableColumns(): IGridColumn[] {
+    return this.dataGridDataset.columns.filter((column: IGridColumn) => this.dataGridDataset.isColumnHideable(column));
+  }
+
+  protected get showColumnChooser(): boolean {
+    return this.configs.columnChooser ?? false;
+  }
+
+  protected get columnChooserText(): string {
+    return this.configs.columnChooserText ?? DEFAULT_COLUMN_CHOOSER_TEXT;
+  }
+
+  protected get resetColumnsText(): string {
+    return this.configs.resetColumnsText ?? DEFAULT_RESET_COLUMNS_TEXT;
+  }
+
+  protected get resizeColumnText(): string {
+    return this.configs.resizeColumnText ?? DEFAULT_RESIZE_COLUMN_TEXT;
   }
 
   /** The grid's accessible name, a translation key or plain text, or none. */
@@ -316,6 +378,11 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   }
 
   public ngOnInit(): void {
+    // Only a browser has saved columns. A prerender renders the columns as declared.
+    if (isPlatformBrowser(this.platformId)) {
+      this.dataGridDataset.restoreColumnsState();
+    }
+
     this.gridRoute = this.router.url;
     this.isGridCurrentUrl = true;
 
@@ -424,6 +491,9 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
 
   public override ngOnDestroy(): void {
     this.bodyResizeObserver?.disconnect();
+    this.stopColumnResize?.();
+    this.columnChooserRef?.dispose();
+    this.columnChooserRef = undefined;
     super.ngOnDestroy();
   }
   //#endregion
@@ -506,6 +576,96 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     this.moveFocusTo(targetIndex, loadedKeys);
   }
 
+  /** The column chooser button: opens the chooser, or closes it when it is open. */
+  protected onToggleColumnChooser(): void {
+    if (this.columnChooserOpen()) {
+      this.closeColumnChooser(true);
+    } else {
+      this.openColumnChooser();
+    }
+  }
+
+  /** A key inside the chooser. Escape closes it and gives the focus back to the button. */
+  protected onColumnChooserKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      // Closing the chooser must not also close a dialog the grid sits in.
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeColumnChooser(true);
+    }
+  }
+
+  /** A chooser checkbox: a ticked box shows its column, a cleared one hides it. */
+  protected onToggleColumn(column: IGridColumn, event: Event): void {
+    const checkbox: HTMLInputElement = event.target as HTMLInputElement;
+    this.dataGridDataset.setColumnHidden(column.field, !checkbox.checked);
+    // A refused change, such as hiding the last column, puts the box back.
+    checkbox.checked = !this.dataGridDataset.isColumnHidden(column);
+  }
+
+  /** The chooser's reset button: every column as declared, every width dropped, nothing saved. */
+  protected onResetColumns(): void {
+    this.dataGridDataset.resetColumns();
+  }
+
+  /**
+   * A pointer pressed on a resize handle starts a drag. The moves are heard outside Angular, since
+   * they fire for every frame, and write the width to the dataset's signal. Releasing the pointer
+   * saves the width.
+   */
+  protected onResizeStart(event: PointerEvent, column: IGridColumn): void {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.stopColumnResize?.();
+
+    const handle: HTMLElement = event.currentTarget as HTMLElement;
+    const rtl: boolean = this.document.defaultView?.getComputedStyle(handle).direction === 'rtl';
+    const startX: number = event.clientX;
+    const startWidth: number = this.currentColumnWidth(column, handle.parentElement);
+    const field: string = column.field;
+
+    const onMove = (moveEvent: PointerEvent): void => {
+      const delta: number = (moveEvent.clientX - startX) * (rtl ? -1 : 1);
+      this.dataGridDataset.setColumnWidth(field, startWidth + delta, false);
+    };
+    const onEnd = (): void => {
+      this.document.removeEventListener('pointermove', onMove);
+      this.document.removeEventListener('pointerup', onEnd);
+      this.document.removeEventListener('pointercancel', onEnd);
+      this.stopColumnResize = undefined;
+      this.dataGridDataset.saveColumnsState();
+    };
+
+    this.ngZone.runOutsideAngular(() => {
+      this.document.addEventListener('pointermove', onMove);
+      this.document.addEventListener('pointerup', onEnd);
+      this.document.addEventListener('pointercancel', onEnd);
+    });
+    this.stopColumnResize = onEnd;
+  }
+
+  /** ArrowRight widens the column by 16 pixels and ArrowLeft narrows it, down to the minimum. */
+  protected onResizeKeydown(event: KeyboardEvent, column: IGridColumn): void {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+
+    const handle: HTMLElement = event.currentTarget as HTMLElement;
+    const step: number = event.key === 'ArrowRight' ? RESIZE_STEP : -RESIZE_STEP;
+    this.dataGridDataset.setColumnWidth(column.field, this.currentColumnWidth(column, handle.parentElement) + step);
+  }
+
+  /** A double click on a resize handle gives the column back its declared size. */
+  protected onResizeReset(event: MouseEvent, column: IGridColumn): void {
+    event.stopPropagation();
+    this.dataGridDataset.setColumnWidth(column.field, null);
+  }
+
   protected onSelectionResized(newSize: number): void {
     if (this.selectionColRealSize != newSize) {
       this.selectionColRealSize = newSize;
@@ -526,6 +686,39 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     return text.replace(/\{\{\s*count\s*\}\}/g, this.formattedTotalRows);
   }
 
+  /**
+   * The width of a header cell, in pixels: the width of the column's cell measured in the first
+   * row, or before that the width the user gave the column. `null` until either is known.
+   *
+   * A resized column's cell is narrower than its track: the rows are subgrids with a gap of their
+   * own, and a subgrid takes its gap out of its cells. So the header copies the measured cell, as
+   * it does for every column, rather than the track's width.
+   */
+  protected headerWidth(column: IGridColumn): number | null {
+    if (column.realSize !== undefined) {
+      return column.realSize;
+    }
+    return column.type === 'actions' ? null : (this.dataGridDataset.getColumnWidth(column.field) ?? null);
+  }
+
+  /** Whether the column's header cell has a resize handle. */
+  protected isResizable(column: IGridColumn): boolean {
+    return (this.configs.resizableColumns ?? false) && column.type !== 'actions';
+  }
+
+  /** The resize handle's `aria-valuenow`: the column's track width in whole pixels. */
+  protected resizeValue(column: IGridColumn): number {
+    return Math.round(this.currentColumnWidth(column, null));
+  }
+
+  /**
+   * Puts the column's name into the resize handle's name. The translate pipe fills `{{ column }}`
+   * for a known key, but returns plain text such as the library default untouched.
+   */
+  protected fillColumn(text: string, columnName: string): string {
+    return text.replace(/\{\{\s*column\s*\}\}/g, columnName);
+  }
+
   protected isFirstVisibleRow(rowIndex: number): boolean {
     const renderedRange: ListRange | undefined = this.viewport()?.getRenderedRange();
     if (renderedRange) {
@@ -536,6 +729,70 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   //#endregion
 
   //#region Private methods
+  /**
+   * Opens the column chooser in a CDK overlay under its button. The focus moves to its first
+   * control and stays inside until Escape or a click outside closes it.
+   */
+  private openColumnChooser(): void {
+    const button: HTMLButtonElement | undefined = this.columnChooserButton()?.nativeElement;
+    const template: TemplateRef<unknown> | undefined = this.columnChooserTemplate();
+    if (this.columnChooserOpen() || !button || !template) {
+      return;
+    }
+
+    this.columnChooserRef = this.overlay.create({
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-transparent-backdrop',
+      scrollStrategy: this.overlay.scrollStrategies.reposition(),
+      positionStrategy: this.overlay
+        .position()
+        .flexibleConnectedTo(button)
+        .withPush(true)
+        .withViewportMargin(8)
+        .withPositions([
+          { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
+          { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
+        ]),
+    });
+    this.columnChooserRef.backdropClick().subscribe(() => this.closeColumnChooser(true));
+    this.columnChooserRef.attach(new TemplatePortal(template, this.viewContainerRef));
+    this.columnChooserOpen.set(true);
+
+    const overlayElement: HTMLElement = this.columnChooserRef.overlayElement;
+    afterNextRender(
+      () => overlayElement.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled])')?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  /** Closes the column chooser. With `returnFocus`, the focus goes back to its button. */
+  private closeColumnChooser(returnFocus: boolean): void {
+    if (!this.columnChooserOpen()) {
+      return;
+    }
+    this.columnChooserRef?.dispose();
+    this.columnChooserRef = undefined;
+    this.columnChooserOpen.set(false);
+    if (returnFocus) {
+      this.columnChooserButton()?.nativeElement.focus();
+    }
+  }
+
+  /**
+   * The track width a resize starts from: the user's width when there is one. Otherwise the cell's
+   * measured width, or the header cell's, plus the gap the row's subgrid takes out of a cell. That
+   * is exact for a column between two others and 8px short for the first or last one. Never below
+   * the minimum.
+   */
+  private currentColumnWidth(column: IGridColumn, headerCell: HTMLElement | null): number {
+    const width: number | undefined = this.dataGridDataset.getColumnWidth(column.field);
+    if (width !== undefined) {
+      return width;
+    }
+    const cellWidth: number = column.realSize ?? headerCell?.getBoundingClientRect().width ?? 0;
+    return Math.max(MIN_GRID_COLUMN_WIDTH, cellWidth + ROW_CELL_GAP);
+  }
+
   /**
    * Gives the DOM focus to the row the keyboard moved to, once it is rendered. Returns whether it
    * did. Drops the request when the row is no longer loaded, such as after a refresh.

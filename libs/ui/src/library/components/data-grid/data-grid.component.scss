@@ -26,16 +26,64 @@
       }
     }
 
+    .column-chooser-slot {
+      @apply py-1.5;
+    }
+
     .body lib-data-grid-row {
       @apply py-1;
     }
   }
 }
 
-/* The element with role="grid": the header and the rows. It takes the room the toolbar and the
-   footer leave, as the body did on its own before. */
+/* Holds the grid and the column chooser button laid over the end of its header. It takes the room
+   the toolbar and the footer leave. */
+.grid-frame {
+  @apply relative flex flex-col grow min-h-0;
+}
+
+/* The element with role="grid": the header and the rows. */
 .grid {
   @apply flex flex-col grow min-h-0 overflow-hidden;
+}
+
+/* The column chooser button's place: the header's own padding and line height, so the button
+   sits on the header's centre line in both header heights. */
+.column-chooser-slot {
+  @apply absolute top-0 end-0 z-[2] flex items-center py-3 ps-1 pe-2;
+  /* The header's own tint over the surface: when the columns are wider than the grid, a heading
+     scrolls under the button, and the slot covers it instead of showing through. */
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-content-primary) 14%, transparent),
+      color-mix(in srgb, var(--color-content-primary) 14%, transparent)
+    ),
+    var(--color-surface-solid);
+}
+
+.column-chooser-button {
+  @apply inline-flex h-6 w-6 items-center justify-center cursor-pointer border border-transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-content-secondary);
+
+  &:hover {
+    background-color: var(--state-hover);
+    color: var(--color-content-primary);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: 0;
+  }
+}
+
+/* Room at the end of the header and of every row for the chooser button. Both get the same, so the
+   columns keep lining up. */
+:host.has-column-chooser {
+  .header-row,
+  .body lib-data-grid-row {
+    padding-inline-end: 2.5rem;
+  }
 }
 
 /* The status region screen readers hear. Hidden on screen: the body shows the same message. */
@@ -77,7 +125,13 @@ lib-data-grid-row,
   }
 
   .header-cell {
-    @apply whitespace-nowrap overflow-hidden text-ellipsis;
+    // Relative, for the resize handle at its end edge. The text clips inside its own span, so the
+    // handle can reach out into the gap between two headings.
+    @apply relative flex items-center whitespace-nowrap;
+
+    .header-text {
+      @apply grow min-w-0 overflow-hidden text-ellipsis;
+    }
 
     // Neither grows nor shrinks: the width comes from measuring the column in the body, and
     // anything else here undoes that. Shrinking is what compressed every heading once the
@@ -99,6 +153,81 @@ lib-data-grid-row,
     &.align-end {
       @apply text-end;
     }
+  }
+
+  // The resize handle: a strip over the gap after the heading, with a line in its middle that
+  // shows on hover, while dragging and on keyboard focus.
+  .resize-handle {
+    @apply absolute top-0 bottom-0 z-[1] cursor-col-resize touch-none;
+    inset-inline-end: -0.875rem;
+    width: 0.75rem;
+
+    &::after {
+      @apply absolute top-0 bottom-0 opacity-0;
+      content: '';
+      inset-inline-start: calc(50% - 1px);
+      width: 2px;
+      background-color: var(--color-line-strong);
+      transition: opacity var(--duration-short) var(--ease-standard);
+    }
+
+    &:hover::after,
+    &:active::after,
+    &:focus-visible::after {
+      @apply opacity-100;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring-width) solid var(--color-focus-ring);
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+  }
+}
+
+/* The column chooser. It renders in a CDK overlay, outside the grid's element, so these rules do
+   not reach through the grid. */
+.column-chooser {
+  @apply flex flex-col gap-2 p-2 border;
+  min-width: 12rem;
+  max-height: 20rem;
+  border-color: var(--color-line);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-solid);
+  color: var(--color-content-primary);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--text-body);
+}
+
+.column-chooser-list {
+  @apply flex flex-col overflow-y-auto;
+}
+
+.column-chooser-option {
+  @apply flex items-center gap-2 px-2 py-1 cursor-pointer whitespace-nowrap;
+  border-radius: var(--radius-control);
+
+  &:hover {
+    background-color: var(--state-hover);
+  }
+
+  &:has(input:disabled) {
+    @apply cursor-default;
+    opacity: var(--opacity-disabled);
+  }
+}
+
+.column-chooser-reset {
+  @apply px-2 py-1 border cursor-pointer text-start;
+  border-color: var(--color-line);
+  border-radius: var(--radius-control);
+
+  &:hover {
+    background-color: var(--state-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: 0;
   }
 }
 
