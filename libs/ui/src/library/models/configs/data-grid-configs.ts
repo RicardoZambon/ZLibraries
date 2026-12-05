@@ -1,6 +1,7 @@
 import { GridConfigs } from './grid-configs';
 
 export type DataGridConfigs = GridConfigs & {
+  /** Drops the grid's outline and rounded corner, for a grid that sits inside a card of its own. */
   hideBorders?: boolean;
   hideColumnHeaders?: boolean;
   multiSelect?: boolean;

@@ -25,6 +25,11 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- `lib-data-grid` shows its failure message when the first load fails. It used to stay blank.
+- `lib-data-grid` has a default failure message, "The records could not be loaded.", when used without the framework's grid settings. It used to show an empty line.
+- A `lib-data-grid` column whose `field` is a dot path, such as `customer.name`, shows an empty cell when a step is `null`. It used to throw and break the row.
+- The `hideBorders` grid setting now drops the grid's outline and rounded corner. It was accepted but did nothing.
+
 ### ⚠ Breaking Changes / Migration
 
 ## [1.6.0] - 2026-12-05

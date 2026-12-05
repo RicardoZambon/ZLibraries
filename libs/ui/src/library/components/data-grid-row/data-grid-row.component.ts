@@ -181,7 +181,9 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
 
   //#region Public methods
   protected getValue(field: string): any {
-    return field.split('.').reduce((value: any, field: string) => value[field], this.rowData);
+    // A null step in a dot path, such as `customer.name` with no customer, shows an empty cell
+    // rather than throwing and breaking the row.
+    return field.split('.').reduce((value: any, field: string) => value?.[field], this.rowData);
   }
   //#endregion
 

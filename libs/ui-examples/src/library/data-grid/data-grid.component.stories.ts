@@ -2,6 +2,7 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { DataGridComponent } from '@zambon-dev/ui/library';
 import { DataGridBasicExample } from '../../examples/data-grid/data-grid-basic.example';
 import { DataGridChildListExample } from '../../examples/data-grid/data-grid-child-list.example';
+import { DataGridLoadFailureExample } from '../../examples/data-grid/data-grid-load-failure.example';
 import { DataGridMultiSelectExample } from '../../examples/data-grid/data-grid-multi-select.example';
 import { DataGridToolbarExample } from '../../examples/data-grid/data-grid-toolbar.example';
 
@@ -9,7 +10,13 @@ const meta: Meta<DataGridComponent> = {
   component: DataGridComponent,
   decorators: [
     moduleMetadata({
-      imports: [DataGridBasicExample, DataGridChildListExample, DataGridMultiSelectExample, DataGridToolbarExample],
+      imports: [
+        DataGridBasicExample,
+        DataGridChildListExample,
+        DataGridLoadFailureExample,
+        DataGridMultiSelectExample,
+        DataGridToolbarExample,
+      ],
     }),
   ],
   title: 'Library/Data Grid/Data Grid',
@@ -35,6 +42,11 @@ export const ChildListWithButtons: Story = {
  */
 export const MultiSelectTallRows: Story = {
   render: () => ({ template: `<example-data-grid-multi-select></example-data-grid-multi-select>` }),
+};
+
+/** The first load fails and the grid says so. Try again loads the rows; one has no customer. */
+export const LoadFailure: Story = {
+  render: () => ({ template: `<example-data-grid-load-failure></example-data-grid-load-failure>` }),
 };
 
 export const Disabled: Story = {
