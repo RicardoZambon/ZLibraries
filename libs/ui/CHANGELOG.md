@@ -17,6 +17,14 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `ng add @zambon-dev/ui` sets the package up in a standalone application. It installs the peer
+  dependencies, Tailwind CSS 4 and Font Awesome, and creates `.postcssrc.json`. It adds the global
+  stylesheets and the translation assets to `angular.json`, and the dark-theme script to
+  `index.html`. It also adds the HTTP client, translations, startup language and grid providers to
+  the application config. Running it twice changes nothing. An NgModule application is refused, and
+  nothing is changed. The shell providers that need your own values (API URL, JWT options, sidebar
+  service, routes) are printed as next steps.
+
 ### Changed
 
 ### Deprecated
@@ -34,13 +42,6 @@ packages are listed under [Package history](#package-history) at the end.
 - Ctrl+C, or Cmd+C on a Mac, on a focused `lib-data-grid` row copies rows as tab-separated text, one line per row, ready to paste into a spreadsheet. A multi-select grid with ticked rows copies those; otherwise the focused row. Cells are copied as they show: typed columns formatted, `enum` and `badge` values translated, booleans as their screen-reader text. `actions` and hidden columns are left out. Without the Clipboard API the keys do nothing, and a text selection is left to the browser's own copy. Screen readers hear the new `copiedText` and `copiedRowText` settings ("Copied {{ count }} rows" and "Copied 1 row", or the framework keys `Grid-Copied` and `Grid-CopiedRow`, in English and Portuguese).
 - The new `density` grid setting takes `comfortable` (the default, as before) or `compact`, which uses 32px rows, a slimmer header and tighter cells. A `rowHeight` other than the default 41.6px still wins. `DataGridDataset.effectiveRowHeight` gives the height in use, and `DEFAULT_GRID_ROW_HEIGHT`, `COMPACT_GRID_ROW_HEIGHT` and `DataGridDensity` are exported.
 - The new `pinFirstColumn` grid setting keeps the first visible column, and the selection column of a multi-select grid, in place while the grid scrolls sideways, with a line where the pinned part ends. Default `false`.
-- `ng add @zambon-dev/ui` sets the package up in a standalone application. It installs the peer
-  dependencies, Tailwind CSS 4 and Font Awesome, and creates `.postcssrc.json`. It adds the global
-  stylesheets and the translation assets to `angular.json`, and the dark-theme script to
-  `index.html`. It also adds the HTTP client, translations, startup language and grid providers to
-  the application config. Running it twice changes nothing. An NgModule application is refused, and
-  nothing is changed. The shell providers that need your own values (API URL, JWT options, sidebar
-  service, routes) are printed as next steps.
 
 ### Changed
 
