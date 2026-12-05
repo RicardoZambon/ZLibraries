@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.6.0] - 2026-12-05
+
+### Added
+
 - `lib-date-input`, a date or date-and-time field that shows and reads dates in the application's language, not the operating system's. Type the date (`05/12/2026` in Portuguese, `12/05/2026` in English) or pick it from a calendar. The value keeps the native shape: `yyyy-MM-dd`, or `yyyy-MM-ddTHH:mm` in `datetime` mode. It sets the `dateInvalid`, `dateMin` and `dateMax` errors.
 - `lib-calendar`, the month calendar the date field opens. It can also sit on a page.
 - `lib-number-input`, a number field that uses the application's language for the decimal and thousands separators. It supports `decimals`, `minDecimals`, `prefix`, `suffix` and `currency`, and sets the `numberInvalid`, `min` and `max` errors.
@@ -33,14 +47,6 @@ packages are listed under [Package history](#package-history) at the end.
 - The read-only text of a date or number field follows the application's language too. A date field without `format` used to show `yyyy-MM-dd`; it now shows the language's short date, such as `05/12/2026`. Pass `format` to keep a fixed pattern.
 - The form input group's loading placeholder is now a `lib-skeleton`. It is easier to see in the light theme, and stops pulsing when the user prefers reduced motion.
 - The catalog select documentation now introduces its two modes up front: a fixed list with no backend call, or a search endpoint.
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.5.0] - 2026-11-08
 
@@ -2753,7 +2759,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.5.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.6.0...HEAD
+[1.6.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.0
 [1.5.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.5.0
 [1.4.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.4.1
 [1.4.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.4.0
