@@ -10,8 +10,8 @@ import { GridDataset } from './grid.dataset';
 export abstract class DataGridDataset extends GridDataset {
   //#region ViewChilds, Inputs, Outputs
   /**
-   * Emits the row's data when the user activates a row, today by double-clicking it. A disabled
-   * grid emits nothing. The framework's Open button opens the record on it, unless the configs set
+   * Emits the row's data when the user activates a row: a double click, or Enter on the focused
+   * row. A disabled grid emits nothing. The framework's Open button opens the record on it, unless the configs set
    * `openOnDoubleClick` to `false`.
    */
   public rowActivated: EventEmitter<any> = new EventEmitter<any>();
@@ -222,6 +222,19 @@ export abstract class DataGridDataset extends GridDataset {
           return keys;
         }, {}),
       );
+    }
+  }
+
+  /**
+   * Makes a row the focused one the way the grid's arrow keys do. A single-select grid selects it,
+   * as a click does. A multi-select grid only moves the focus and leaves the selection alone, so
+   * walking through the rows does not tick each one; Space toggles the focused row instead.
+   */
+  public moveFocusedRow(key: string): void {
+    if (this.configs.multiSelect) {
+      super.setFocusedRow(key);
+    } else {
+      this.setFocusedRow(key);
     }
   }
 

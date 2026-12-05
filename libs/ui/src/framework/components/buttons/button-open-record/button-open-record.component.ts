@@ -9,7 +9,7 @@ import { BaseButton } from '../base-button';
 /**
  * Ribbon button that opens the record selected in the surrounding data grid in the current tab.
  * Enabled only when exactly one row is selected. It also opens a row the grid reports through
- * `rowActivated`, a double click, unless the grid's configs set `openOnDoubleClick` to `false`.
+ * `rowActivated`, a double click or Enter, unless the grid's configs set `openOnDoubleClick` to `false`.
  */
 @Component({
   selector: 'framework-button-open-record',

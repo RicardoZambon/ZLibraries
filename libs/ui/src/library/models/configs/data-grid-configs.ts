@@ -3,6 +3,11 @@ import { GridConfigs } from './grid-configs';
 export type DataGridConfigs = GridConfigs & {
   /** Drops the grid's outline and rounded corner, for a grid that sits inside a card of its own. */
   hideBorders?: boolean;
+  /**
+   * The grid's accessible name, as a translation key or plain text, such as `Customers`. Screen
+   * readers announce it when focus enters the grid. No default: a grid without it has no name.
+   */
+  gridLabel?: string;
   hideColumnHeaders?: boolean;
   multiSelect?: boolean;
   /**
@@ -13,8 +18,8 @@ export type DataGridConfigs = GridConfigs & {
    */
   multiSelectSize?: string;
   /**
-   * Whether a double click on a row opens its record, in the framework's list views. The grid
-   * emits `rowActivated` either way. Defaults to `true`.
+   * Whether a double click on a row, or Enter on the focused row, opens its record, in the
+   * framework's list views. The grid emits `rowActivated` either way. Defaults to `true`.
    */
   openOnDoubleClick?: boolean;
   /**

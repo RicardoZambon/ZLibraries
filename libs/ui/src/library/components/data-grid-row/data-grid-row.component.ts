@@ -42,7 +42,12 @@ const DEFAULT_SELECT_ROW_TEXT = 'Select row';
   selector: 'lib-data-grid-row',
   templateUrl: './data-grid-row.component.html',
   host: {
-    '[class.focused]': 'dataGridDataset.focusedRowKey === rowData',
+    role: 'row',
+    '[attr.aria-rowindex]': 'ariaRowIndex',
+    '[attr.aria-selected]': 'dataGridDataset.isKeySelected(rowKey)',
+    '[attr.data-row-index]': 'rowIndex()',
+    '[attr.tabindex]': 'disabled ? null : tabbable() ? 0 : -1',
+    '[class.focused]': 'dataGridDataset.focusedRowKey === rowKey',
     '[class.selected]': 'dataGridDataset.isKeySelected(rowKey)',
     '[class.striped]': 'rowIndex() % 2 === 1',
   },
@@ -77,6 +82,13 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
    */
   public readonly rowIndex: InputSignal<number> = input(0);
 
+  /**
+   * Whether this row is the grid's one Tab stop (`tabindex="0"`). The grid sets it on the focused
+   * row, or on the first row when none is focused; every other row is `tabindex="-1"`.
+   * Defaults to `false`.
+   */
+  public readonly tabbable: InputSignal<boolean> = input(false);
+
   /** Emits the width in pixels of the selection checkbox cell whenever it changes. */
   @Output() public selectionResized: EventEmitter<number> = new EventEmitter<number>();
   //#endregion
@@ -85,9 +97,16 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   /**
    * Makes this row the dataset's focused row. In a multi-select grid that selects on click, it
    * also syncs the checkbox. Runs on a click on the row; does nothing while disabled.
+   *
+   * A click on the label around the selection checkbox is skipped: the browser forwards it to the
+   * checkbox, and that second click reaches the row too. Handling both toggled the row twice.
    */
-  @HostListener('click')
-  public setFocus(): void {
+  @HostListener('click', ['$event'])
+  public setFocus(event?: MouseEvent): void {
+    if (event?.target instanceof HTMLLabelElement && event.target.classList.contains('selection-target')) {
+      return;
+    }
+
     if (!this.disabled) {
       this.dataGridDataset.setFocusedRow(this.rowKey);
 
@@ -127,6 +146,11 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   /** The record this row shows. */
   public get rowData(): any {
     return this._rowData;
+  }
+
+  /** The row's 1-based `aria-rowindex`. The header row is 1, so the first data row is 2. */
+  protected get ariaRowIndex(): number {
+    return this.rowIndex() + (this.dataGridDataset.configs.hideColumnHeaders ? 1 : 2);
   }
 
   protected get columns(): IGridColumn[] {
@@ -212,7 +236,14 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
     this.selectionResized.emit(width);
   }
 
-  protected onToggleSelection(): void {
+  protected onToggleSelection(event: MouseEvent): void {
+    // A click on the label around the checkbox is followed by the click the browser forwards to the
+    // checkbox. Only that second one counts: handling both toggled twice, which left the checkbox
+    // ticked and the row not selected.
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+
     if (
       this.disabled ||
       (this.dataGridDataset.configs.multiSelect && (this.dataGridDataset.configs.selectOnClick ?? true))

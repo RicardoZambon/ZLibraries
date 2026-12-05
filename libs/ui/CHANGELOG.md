@@ -17,13 +17,25 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `lib-data-grid` follows the WAI-ARIA grid pattern, at row level. The header and rows have the `grid`, `row`, `columnheader` and `gridcell` roles, with `aria-rowindex`, `aria-rowcount` (from `totalRows` when the load returns it), `aria-selected` and, in a multi-select grid, `aria-multiselectable`. The new `gridLabel` setting names the grid for screen readers, as a translation key or plain text; it has no default.
+- `lib-data-grid` works from the keyboard. The grid is one Tab stop: the focused row, or the first row. Arrow Up and Down, Home, End, Page Up and Page Down move between rows and make the row the dataset's focused row; a single-select grid selects it, as a click does. A row outside the rendered rows is scrolled into view and focused, and moving near the end loads the next block. Space selects or clears the row in a multi-select grid. Enter emits `rowActivated`, so the framework's Open button opens the record on Enter as it does on a double click. A disabled grid ignores the keys. The focused row shows a `--color-focus-ring` outline.
+- `DataGridDataset.moveFocusedRow(key)` focuses a row the way the arrow keys do: it selects only in a single-select grid.
+- Screen readers hear the grid's loading, lazy-load, empty and failure messages through a polite status region.
+
 ### Changed
+
+- The row checkbox of `lib-data-grid` is no longer a Tab stop (`tabindex="-1"`); keyboard users select with Space and open with Enter on the row. Row action buttons are Tab stops only in the grid's tabbable row, so Tab goes from that row to its actions, then out of the grid. The select-all checkbox stays a Tab stop.
+- The selection cell of a `lib-data-grid` row is now a `div` with a `label` inside, instead of a `label`. Styles that targeted `label.cell.selection` need `.cell.selection` instead.
+- The header and rows of `lib-data-grid` sit in a new wrapper with the `grid` class, between the toolbar and the total. Styles that relied on `.header` or `.body` being direct children of the host need updating.
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- The focused `lib-data-grid` row now gets the `focused` class and its stronger border. The class never applied.
+- A click on the edge of a row's selection cell, next to the checkbox, selects or clears the row once. It used to toggle it twice, so the row stayed as it was; with `selectOnClick: false` the checkbox showed ticked anyway.
 
 ### ⚠ Breaking Changes / Migration
 

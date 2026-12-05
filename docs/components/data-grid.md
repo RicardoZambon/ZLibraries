@@ -134,22 +134,23 @@ constructor() {
 }
 ```
 
-| Setting             | What it does                                                             |
-| ------------------- | ------------------------------------------------------------------------ |
-| `rowHeight`         | Row height in pixels. Every row has the same height.                     |
-| `rowsToDisplay`     | How many rows the grid is at least tall, while it has that many.         |
-| `multiSelect`       | Adds a checkbox column for selecting several rows.                       |
-| `selectOnClick`     | In a multi-select grid, whether clicking a row ticks it. Default `true`. |
-| `selectAllText`     | Accessible name of the select-all checkbox. See [Selection](#selection). |
-| `selectRowText`     | Accessible name of each row's checkbox. See [Selection](#selection).     |
-| `openOnDoubleClick` | Whether a double click opens the record in a list view. Default `true`.  |
-| `hideColumnHeaders` | Hides the header row.                                                    |
-| `hideBorders`       | Drops the outline and rounded corner, for a grid inside its own card.    |
-| `showTotalRows`     | Shows the total number of records under the rows. Default `false`.       |
-| `totalRowsText`     | The total's text, with a `{{ count }}` placeholder. See below.           |
-| `totalRowText`      | The same text for a total of exactly 1.                                  |
-| `booleanTrueText`   | Screen-reader text of a true boolean cell. Default "Yes".                |
-| `booleanFalseText`  | Screen-reader text of a false boolean cell. Default "No".                |
+| Setting             | What it does                                                                     |
+| ------------------- | -------------------------------------------------------------------------------- |
+| `rowHeight`         | Row height in pixels. Every row has the same height.                             |
+| `rowsToDisplay`     | How many rows the grid is at least tall, while it has that many.                 |
+| `multiSelect`       | Adds a checkbox column for selecting several rows.                               |
+| `selectOnClick`     | In a multi-select grid, whether clicking a row ticks it. Default `true`.         |
+| `selectAllText`     | Accessible name of the select-all checkbox. See [Selection](#selection).         |
+| `selectRowText`     | Accessible name of each row's checkbox. See [Selection](#selection).             |
+| `openOnDoubleClick` | Whether a double click or Enter opens the record in a list view. Default `true`. |
+| `hideColumnHeaders` | Hides the header row.                                                            |
+| `hideBorders`       | Drops the outline and rounded corner, for a grid inside its own card.            |
+| `gridLabel`         | The grid's name for screen readers. See [Accessibility](#accessibility).         |
+| `showTotalRows`     | Shows the total number of records under the rows. Default `false`.               |
+| `totalRowsText`     | The total's text, with a `{{ count }}` placeholder. See below.                   |
+| `totalRowText`      | The same text for a total of exactly 1.                                          |
+| `booleanTrueText`   | Screen-reader text of a true boolean cell. Default "Yes".                        |
+| `booleanFalseText`  | Screen-reader text of a false boolean cell. Default "No".                        |
 
 The total shows only when `getData` returns `{ items, totalRows }`. A plain array has no total, so
 nothing shows. The count is formatted in the application's language. `totalRowsText` and
@@ -241,11 +242,11 @@ unless you set `size` or `align`. `field` and `headerName` may be empty.
 
 ## Opening a record
 
-A double click on a row emits `rowActivated` on the dataset, with the row's data. A disabled grid
-emits nothing.
+A double click on a row, or Enter on the focused row, emits `rowActivated` on the dataset, with
+the row's data. A disabled grid emits nothing.
 
 In the framework's list views, the Open button (`framework-button-open-record`) listens to it. A
-double click opens the record the way the button does, with the same `rootPath` and
+double click or Enter opens the record the way the button does, with the same `rootPath` and
 `elementPath`, so a screen with an Open button gets it with no change. Nothing opens when the
 button is disabled, hidden or not allowed for the user. A screen without an Open button opens
 nothing; subscribe to `rowActivated` yourself to act on it.
@@ -254,7 +255,8 @@ A button or link in a column `template` of your own gets the double click too, u
 it: add `(dblclick)="$event.stopPropagation()"` to it. The row checkbox and the actions column
 already do.
 
-Set `openOnDoubleClick: false` in the grid's configs to turn it off:
+Set `openOnDoubleClick: false` in the grid's configs to turn it off. It turns off Enter as well,
+since both go through `rowActivated`:
 
 ```ts
 constructor() {
@@ -263,22 +265,69 @@ constructor() {
 }
 ```
 
-There is no keyboard way to activate a row yet. Keep the Open button for keyboard users.
-
 ## Accessibility
 
-The grid does not expose ARIA grid or table roles yet. Assistive technology reads it as plain text
-in a scrolling region.
+The grid follows the WAI-ARIA grid pattern at **row level**. The focus moves from row to row, not
+from cell to cell. A row is the thing users open and select, and one focusable element per row
+keeps the pattern simple while virtual scrolling adds and removes rows.
 
-- In a multi-select grid, each row's checkbox and the select-all checkbox are native, focusable
-  checkboxes and toggle with Space. Their names come from `selectRowText` and `selectAllText`.
-- Row action buttons are native buttons, named by their `label`, which also shows as a tooltip.
-- Opening a row by double click works only with a pointer.
-- Focusing or selecting a row by clicking it works only with a pointer.
-- Rows outside the scrolled view are not in the page, because of virtual scrolling.
+<!-- example: data-grid-keyboard -->
 
-If keyboard users must act on single rows, offer the action in another way as well, for example
-through a multi-select checkbox and a toolbar button.
+### Roles
+
+- The header and the rows sit in an element with `role="grid"`. The toolbar above and the total
+  below are outside it.
+- The header is a `row` of `columnheader` cells, with `aria-rowindex="1"`.
+- Each data row is a `row` of `gridcell` cells. `aria-rowindex` is its position, counting the
+  header as 1, so the first data row is 2. With `hideColumnHeaders` the first data row is 1.
+- Each row has `aria-selected`, `true` or `false`.
+- `aria-rowcount` counts every row, the header included. It is the `totalRows` of the last load
+  plus the header. Without a total it is the loaded rows once the last block is in, and `-1`
+  ("unknown") while more rows may come.
+- A multi-select grid has `aria-multiselectable="true"`. A disabled grid has `aria-disabled="true"`.
+- The `gridLabel` setting names the grid, such as "Orders". It is a translation key or plain text.
+  It has no default; set it whenever the page does not make the grid's purpose clear.
+- The loading, lazy-load, empty and failure messages are not rows. Screen readers hear them from a
+  polite `role="status"` region after the grid. The copies shown inside the body are hidden from
+  them.
+
+### Focus
+
+The grid is one Tab stop. Only one row has `tabindex="0"`: the focused row, or the first row when
+no row is focused. Every other row has `tabindex="-1"`. Tab moves into the grid on that row, then
+to that row's action buttons, if it has any, and the next Tab leaves the grid.
+
+When the focused row scrolls out of the rendered rows, the first rendered row takes the Tab stop,
+so the grid stays reachable. After `refresh()`, or when the focused row is removed, the Tab stop
+goes back to the first row. The focus itself does not move.
+
+The focused row shows a ring in `--color-focus-ring` when it was reached with the keyboard.
+
+The row checkbox has `tabindex="-1"`: keyboard users select with Space on the row and open with
+Enter. The action buttons are Tab stops in the tabbable row only, so a keyboard user moves to a row
+with the arrow keys, then presses Tab to reach its actions. In the other rows they have
+`tabindex="-1"`. A control a cell template adds keeps its own Tab stop unless you give it
+`tabindex="-1"`. The select-all checkbox in the header stays in the Tab order.
+
+### Keys
+
+| Key                  | On a focused row                                     |
+| -------------------- | ---------------------------------------------------- |
+| Arrow Down, Arrow Up | Focus the next or previous row.                      |
+| Home, End            | Focus the first or last **loaded** row.              |
+| Page Down, Page Up   | Move by as many rows as the grid shows.              |
+| Space                | In a multi-select grid, select the row, or clear it. |
+| Enter                | Activate the row: `rowActivated`, as a double click. |
+
+Moving the focus makes the row the dataset's focused row. A single-select grid also selects it, as
+a click does. A multi-select grid leaves the selection alone; Space changes it.
+
+A row outside the rendered rows is not in the page yet. The grid scrolls it into view and focuses
+it once it renders. Moving to within a page of the last loaded row loads the next block, as
+scrolling there does.
+
+The grid ignores the keys while it is `disabled`, and when the key comes from a control inside a
+cell, such as a button or an input. Escape is left to the page, for example to close a dialog.
 
 ## Theming
 
