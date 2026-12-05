@@ -17,11 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `lib-data-grid` columns can name a `type`: `text`, `number`, `currency`, `percent`, `date`, `datetime`, `boolean`, `enum` or `badge`. The grid then formats the value in the application's language, and again when the language changes. Columns without a type show the value as before, and a column's `template` still wins.
-- New column props for the types: `decimals`, `minDecimals`, `currency`, `utc` (a UTC value without a zone marker, shown in the user's time zone; a date with no time is kept on its day), `enumValues`, `badgeIntents`, and `trueText`/`falseText` (text for screen readers in a boolean cell). Boolean cells without their own texts use the new grid settings `booleanTrueText`/`booleanFalseText` ("Yes"/"No", or the framework keys `Grid-Yes`/`Grid-No`). A total of 1 uses `totalRowText` (`Grid-TotalRow`).
-- Grid columns take an `align` prop: `start`, `center` or `end`. Number, currency and percent columns default to `end` and use tabular figures; boolean columns default to `center`. The header follows the cells.
-- The `showTotalRows` grid setting shows the total number of records under the rows when `getData` returns `{ items, totalRows }`. `totalRowsText` sets the text, with a `{{ count }}` placeholder. The framework's grid settings use the new `Grid-TotalRows` key, in English and Portuguese.
-
 ### Changed
 
 ### Deprecated
@@ -31,6 +26,15 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 ### ⚠ Breaking Changes / Migration
+
+## [1.7.0] - 2026-12-05
+
+### Added
+
+- `lib-data-grid` columns can name a `type`: `text`, `number`, `currency`, `percent`, `date`, `datetime`, `boolean`, `enum` or `badge`. The grid then formats the value in the application's language, and again when the language changes. Columns without a type show the value as before, and a column's `template` still wins.
+- New column props for the types: `decimals`, `minDecimals`, `currency`, `utc` (a UTC value without a zone marker, shown in the user's time zone; a date with no time is kept on its day), `enumValues`, `badgeIntents`, and `trueText`/`falseText` (text for screen readers in a boolean cell). Boolean cells without their own texts use the new grid settings `booleanTrueText`/`booleanFalseText` ("Yes"/"No", or the framework keys `Grid-Yes`/`Grid-No`). A total of 1 uses `totalRowText` (`Grid-TotalRow`).
+- Grid columns take an `align` prop: `start`, `center` or `end`. Number, currency and percent columns default to `end` and use tabular figures; boolean columns default to `center`. The header follows the cells.
+- The `showTotalRows` grid setting shows the total number of records under the rows when `getData` returns `{ items, totalRows }`. `totalRowsText` sets the text, with a `{{ count }}` placeholder. The framework's grid settings use the new `Grid-TotalRows` key, in English and Portuguese.
 
 ## [1.6.1] - 2026-12-05
 
@@ -2773,7 +2777,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.6.1...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.7.0...HEAD
+[1.7.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.7.0
 [1.6.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.1
 [1.6.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.6.0
 [1.5.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.5.0
