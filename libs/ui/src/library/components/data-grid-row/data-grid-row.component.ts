@@ -24,11 +24,15 @@ import {
   GridCellDisplay,
   isNumericGridColumn,
 } from '../../helpers/grid-cell-format';
-import { GridColumnAlign, IGridColumn } from '../../models';
+import { GridColumnAlign, IGridColumn, IGridRowAction } from '../../models';
 import { DataGridDataset } from '../../services/datasets/data-grid.dataset';
 import { LocaleService } from '../../services/locale.service';
 import { BadgeComponent } from '../badge/badge.component';
 import { BaseComponent } from '../base.component';
+import { TooltipDirective } from '../tooltip/tooltip.directive';
+
+/** The selection checkbox's accessible name when the configs give none. */
+const DEFAULT_SELECT_ROW_TEXT = 'Select row';
 
 /**
  * One row of `lib-data-grid`. Renders a cell per dataset column, using the column's template when
@@ -44,7 +48,15 @@ import { BaseComponent } from '../base.component';
   },
   styleUrls: ['./data-grid-row.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BadgeComponent, FormsModule, NgClass, NgTemplateOutlet, NgxResizeObserverModule, TranslatePipe],
+  imports: [
+    BadgeComponent,
+    FormsModule,
+    NgClass,
+    NgTemplateOutlet,
+    NgxResizeObserverModule,
+    TooltipDirective,
+    TranslatePipe,
+  ],
 })
 export class DataGridRowComponent extends BaseComponent implements OnInit {
   //#region ViewChilds, Inputs, Outputs
@@ -84,6 +96,17 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
       }
     }
   }
+
+  /**
+   * Announces the row as activated through the dataset's `rowActivated`. Runs on a double click on
+   * the row; does nothing while disabled. The host is `select-none`, so no text gets selected.
+   */
+  @HostListener('dblclick')
+  public activate(): void {
+    if (!this.disabled) {
+      this.dataGridDataset.rowActivated.emit(this.rowData);
+    }
+  }
   //#endregion
 
   //#region Variables
@@ -121,6 +144,10 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   protected get rowKey(): string {
     return this.dataGridDataset.getRowInternalKey(this.rowData);
   }
+
+  protected get selectRowText(): string {
+    return this.dataGridDataset.configs.selectRowText ?? DEFAULT_SELECT_ROW_TEXT;
+  }
   //#endregion
 
   //#region Constructor and Angular life cycle methods
@@ -142,6 +169,20 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Event handlers
+  /**
+   * Runs the action's handler with this row's data. The click stops here, so the row is neither
+   * focused nor selected.
+   */
+  protected onActionClicked(event: Event, action: IGridRowAction): void {
+    event.stopPropagation();
+
+    if (this.disabled || this.isActionDisabled(action)) {
+      return;
+    }
+
+    action.handler(this.rowData);
+  }
+
   protected onResize(colIndex: number, event: ResizeObserverEntry): void {
     const width: number = event.contentRect.width;
 
@@ -204,6 +245,15 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
       trueText: configs.booleanTrueText ?? 'Yes',
       falseText: configs.booleanFalseText ?? 'No',
     });
+  }
+
+  protected isActionDisabled(action: IGridRowAction): boolean {
+    return action.disabled?.(this.rowData) ?? false;
+  }
+
+  /** The actions of an `actions` column that show in this row. */
+  protected visibleActions(column: IGridColumn): IGridRowAction[] {
+    return (column.actions ?? []).filter((action: IGridRowAction) => action.visible?.(this.rowData) ?? true);
   }
 
   protected isNumeric(column: IGridColumn): boolean {

@@ -17,13 +17,22 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- A double click on a `lib-data-grid` row emits the new `rowActivated` event on the dataset, with the row's data. A disabled grid emits nothing.
+- A multi-select grid has a select-all checkbox in its header. It is ticked when every loaded row is selected and mixed when some are. Clicking it selects or clears every loaded row; rows not loaded yet are not selected.
+- The select-all and row checkboxes have accessible names, set with the new `selectAllText` and `selectRowText` grid settings. The library defaults are `Select all rows` and `Select row`. The framework's grid settings use the new `Grid-SelectAll` and `Grid-SelectRow` keys, in English and Portuguese.
+- Grid columns with `type: 'actions'` show a compact icon button per entry of `actions` in each row, such as edit or delete. Each `IGridRowAction` has an `icon`, a `label` (accessible name and tooltip), a `handler` that receives the row, and optional `intent: 'danger'`, `visible` and `disabled`. A click runs the handler without selecting or opening the row.
+
 ### Changed
+
+- In framework list views, a double click on a row now opens the record, the same way the Open button (`framework-button-open-record`) does. Screens with an Open button get it with no change. Set the new `openOnDoubleClick` grid setting to `false` to turn it off.
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- A `.form-input` checkbox in the partial ("some, not all") state shows a dash on the accent fill. It used to look empty.
 
 ### ⚠ Breaking Changes / Migration
 

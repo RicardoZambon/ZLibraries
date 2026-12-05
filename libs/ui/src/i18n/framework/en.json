@@ -53,6 +53,8 @@
   "Grid-Message-Failed": "An error occurred while loading the records. Please try again later.",
   "Grid-Message-LazyLoad": "Click the refresh button to load entries.",
   "Grid-No": "No",
+  "Grid-SelectAll": "Select all rows",
+  "Grid-SelectRow": "Select row",
   "Grid-TotalRow": "{{ count }} record",
   "Grid-TotalRows": "{{ count }} records",
   "Grid-Yes": "Yes",

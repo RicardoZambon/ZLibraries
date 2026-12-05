@@ -4,7 +4,7 @@ export { ICatalogResult } from './catalog-result';
 export { AngularAssetPattern } from './angular-asset-pattern';
 export * from './configs';
 export { IListParameters, ISummaryParameters } from './data-grid-parameters';
-export { GridColumnAlign, GridColumnType, IGridColumn } from './grid-column';
+export { GridColumnAlign, GridColumnType, IGridColumn, IGridRowAction } from './grid-column';
 export { IListResult } from './list-result';
 export { IModal, ModalSize } from './modal.interface';
 export { IMultiEditorChanges } from './multi-editor-changes';

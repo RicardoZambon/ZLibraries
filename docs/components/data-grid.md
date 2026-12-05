@@ -140,6 +140,9 @@ constructor() {
 | `rowsToDisplay`     | How many rows the grid is at least tall, while it has that many.         |
 | `multiSelect`       | Adds a checkbox column for selecting several rows.                       |
 | `selectOnClick`     | In a multi-select grid, whether clicking a row ticks it. Default `true`. |
+| `selectAllText`     | Accessible name of the select-all checkbox. See [Selection](#selection). |
+| `selectRowText`     | Accessible name of each row's checkbox. See [Selection](#selection).     |
+| `openOnDoubleClick` | Whether a double click opens the record in a list view. Default `true`.  |
 | `hideColumnHeaders` | Hides the header row.                                                    |
 | `hideBorders`       | Drops the outline and rounded corner, for a grid inside its own card.    |
 | `showTotalRows`     | Shows the total number of records under the rows. Default `false`.       |
@@ -182,13 +185,95 @@ The dataset keeps the selection by row key: `selectedRowKeys`, `selectRow(key)`,
 `clearSelection()` and `getSelectedRowsData()`. It emits `selectedRowsChanged` on every change.
 `getRowID(key)` reads the row's `id`.
 
+A multi-select grid has a checkbox in the header. It is ticked when every loaded row is selected,
+mixed when some are, and clear when none are. Clicking it selects every loaded row, or clears the
+selection when all are already selected. `selectedRowsChanged` announces the change as usual.
+
+Select all covers the **loaded rows** only. With paged loading, rows the grid has not loaded yet
+are not selected, and they come in unselected as the user scrolls.
+
+The header checkbox is named by `selectAllText` and each row's checkbox by `selectRowText`. They
+are translation keys or plain text. The library defaults are `Select all rows` and `Select row`;
+the framework's provider uses the `Grid-SelectAll` and `Grid-SelectRow` keys.
+
+## Row actions
+
+A column with `type: 'actions'` shows a small icon button per action in each row. Use it for
+actions on one row, such as edit or delete.
+
+<!-- example: data-grid-row-actions -->
+
+```ts
+public override columns: IGridColumn[] = [
+  { field: 'name', headerName: 'Contracts-Name' },
+  {
+    field: '',
+    headerName: '',
+    type: 'actions',
+    actions: [
+      { icon: 'fa-solid fa-pen', label: 'Contracts-Edit', handler: (row: Contract) => this.edit(row) },
+      {
+        icon: 'fa-solid fa-trash',
+        label: 'Contracts-Delete',
+        intent: 'danger',
+        handler: (row: Contract) => this.delete(row),
+        visible: (row: Contract) => !row.locked,
+      },
+    ],
+  },
+];
+```
+
+Each `IGridRowAction` has:
+
+| Prop       | What it does                                                                     |
+| ---------- | -------------------------------------------------------------------------------- |
+| `icon`     | Font Awesome classes of the icon, such as `fa-solid fa-pen`.                     |
+| `label`    | A translation key or plain text. It is the button's accessible name and tooltip. |
+| `handler`  | Runs on a click, with the row's data.                                            |
+| `intent`   | `danger` colours the icon with `--color-danger`. Default `default`.              |
+| `visible`  | Hides the button in rows where it returns `false`.                               |
+| `disabled` | Disables the button in rows where it returns `true`.                             |
+
+A click on an action runs only its handler. It does not focus, select or open the row. A disabled
+grid disables every action. The column is as wide as its buttons and sits at the end of the row,
+unless you set `size` or `align`. `field` and `headerName` may be empty.
+
+## Opening a record
+
+A double click on a row emits `rowActivated` on the dataset, with the row's data. A disabled grid
+emits nothing.
+
+In the framework's list views, the Open button (`framework-button-open-record`) listens to it. A
+double click opens the record the way the button does, with the same `rootPath` and
+`elementPath`, so a screen with an Open button gets it with no change. Nothing opens when the
+button is disabled, hidden or not allowed for the user. A screen without an Open button opens
+nothing; subscribe to `rowActivated` yourself to act on it.
+
+A button or link in a column `template` of your own gets the double click too, unless it stops
+it: add `(dblclick)="$event.stopPropagation()"` to it. The row checkbox and the actions column
+already do.
+
+Set `openOnDoubleClick: false` in the grid's configs to turn it off:
+
+```ts
+constructor() {
+  super();
+  this.configs = { ...this.configs, openOnDoubleClick: false };
+}
+```
+
+There is no keyboard way to activate a row yet. Keep the Open button for keyboard users.
+
 ## Accessibility
 
 The grid does not expose ARIA grid or table roles yet. Assistive technology reads it as plain text
 in a scrolling region.
 
-- In a multi-select grid, each row's checkbox is a native, focusable checkbox and toggles with
-  Space. It has no accessible name.
+- In a multi-select grid, each row's checkbox and the select-all checkbox are native, focusable
+  checkboxes and toggle with Space. Their names come from `selectRowText` and `selectAllText`.
+- Row action buttons are native buttons, named by their `label`, which also shows as a tooltip.
+- Opening a row by double click works only with a pointer.
 - Focusing or selecting a row by clicking it works only with a pointer.
 - Rows outside the scrolled view are not in the page, because of virtual scrolling.
 
@@ -199,5 +284,7 @@ through a multi-select checkbox and a toolbar button.
 
 The grid has no component tokens. It reads `--color-surface-solid`, `--color-line` and
 `--color-line-strong` for its frame and header, `--state-hover` for the row under the pointer and
-`--state-selected` with `--color-line-selected` for selected rows. Its corner radius is
+`--state-selected` with `--color-line-selected` for selected rows. Row action buttons use
+`--color-content-secondary`, `--state-hover` on hover, `--color-danger` for `danger`, and
+`--color-focus-ring` for the keyboard focus ring. Its corner radius is
 `--surface-radius`, which falls back to `0.5rem`. See [Theming](../guides/design-tokens.md).

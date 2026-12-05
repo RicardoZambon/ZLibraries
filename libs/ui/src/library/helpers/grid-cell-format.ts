@@ -43,6 +43,7 @@ export function getGridColumnAlign(column: IGridColumn): GridColumnAlign {
     case 'number':
     case 'currency':
     case 'percent':
+    case 'actions':
       return 'end';
     case 'boolean':
       return 'center';

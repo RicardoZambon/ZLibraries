@@ -9,6 +9,12 @@ import { GridDataset } from './grid.dataset';
 @Injectable()
 export abstract class DataGridDataset extends GridDataset {
   //#region ViewChilds, Inputs, Outputs
+  /**
+   * Emits the row's data when the user activates a row, today by double-clicking it. A disabled
+   * grid emits nothing. The framework's Open button opens the record on it, unless the configs set
+   * `openOnDoubleClick` to `false`.
+   */
+  public rowActivated: EventEmitter<any> = new EventEmitter<any>();
   public selectedRowsChanged: EventEmitter<{ [id: string]: { rowData: any; selected: boolean } }> = new EventEmitter<{
     [id: string]: { rowData: any; selected: boolean };
   }>();
@@ -39,7 +45,10 @@ export abstract class DataGridDataset extends GridDataset {
       sizes.push(this.configs.multiSelectSize ?? 'min-content');
     }
 
-    sizes.push(...this.columns.map((col: IGridColumn) => col.size ?? 'minmax(0,1fr)'));
+    // An actions column is as wide as its buttons unless it says otherwise.
+    sizes.push(
+      ...this.columns.map((col: IGridColumn) => col.size ?? (col.type === 'actions' ? 'min-content' : 'minmax(0,1fr)')),
+    );
 
     return sizes.join(' ');
   }

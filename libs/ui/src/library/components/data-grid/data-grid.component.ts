@@ -32,6 +32,9 @@ import { DataGridRowComponent } from '../data-grid-row/data-grid-row.component';
 const DEFAULT_TOTAL_ROWS_TEXT = '{{ count }} records';
 const DEFAULT_TOTAL_ROW_TEXT = '{{ count }} record';
 
+/** The select-all checkbox's accessible name when the configs give none. */
+const DEFAULT_SELECT_ALL_TEXT = 'Select all rows';
+
 /**
  * A virtual-scrolling grid driven by the `DataGridDataset` provided around it. The dataset holds
  * the columns, rows, paging and selection; the grid renders them, loads the next page as the user
@@ -143,6 +146,22 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
 
   protected get messageToDisplayWhenFailed(): string {
     return this.dataGridDataset?.configs?.messageOnFailed ?? '';
+  }
+
+  /** Whether every loaded row is selected. False while no row is loaded. */
+  protected get allRowsSelected(): boolean {
+    const loadedKeys: string[] = this.dataGridDataset.loadedKeys ?? [];
+    return loadedKeys.length > 0 && loadedKeys.every((key: string) => this.dataGridDataset.isKeySelected(key));
+  }
+
+  /** Whether some, but not all, loaded rows are selected: the select-all checkbox is indeterminate. */
+  protected get someRowsSelected(): boolean {
+    const loadedKeys: string[] = this.dataGridDataset.loadedKeys ?? [];
+    return !this.allRowsSelected && loadedKeys.some((key: string) => this.dataGridDataset.isKeySelected(key));
+  }
+
+  protected get selectAllText(): string {
+    return this.configs.selectAllText ?? DEFAULT_SELECT_ALL_TEXT;
   }
 
   protected get selectionColWidth(): string {
@@ -321,6 +340,22 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   //#endregion
 
   //#region Event handlers
+  /**
+   * Selects every loaded row, or clears the selection when all of them are already selected.
+   * Goes through the dataset, so `selectedRowsChanged` announces the change as for any other.
+   */
+  protected onToggleSelectAll(): void {
+    if (this.disabled() || !this.hasLoadedRows) {
+      return;
+    }
+
+    if (this.allRowsSelected) {
+      this.dataGridDataset.clearSelection();
+    } else {
+      this.dataGridDataset.selectRows(this.dataGridDataset.loadedKeys ?? []);
+    }
+  }
+
   protected onSelectionResized(newSize: number): void {
     if (this.selectionColRealSize != newSize) {
       this.selectionColRealSize = newSize;

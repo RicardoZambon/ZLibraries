@@ -53,6 +53,8 @@
   "Grid-Message-Failed": "Ocorreu um erro ao carregar os registros. Por favor, tente novamente mais tarde.",
   "Grid-Message-LazyLoad": "Clique no botão atualizar para carregar os registros.",
   "Grid-No": "Não",
+  "Grid-SelectAll": "Selecionar todas as linhas",
+  "Grid-SelectRow": "Selecionar linha",
   "Grid-TotalRow": "{{ count }} registro",
   "Grid-TotalRows": "{{ count }} registros",
   "Grid-Yes": "Sim",

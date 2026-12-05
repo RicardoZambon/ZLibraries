@@ -8,7 +8,8 @@ import { BaseButton } from '../base-button';
 
 /**
  * Ribbon button that opens the record selected in the surrounding data grid in the current tab.
- * Enabled only when exactly one row is selected.
+ * Enabled only when exactly one row is selected. It also opens a row the grid reports through
+ * `rowActivated`, a double click, unless the grid's configs set `openOnDoubleClick` to `false`.
  */
 @Component({
   selector: 'framework-button-open-record',
@@ -37,6 +38,11 @@ export class ButtonOpenRecordComponent extends BaseButton implements OnInit {
   protected get isSelectedOneRecord(): boolean {
     return this.selectionCount() === 1;
   }
+
+  /** Whether the button may open a record: enabled, allowed and shown. */
+  private get canOpen(): boolean {
+    return !this.disabled() && this.isAccessLoaded() && this.isVisible();
+  }
   //#endregion
 
   //#region Constructor and Angular life cycle methods
@@ -45,27 +51,37 @@ export class ButtonOpenRecordComponent extends BaseButton implements OnInit {
     this.dataGridDataset.selectedRowsChanged.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.selectionCount.set(this.dataGridDataset.selectedRowKeys.length);
     });
+
+    // A double click on a row opens it the way this button would, so every list with an Open
+    // button gets it. The grid's `openOnDoubleClick` setting turns it off.
+    this.dataGridDataset.rowActivated.pipe(takeUntil(this.destroy$)).subscribe((rowData: any) => {
+      this.onRowActivated(rowData);
+    });
   }
   //#endregion
 
   //#region Event handlers
   protected onButtonClicked(): void {
-    if (this.disabled() || !this.isAccessLoaded() || !this.isSelectedOneRecord || !this.isVisible()) {
+    if (!this.canOpen || !this.isSelectedOneRecord) {
       return;
     }
 
-    let path: string = this.rootPath() ?? this.router.url;
+    const selectedKey: string = this.dataGridDataset.selectedRowKeys[0];
+    this.openRecord(this.dataGridDataset.getRowID(selectedKey));
+  }
 
-    const elementPath: string | undefined = this.elementPath();
-    if (elementPath) {
-      path += `/${elementPath}`;
+  /**
+   * Opens the activated row, whatever the selection holds: the double click that activated it has
+   * already toggled the selection twice. Does nothing when the grid's configs set
+   * `openOnDoubleClick` to `false`, or when the button could not open a record itself.
+   */
+  protected onRowActivated(rowData: any): void {
+    if (this.dataGridDataset.configs?.openOnDoubleClick === false || !this.canOpen || !rowData) {
+      return;
     }
 
-    const selectedKey: string = this.dataGridDataset.selectedRowKeys[0];
-    const selectedID: any = this.dataGridDataset.getRowID(selectedKey);
-    path += `/${selectedID}`;
-
-    this.tabService.navigateCurrentTab(new Tab({ entityBaseUrl: path, url: path }));
+    const key: string = this.dataGridDataset.getRowInternalKey(rowData);
+    this.openRecord(this.dataGridDataset.getRowID(key));
   }
   //#endregion
 
@@ -73,5 +89,17 @@ export class ButtonOpenRecordComponent extends BaseButton implements OnInit {
   //#endregion
 
   //#region Private methods
+  private openRecord(id: any): void {
+    let path: string = this.rootPath() ?? this.router.url;
+
+    const elementPath: string | undefined = this.elementPath();
+    if (elementPath) {
+      path += `/${elementPath}`;
+    }
+
+    path += `/${id}`;
+
+    this.tabService.navigateCurrentTab(new Tab({ entityBaseUrl: path, url: path }));
+  }
   //#endregion
 }

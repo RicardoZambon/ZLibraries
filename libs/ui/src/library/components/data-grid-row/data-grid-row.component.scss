@@ -41,6 +41,45 @@
   }
 }
 
+// An actions cell: compact icon-only buttons side by side. The cell keeps its text alignment, so
+// the buttons sit at the end by default.
+.cell.actions {
+  @apply overflow-visible;
+}
+
+.row-action {
+  @apply inline-flex h-6 w-6 items-center justify-center align-middle cursor-pointer border border-transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-content-secondary);
+  transition-property: background-color, color;
+  transition-duration: var(--duration-instant);
+  transition-timing-function: var(--ease-standard);
+
+  & + & {
+    @apply ms-1;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--state-hover);
+    color: var(--color-content-primary);
+  }
+
+  &:focus-visible {
+    @apply outline-hidden ring-[length:var(--focus-ring-width)];
+    --tw-ring-color: var(--color-focus-ring);
+  }
+
+  &:disabled {
+    @apply cursor-default;
+    opacity: var(--opacity-disabled);
+  }
+
+  &.danger,
+  &.danger:hover:not(:disabled) {
+    color: var(--color-danger);
+  }
+}
+
 // The text a boolean cell gives screen readers in place of the check icon.
 .visually-hidden {
   @apply sr-only;
