@@ -26,6 +26,24 @@
   &.selection {
     @apply flex items-center;
   }
+
+  &.align-center {
+    @apply text-center;
+  }
+
+  &.align-end {
+    @apply text-end;
+  }
+
+  // Figures of one width, so the digits of a right-aligned column line up from row to row.
+  &.numeric {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// The text a boolean cell gives screen readers in place of the check icon.
+.visually-hidden {
+  @apply sr-only;
 }
 
 .spacer {

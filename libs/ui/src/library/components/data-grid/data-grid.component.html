@@ -29,6 +29,8 @@
     @for (column of columns; track column) {
       <div
         class="header-cell"
+        [class.align-center]="alignOf(column) === 'center'"
+        [class.align-end]="alignOf(column) === 'end'"
         [ngStyle]="{
           display: column.realSize === 0 ? 'none' : null,
           'width.px': column.realSize ?? null,
@@ -96,3 +98,9 @@
     }
   </cdk-virtual-scroll-viewport>
 </div>
+
+@if (shouldShowTotalRows) {
+  <div class="footer">
+    {{ fillCount(totalRowsText | translate: { count: formattedTotalRows }) }}
+  </div>
+}

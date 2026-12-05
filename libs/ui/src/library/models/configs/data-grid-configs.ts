@@ -14,4 +14,14 @@ export type DataGridConfigs = GridConfigs & {
   multiSelectSize?: string;
   selectOnClick?: boolean;
   showMessageOnEmpty?: boolean;
+  /**
+   * Shows a footer under the rows with the total number of records, when `getData` returns
+   * `{ items, totalRows }`. A plain array has no total, so the footer stays hidden. Defaults to `false`.
+   */
+  showTotalRows?: boolean;
+  /**
+   * The footer text, as a translation key or plain text. `{{ count }}` is replaced by the total,
+   * formatted in the application's language. Defaults to `{{ count }} records`.
+   */
+  totalRowsText?: string;
 };

@@ -52,6 +52,7 @@
   "Grid-Message-Empty": "Nenhum registro encontrado.",
   "Grid-Message-Failed": "Ocorreu um erro ao carregar os registros. Por favor, tente novamente mais tarde.",
   "Grid-Message-LazyLoad": "Clique no botão atualizar para carregar os registros.",
+  "Grid-TotalRows": "{{ count }} registros",
   "Language-en": "English",
   "Language-pt": "Português",
   "Loading": "Carregando",

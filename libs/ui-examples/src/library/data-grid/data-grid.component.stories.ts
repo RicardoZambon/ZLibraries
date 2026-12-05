@@ -5,6 +5,7 @@ import { DataGridChildListExample } from '../../examples/data-grid/data-grid-chi
 import { DataGridLoadFailureExample } from '../../examples/data-grid/data-grid-load-failure.example';
 import { DataGridMultiSelectExample } from '../../examples/data-grid/data-grid-multi-select.example';
 import { DataGridToolbarExample } from '../../examples/data-grid/data-grid-toolbar.example';
+import { DataGridTypedColumnsExample } from '../../examples/data-grid/data-grid-typed-columns.example';
 
 const meta: Meta<DataGridComponent> = {
   component: DataGridComponent,
@@ -16,6 +17,7 @@ const meta: Meta<DataGridComponent> = {
         DataGridLoadFailureExample,
         DataGridMultiSelectExample,
         DataGridToolbarExample,
+        DataGridTypedColumnsExample,
       ],
     }),
   ],
@@ -47,6 +49,14 @@ export const MultiSelectTallRows: Story = {
 /** The first load fails and the grid says so. Try again loads the rows; one has no customer. */
 export const LoadFailure: Story = {
   render: () => ({ template: `<example-data-grid-load-failure></example-data-grid-load-failure>` }),
+};
+
+/**
+ * Typed columns: currency, percent, a UTC date and time, a paid check and a status badge, each
+ * formatted in the application language, with the total number of records under the rows.
+ */
+export const TypedColumns: Story = {
+  render: () => ({ template: `<example-data-grid-typed-columns></example-data-grid-typed-columns>` }),
 };
 
 export const Disabled: Story = {

@@ -15,10 +15,19 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { takeUntil } from 'rxjs';
-import { IGridColumn } from '../../models';
+import {
+  formatGridCellValue,
+  getGridColumnAlign,
+  GridCellDisplay,
+  isNumericGridColumn,
+} from '../../helpers/grid-cell-format';
+import { GridColumnAlign, IGridColumn } from '../../models';
 import { DataGridDataset } from '../../services/datasets/data-grid.dataset';
+import { LocaleService } from '../../services/locale.service';
+import { BadgeComponent } from '../badge/badge.component';
 import { BaseComponent } from '../base.component';
 
 /**
@@ -35,7 +44,7 @@ import { BaseComponent } from '../base.component';
   },
   styleUrls: ['./data-grid-row.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, NgClass, NgTemplateOutlet, NgxResizeObserverModule],
+  imports: [BadgeComponent, FormsModule, NgClass, NgTemplateOutlet, NgxResizeObserverModule, TranslatePipe],
 })
 export class DataGridRowComponent extends BaseComponent implements OnInit {
   //#region ViewChilds, Inputs, Outputs
@@ -88,6 +97,7 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
 
   private _rowData!: any;
   private elementRef: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly localeService: LocaleService = inject(LocaleService);
   //#endregion
 
   //#region Properties
@@ -180,6 +190,22 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Public methods
+  protected alignOf(column: IGridColumn): GridColumnAlign {
+    return getGridColumnAlign(column);
+  }
+
+  /**
+   * The cell of a column without a template, formatted by the column's type. Reads the locale
+   * signal, so the row renders again when the application language changes.
+   */
+  protected formatCell(column: IGridColumn): GridCellDisplay {
+    return formatGridCellValue(this.getValue(column.field), column, this.localeService.locale());
+  }
+
+  protected isNumeric(column: IGridColumn): boolean {
+    return isNumericGridColumn(column);
+  }
+
   protected getValue(field: string): any {
     // A null step in a dot path, such as `customer.name` with no customer, shows an empty cell
     // rather than throwing and breaking the row.
