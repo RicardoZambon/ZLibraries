@@ -114,14 +114,16 @@ describe('formatGridCellValue', () => {
     });
 
     it('keeps a date-only value on its day in a utc column, west of Greenwich too', () => {
-      const original: string | undefined = process.env['TZ'];
-      process.env['TZ'] = 'America/Sao_Paulo';
+      // Brazil is three hours behind UTC. Changing process.env.TZ at run time does not reach a
+      // process that started in another zone, as CI does in UTC, so the offset is mocked instead:
+      // the shift reads it, and the test then holds in every zone.
+      const offset: jest.SpyInstance = jest.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(180);
       try {
         expect(cellText('2026-12-05', { type: 'date', utc: true }, 'pt-BR')).toBe('05/12/2026');
-        // A value with a time is still shifted: 02:00 UTC is 23:00 the day before in Brazil.
+        // A value with a time is still shifted, three hours back: 02:00 becomes 23:00 the day before.
         expect(cellText('2026-12-05T02:00:00', { type: 'date', utc: true }, 'pt-BR')).toBe('04/12/2026');
       } finally {
-        process.env['TZ'] = original;
+        offset.mockRestore();
       }
     });
 
