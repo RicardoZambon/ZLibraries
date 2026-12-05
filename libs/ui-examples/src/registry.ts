@@ -109,6 +109,13 @@ export const EXAMPLES: readonly ExampleEntry[] = [
       import('./examples/data-grid/data-grid-typed-columns.example').then((m) => m.DataGridTypedColumnsExample),
     files: [file('data-grid/data-grid-typed-columns.example.ts')],
   },
+  {
+    id: 'data-grid-row-actions',
+    title: 'Row actions and select all',
+    description: 'Edit and delete buttons in each row, select all in the header, and a double click.',
+    load: () => import('./examples/data-grid/data-grid-row-actions.example').then((m) => m.DataGridRowActionsExample),
+    files: [file('data-grid/data-grid-row-actions.example.ts')],
+  },
 
   // Catalog select
   {

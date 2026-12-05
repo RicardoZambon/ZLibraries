@@ -60,6 +60,10 @@ the view. See [The ribbon](../guides/building-views.md#the-ribbon).
 | `framework-button-export`      | Downloads the grid, with its filters, as Excel, PDF, CSV, XML or MHTML.          | `DataGridDataset`, optional.                      |
 | `framework-button-views`       | Switches between the views of a details page.                                    | `TabViewService`, the router.                     |
 
+The Open button also opens a row the user double-clicks in the grid, with the same path. Set the
+grid's `openOnDoubleClick` to `false` to turn that off. See
+[Opening a record](./data-grid.md#opening-a-record).
+
 Every button also needs `AuthService`, to check permissions. The application shell provides it. See
 [The full application shell](../guides/getting-started.md#the-full-application-shell).
 

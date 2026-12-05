@@ -21,6 +21,8 @@ export class FrameworkGridConfigsProvider extends DataGridConfigsProvider {
       messageOnEmpty: 'Grid-Message-Empty',
       messageOnFailed: 'Grid-Message-Failed',
       messageOnLazyLoad: 'Grid-Message-LazyLoad',
+      selectAllText: 'Grid-SelectAll',
+      selectRowText: 'Grid-SelectRow',
       totalRowsText: 'Grid-TotalRows',
     } as DataGridConfigs);
   }

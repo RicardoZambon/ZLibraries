@@ -16,7 +16,17 @@
           width: selectionColWidth ? selectionColWidth : null,
         }"
       >
-        &nbsp;
+        <!-- Selects or clears every loaded row. Rows a paged grid has not loaded yet are not part
+        of it. A native checkbox, so it is focusable and toggles with Space. -->
+        <input
+          class="form-input"
+          type="checkbox"
+          [attr.aria-label]="selectAllText | translate"
+          [attr.disabled]="disabled() || !hasLoadedRows ? true : null"
+          [checked]="allRowsSelected"
+          [indeterminate]="someRowsSelected"
+          (change)="onToggleSelectAll()"
+        />
       </div>
     }
 

@@ -76,6 +76,11 @@ lib-data-grid-row,
       @apply flex-none;
     }
 
+    // The select-all checkbox, centred by the box model as the rows' checkboxes are.
+    &.selection {
+      @apply flex items-center;
+    }
+
     &.align-center {
       @apply text-center;
     }

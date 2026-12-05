@@ -52,6 +52,8 @@
   "Grid-Message-Empty": "No records found.",
   "Grid-Message-Failed": "An error occurred while loading the records. Please try again later.",
   "Grid-Message-LazyLoad": "Click the refresh button to load entries.",
+  "Grid-SelectAll": "Select all rows",
+  "Grid-SelectRow": "Select row",
   "Grid-TotalRows": "{{ count }} records",
   "Language-en": "English",
   "Language-pt": "Português",

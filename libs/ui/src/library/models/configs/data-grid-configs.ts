@@ -12,7 +12,22 @@ export type DataGridConfigs = GridConfigs & {
    * leaves the checkbox no room at all.
    */
   multiSelectSize?: string;
+  /**
+   * Whether a double click on a row opens its record, in the framework's list views. The grid
+   * emits `rowActivated` either way. Defaults to `true`.
+   */
+  openOnDoubleClick?: boolean;
+  /**
+   * The accessible name of the header checkbox that selects every loaded row, as a translation key
+   * or plain text. Defaults to `Select all rows`.
+   */
+  selectAllText?: string;
   selectOnClick?: boolean;
+  /**
+   * The accessible name of each row's selection checkbox, as a translation key or plain text.
+   * Defaults to `Select row`.
+   */
+  selectRowText?: string;
   showMessageOnEmpty?: boolean;
   /**
    * Shows a footer under the rows with the total number of records, when `getData` returns

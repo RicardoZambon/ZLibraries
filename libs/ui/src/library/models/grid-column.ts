@@ -3,10 +3,31 @@ import type { BadgeIntent } from '../components/badge/badge.component';
 
 /** How a grid column formats its values. See {@link IGridColumn.type}. */
 export type GridColumnType =
-  'text' | 'number' | 'currency' | 'percent' | 'date' | 'datetime' | 'boolean' | 'enum' | 'badge';
+  'text' | 'number' | 'currency' | 'percent' | 'date' | 'datetime' | 'boolean' | 'enum' | 'badge' | 'actions';
 
 /** Where a grid column places its cells and header. */
 export type GridColumnAlign = 'start' | 'center' | 'end';
+
+/**
+ * One button of an `actions` column. See {@link IGridColumn.actions}.
+ *
+ * The grid renders it as a compact icon-only button in each row. A click runs `handler` with the
+ * row's data. It does not focus, select or open the row.
+ */
+export interface IGridRowAction<TRowData = any> {
+  /** Font Awesome classes of the icon, such as `fa-solid fa-pen`. */
+  icon: string;
+  /** The button's accessible name and its tooltip, as a translation key or plain text. */
+  label: string;
+  /** Runs when the button is clicked, with the data of the button's row. */
+  handler: (rowData: TRowData) => void;
+  /** `danger` colours the icon for a destructive action, such as delete. Defaults to `default`. */
+  intent?: 'default' | 'danger';
+  /** Whether the button shows in a row. Defaults to always. */
+  visible?: (rowData: TRowData) => boolean;
+  /** Whether the button is disabled in a row. Defaults to never. A disabled grid disables it too. */
+  disabled?: (rowData: TRowData) => boolean;
+}
 
 /** One column of `lib-data-grid`, declared in the dataset's `columns`. */
 export interface IGridColumn {
@@ -35,6 +56,7 @@ export interface IGridColumn {
    * - `boolean`: a check icon for true, nothing for false. See `trueText` and `falseText`.
    * - `enum`: the translated `enumValues` entry for the value.
    * - `badge`: the same text as `enum`, in a `lib-badge` coloured by `badgeIntents`.
+   * - `actions`: a button per entry of `actions` instead of a value. `field` may be `''`.
    *
    * Empty values show an empty cell. A value the type cannot read shows as it is.
    */
@@ -62,8 +84,13 @@ export interface IGridColumn {
   /** For `boolean`: text read out to screen readers for a false value. See `trueText`. */
   falseText?: string;
   /**
-   * Where the cells and the header sit. Defaults to `end` for `number`, `currency` and `percent`,
-   * `center` for `boolean`, and `start` otherwise.
+   * For `actions`: the buttons each row shows, in order. The column's `size` defaults to
+   * `min-content` rather than `minmax(0,1fr)`.
+   */
+  actions?: IGridRowAction[];
+  /**
+   * Where the cells and the header sit. Defaults to `end` for `number`, `currency`, `percent` and
+   * `actions`, `center` for `boolean`, and `start` otherwise.
    */
   align?: GridColumnAlign;
 }

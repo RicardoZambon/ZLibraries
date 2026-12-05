@@ -21,6 +21,9 @@ export class DataGridConfigsProvider extends GridConfigsProvider<DataGridConfigs
       ...this._configs,
       multiSelect: false,
       multiSelectSize: 'min-content',
+      openOnDoubleClick: true,
+      selectAllText: 'Select all rows',
+      selectRowText: 'Select row',
       showTotalRows: false,
       totalRowsText: '{{ count }} records',
     } as DataGridConfigs;

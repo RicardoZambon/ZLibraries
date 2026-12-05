@@ -4,6 +4,7 @@ import { DataGridBasicExample } from '../../examples/data-grid/data-grid-basic.e
 import { DataGridChildListExample } from '../../examples/data-grid/data-grid-child-list.example';
 import { DataGridLoadFailureExample } from '../../examples/data-grid/data-grid-load-failure.example';
 import { DataGridMultiSelectExample } from '../../examples/data-grid/data-grid-multi-select.example';
+import { DataGridRowActionsExample } from '../../examples/data-grid/data-grid-row-actions.example';
 import { DataGridToolbarExample } from '../../examples/data-grid/data-grid-toolbar.example';
 import { DataGridTypedColumnsExample } from '../../examples/data-grid/data-grid-typed-columns.example';
 
@@ -16,6 +17,7 @@ const meta: Meta<DataGridComponent> = {
         DataGridChildListExample,
         DataGridLoadFailureExample,
         DataGridMultiSelectExample,
+        DataGridRowActionsExample,
         DataGridToolbarExample,
         DataGridTypedColumnsExample,
       ],
@@ -57,6 +59,14 @@ export const LoadFailure: Story = {
  */
 export const TypedColumns: Story = {
   render: () => ({ template: `<example-data-grid-typed-columns></example-data-grid-typed-columns>` }),
+};
+
+/**
+ * Edit and Delete buttons in each row, select all in the header of a multi-select grid, and a
+ * double click on a row. The line under the grid shows what happened.
+ */
+export const RowActions: Story = {
+  render: () => ({ template: `<example-data-grid-row-actions></example-data-grid-row-actions>` }),
 };
 
 export const Disabled: Story = {

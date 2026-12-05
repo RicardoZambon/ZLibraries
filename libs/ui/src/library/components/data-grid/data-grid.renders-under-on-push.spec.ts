@@ -302,3 +302,282 @@ describe(`${DataGridComponent.name} typed columns under an OnPush ancestor`, () 
     expect(render.element.querySelector('.footer')).toBeNull();
   });
 });
+
+/** A multi-select grid with an actions column, fed through a Subject after the first paint. */
+@Injectable()
+class InteractionDataset extends DataGridDataset {
+  public static response: Subject<unknown[]>;
+  public static edit: jest.Mock;
+  public static remove: jest.Mock;
+
+  public override columns: IGridColumn[] = [
+    { field: 'name', headerName: 'Name', size: '1fr' },
+    {
+      field: '',
+      headerName: '',
+      type: 'actions',
+      actions: [
+        { icon: 'fa-solid fa-pen', label: 'Edit', handler: InteractionDataset.edit },
+        {
+          icon: 'fa-solid fa-trash',
+          label: 'Delete',
+          intent: 'danger',
+          handler: InteractionDataset.remove,
+          visible: (row: { locked?: boolean }): boolean => !row.locked,
+          disabled: (row: { archived?: boolean }): boolean => row.archived === true,
+        },
+      ],
+    },
+  ];
+
+  constructor() {
+    super();
+    this.configs = { ...this.configs, multiSelect: true, selectOnClick: false };
+  }
+
+  public getData(): Observable<unknown[]> {
+    return InteractionDataset.response.asObservable();
+  }
+}
+
+/**
+ * Row interaction: a double click activates a row, the header checkbox selects every loaded row,
+ * and an actions column runs its handlers without touching the selection. Everything is checked
+ * on the DOM, after rows that arrived after the first paint.
+ */
+describe(`${DataGridComponent.name} row interaction under an OnPush ancestor`, () => {
+  const rows: unknown[] = [
+    { id: 1, name: 'Ada' },
+    { id: 2, name: 'Grace', archived: true },
+    { id: 3, name: 'Linus', locked: true },
+  ];
+
+  async function renderLoaded(inputs: Record<string, unknown> = {}): Promise<OnPushRender<DataGridComponent>> {
+    const render: OnPushRender<DataGridComponent> = renderUnderOnPush(DataGridComponent, inputs);
+    await render.fixture.whenStable();
+
+    InteractionDataset.response.next(rows);
+    InteractionDataset.response.complete();
+    await render.fixture.whenStable();
+
+    return render;
+  }
+
+  function gridRows(render: OnPushRender<DataGridComponent>): HTMLElement[] {
+    return Array.from(render.element.querySelectorAll<HTMLElement>('lib-data-grid-row'));
+  }
+
+  function selectAll(render: OnPushRender<DataGridComponent>): HTMLInputElement {
+    return render.element.querySelector<HTMLInputElement>('.header-cell.selection input[type="checkbox"]')!;
+  }
+
+  function rowCheckboxes(render: OnPushRender<DataGridComponent>): HTMLInputElement[] {
+    return gridRows(render).map((row: HTMLElement) => row.querySelector<HTMLInputElement>('input[type="checkbox"]')!);
+  }
+
+  function actionButtons(row: HTMLElement): HTMLButtonElement[] {
+    return Array.from(row.querySelectorAll<HTMLButtonElement>('button.row-action'));
+  }
+
+  function labels(elements: Element[]): (string | null)[] {
+    return elements.map((element: Element) => element.getAttribute('aria-label'));
+  }
+
+  beforeEach(() => {
+    globalThis.ResizeObserver = class {
+      public observe(): void {
+        return undefined;
+      }
+      public unobserve(): void {
+        return undefined;
+      }
+      public disconnect(): void {
+        return undefined;
+      }
+    } as unknown as typeof ResizeObserver;
+
+    InteractionDataset.response = new Subject<unknown[]>();
+    InteractionDataset.edit = jest.fn();
+    InteractionDataset.remove = jest.fn();
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        { provide: GridConfigsProvider, useClass: DataGridConfigsProvider },
+        { provide: DataGridConfigsProvider, useClass: DataGridConfigsProvider },
+        { provide: DataGridDataset, useClass: InteractionDataset },
+      ],
+    });
+  });
+
+  describe('double click', () => {
+    it('emits rowActivated with the row data', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const activated: unknown[] = [];
+      dataset.rowActivated.subscribe((rowData: unknown) => activated.push(rowData));
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      gridRows(render)[1].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+
+      expect(activated).toEqual([rows[1]]);
+    });
+
+    it('emits nothing while the grid is disabled', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const activated: unknown[] = [];
+      dataset.rowActivated.subscribe((rowData: unknown) => activated.push(rowData));
+      const render: OnPushRender<DataGridComponent> = await renderLoaded({ disabled: true });
+
+      gridRows(render)[1].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+
+      expect(activated).toEqual([]);
+    });
+  });
+
+  describe('select all', () => {
+    it('follows the selection: unchecked, indeterminate, then checked', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      expect(selectAll(render).checked).toBe(false);
+      expect(selectAll(render).indeterminate).toBe(false);
+
+      dataset.selectRow(dataset.loadedKeys![0]);
+      await render.fixture.whenStable();
+
+      expect(selectAll(render).checked).toBe(false);
+      expect(selectAll(render).indeterminate).toBe(true);
+
+      dataset.selectRows(dataset.loadedKeys!);
+      await render.fixture.whenStable();
+
+      expect(selectAll(render).checked).toBe(true);
+      expect(selectAll(render).indeterminate).toBe(false);
+    });
+
+    it('selects every loaded row, then clears them, announcing each change', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const changes: { [id: string]: { selected: boolean } }[] = [];
+      dataset.selectedRowsChanged.subscribe((change: { [id: string]: { selected: boolean } }) => changes.push(change));
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      selectAll(render).click();
+      await render.fixture.whenStable();
+
+      expect(dataset.selectedRowKeys).toEqual(dataset.loadedKeys);
+      expect(rowCheckboxes(render).map((box: HTMLInputElement) => box.checked)).toEqual([true, true, true]);
+      expect(selectAll(render).checked).toBe(true);
+      expect(Object.values(changes[0]).every((change: { selected: boolean }) => change.selected)).toBe(true);
+
+      selectAll(render).click();
+      await render.fixture.whenStable();
+
+      expect(dataset.selectedRowKeys).toEqual([]);
+      expect(rowCheckboxes(render).map((box: HTMLInputElement) => box.checked)).toEqual([false, false, false]);
+      expect(selectAll(render).checked).toBe(false);
+      expect(Object.values(changes[1]).every((change: { selected: boolean }) => !change.selected)).toBe(true);
+    });
+
+    it('selects the rest when some rows are selected', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      dataset.selectRow(dataset.loadedKeys![1]);
+      await render.fixture.whenStable();
+
+      selectAll(render).click();
+      await render.fixture.whenStable();
+
+      expect(dataset.selectedRowKeys.length).toBe(3);
+      expect(selectAll(render).checked).toBe(true);
+      expect(selectAll(render).indeterminate).toBe(false);
+    });
+
+    it('is disabled while the grid is disabled', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded({ disabled: true });
+
+      expect(selectAll(render).disabled).toBe(true);
+    });
+  });
+
+  describe('accessible names', () => {
+    it('names the select-all and row checkboxes with the library defaults', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      expect(selectAll(render).getAttribute('aria-label')).toBe('Select all rows');
+      expect(labels(rowCheckboxes(render))).toEqual(['Select row', 'Select row', 'Select row']);
+    });
+
+    it('translates the texts the configs give', async () => {
+      const translate: TranslateService = TestBed.inject(TranslateService);
+      translate.setTranslation('pt', {
+        'Grid-SelectAll': 'Selecionar todas as linhas',
+        'Grid-SelectRow': 'Selecionar linha',
+      });
+      translate.use('pt');
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      dataset.configs.selectAllText = 'Grid-SelectAll';
+      dataset.configs.selectRowText = 'Grid-SelectRow';
+
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      expect(selectAll(render).getAttribute('aria-label')).toBe('Selecionar todas as linhas');
+      expect(rowCheckboxes(render)[0].getAttribute('aria-label')).toBe('Selecionar linha');
+    });
+  });
+
+  describe('row actions', () => {
+    it('renders a named icon button per visible action, at the end of the row', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      const [ada, , linus] = gridRows(render);
+
+      const buttons: HTMLButtonElement[] = actionButtons(ada);
+      expect(labels(buttons)).toEqual(['Edit', 'Delete']);
+      expect(buttons.map((button: HTMLButtonElement) => button.type)).toEqual(['button', 'button']);
+      expect(buttons[0].querySelector('i')?.classList).toContain('fa-pen');
+      expect(buttons[0].querySelector('i')?.getAttribute('aria-hidden')).toBe('true');
+      expect(buttons[1].classList).toContain('danger');
+      expect(buttons[0].closest('.cell')?.classList).toContain('align-end');
+
+      // Linus is locked, so the delete action does not show in his row.
+      expect(labels(actionButtons(linus))).toEqual(['Edit']);
+    });
+
+    it('calls the handler with the row, without focusing, selecting or activating the row', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const activated: unknown[] = [];
+      dataset.rowActivated.subscribe((rowData: unknown) => activated.push(rowData));
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      const ada: HTMLElement = gridRows(render)[0];
+
+      actionButtons(ada)[0].click();
+      actionButtons(ada)[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      await render.fixture.whenStable();
+
+      expect(InteractionDataset.edit).toHaveBeenCalledWith(rows[0]);
+      expect(dataset.focusedRowKey).toBeNull();
+      expect(dataset.selectedRowKeys).toEqual([]);
+      expect(ada.classList).not.toContain('selected');
+      expect(activated).toEqual([]);
+    });
+
+    it('disables an action its disabled callback rules out for the row', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      const [ada, grace] = gridRows(render);
+
+      expect(actionButtons(ada)[1].disabled).toBe(false);
+      expect(actionButtons(grace)[1].disabled).toBe(true);
+
+      actionButtons(grace)[1].click();
+      expect(InteractionDataset.remove).not.toHaveBeenCalled();
+    });
+
+    it('disables every action while the grid is disabled', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded({ disabled: true });
+
+      const buttons: HTMLButtonElement[] = gridRows(render).flatMap(actionButtons);
+      expect(buttons.length).toBeGreaterThan(0);
+      expect(buttons.every((button: HTMLButtonElement) => button.disabled)).toBe(true);
+    });
+  });
+});
