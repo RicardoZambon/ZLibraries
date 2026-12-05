@@ -3,8 +3,14 @@ reaches the checkbox, natively. The click handler is a mouse-only convenience;
 the keyboard path is the nested checkbox, which is focusable and toggles with
 Space on its own. -->
 @if (dataGridDataset.configs.multiSelect) {
+  <!-- A quick second click on the checkbox undoes the first one; it must not open the record. -->
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-  <label class="cell selection" (click)="onToggleSelection()" (onResize)="onResizeSelection($event)">
+  <label
+    class="cell selection"
+    (click)="onToggleSelection()"
+    (dblclick)="$event.stopPropagation()"
+    (onResize)="onResizeSelection($event)"
+  >
     <!-- Null, not false: an attribute binding writes disabled="false" for false, and any value at
     all disables a control, so every checkbox rendered disabled and faded. -->
     <input

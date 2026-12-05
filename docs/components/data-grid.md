@@ -250,6 +250,10 @@ double click opens the record the way the button does, with the same `rootPath` 
 button is disabled, hidden or not allowed for the user. A screen without an Open button opens
 nothing; subscribe to `rowActivated` yourself to act on it.
 
+A button or link in a column `template` of your own gets the double click too, unless it stops
+it: add `(dblclick)="$event.stopPropagation()"` to it. The row checkbox and the actions column
+already do.
+
 Set `openOnDoubleClick: false` in the grid's configs to turn it off:
 
 ```ts
