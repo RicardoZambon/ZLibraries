@@ -95,6 +95,28 @@ describe('TooltipDirective', () => {
     expect(tooltip()).toBeNull();
   });
 
+  it('keeps the Escape of a focused trigger, and lets a hover tooltip pass it on', async () => {
+    const reached: string[] = [];
+    const listener = (): number => reached.push('document');
+    document.addEventListener('keydown', listener);
+
+    trigger().dispatchEvent(new FocusEvent('focusin'));
+    await advance(300);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(reached).toEqual([]);
+
+    trigger().dispatchEvent(new FocusEvent('focusout'));
+    trigger().dispatchEvent(new MouseEvent('mouseenter'));
+    await advance(300);
+    expect(tooltip()).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(tooltip()).toBeNull();
+    expect(reached).toEqual(['document']);
+
+    document.removeEventListener('keydown', listener);
+  });
+
   it('hides after the pointer leaves', async () => {
     trigger().dispatchEvent(new MouseEvent('mouseenter'));
     await advance(300);

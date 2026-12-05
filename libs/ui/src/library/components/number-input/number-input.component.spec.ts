@@ -172,6 +172,17 @@ describe(NumberInputComponent.name, () => {
     expect(field().value).toBe('3,14');
   });
 
+  it('rounds 1.005 to 1.01 at two decimals, despite binary floating point', async () => {
+    host.decimals.set(2);
+    await fixture.whenStable();
+
+    await focus();
+    await typeText('1,005');
+    await blur();
+
+    expect(control().value).toBe(1.01);
+  });
+
   it('does not round a value the form set when the user only tabs through', async () => {
     host.decimals.set(2);
     control().setValue(0.12345);

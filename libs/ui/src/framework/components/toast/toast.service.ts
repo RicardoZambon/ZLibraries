@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import {
   createGlobalPositionStrategy,
   createNoopScrollStrategy,
@@ -7,6 +8,7 @@ import {
 import { ComponentPortal } from '@angular/cdk/portal';
 import { isPlatformBrowser } from '@angular/common';
 import { DestroyRef, inject, Injectable, Injector, PLATFORM_ID, Signal, signal, WritableSignal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { TOAST_STACK_SOURCE, ToastStackComponent, ToastStackSource } from './toast-stack.component';
 import {
   Toast,
@@ -26,11 +28,18 @@ interface ToastTimer {
 /**
  * Shows short, non-blocking messages in the bottom-right corner of the screen. The first call adds
  * the container to the page, so a template needs nothing.
+ *
+ * Each toast is read out through the CDK `LiveAnnouncer`: politely for success, info and warning,
+ * and assertively for an error. The announcer keeps one live region on the page, which screen
+ * readers watch reliably; a toast that arrived with its text already inside its own live region was
+ * often skipped.
  */
 @Injectable({ providedIn: 'root' })
 export class ToastService implements ToastStackSource {
   //#region Variables
+  private readonly announcer: LiveAnnouncer = inject(LiveAnnouncer);
   private readonly injector: Injector = inject(Injector);
+  private readonly translate: TranslateService | null = inject(TranslateService, { optional: true });
   private readonly isBrowser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
   private nextId = 1;
   private overlayRef?: OverlayRef;
@@ -121,6 +130,7 @@ export class ToastService implements ToastStackSource {
       this.startTimer(toast.id, toast.duration);
     }
     this.ensureContainer();
+    this.announce(toast);
     return toast.id;
   }
 
@@ -136,6 +146,17 @@ export class ToastService implements ToastStackSource {
   //#endregion
 
   //#region Private methods
+  private announce(toast: Toast): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    const text: string = [toast.title, toast.message]
+      .filter((key: string | undefined): key is string => !!key)
+      .map((key: string) => this.translate?.instant(key, toast.params) ?? key)
+      .join('. ');
+    void this.announcer.announce(text, toast.intent === 'error' ? 'assertive' : 'polite');
+  }
+
   private clearTimer(id: number): void {
     clearTimeout(this.timers.get(id)?.handle);
     this.timers.delete(id);

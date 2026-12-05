@@ -24,6 +24,9 @@ const ICONS: Readonly<Record<ToastIntent, string>> = {
 /**
  * One toast: an intent icon, the message and a close button. `ToastService` renders these for you;
  * you only need this component to show a toast in a place of your own.
+ *
+ * The toast is not a live region: `ToastService` reads it out through the CDK `LiveAnnouncer`. If
+ * you place one yourself, announce it the same way.
  */
 @Component({
   selector: 'framework-toast',
@@ -33,9 +36,6 @@ const ICONS: Readonly<Record<ToastIntent, string>> = {
   host: {
     class: 'framework-toast',
     '[attr.data-intent]': 'toast().intent',
-    '[attr.role]': 'role()',
-    '[attr.aria-live]': 'ariaLive()',
-    'aria-atomic': 'true',
     '(mouseenter)': 'setHovered(true)',
     '(mouseleave)': 'setHovered(false)',
     '(focusin)': 'setFocused(true)',
@@ -60,17 +60,10 @@ export class ToastComponent {
   //#endregion
 
   //#region Properties
-  /** An error interrupts the screen reader; the other intents wait for it to finish. */
-  protected readonly ariaLive: Signal<'assertive' | 'polite'> = computed(() =>
-    this.toast().intent === 'error' ? 'assertive' : 'polite',
-  );
   /** Font Awesome classes of the intent icon. */
   protected readonly iconClass: Signal<string> = computed(() => ICONS[this.toast().intent]);
   /** Whether the pointer or the focus is inside the toast. */
   protected readonly isPaused: Signal<boolean> = computed(() => this.isHovered() || this.isFocused());
-  protected readonly role: Signal<'alert' | 'status'> = computed(() =>
-    this.toast().intent === 'error' ? 'alert' : 'status',
-  );
   //#endregion
 
   //#region Event handlers

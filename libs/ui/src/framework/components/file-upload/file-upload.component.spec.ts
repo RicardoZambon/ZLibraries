@@ -21,7 +21,7 @@ let initialState: 'edit' | 'view' = 'edit';
         [maxFileSize]="maxFileSize()"
         [multiple]="multiple()"
         [progress]="progress()"
-        [validations]="{ fileType: 'Only PDF files' }"
+        [validations]="{ required: 'Attach a file' }"
       ></framework-file-upload>
     </form>
   `,
@@ -142,7 +142,7 @@ describe(FileUploadComponent.name, () => {
       await drop(file('a.pdf'), file('b.pdf'));
 
       expect((<File>control().value).name).toBe('a.pdf');
-      expect(control().errors?.['maxFiles']).toEqual({ files: ['b.pdf'], maxFiles: 1 });
+      expect(control().errors).toBeNull();
       expect(rejections()).toEqual(['b.pdf is over the limit.']);
     });
 
@@ -188,7 +188,7 @@ describe(FileUploadComponent.name, () => {
       await drop(file('a.pdf'), file('b.pdf'), file('c.pdf'));
 
       expect(names()).toEqual(['a.pdf', 'b.pdf']);
-      expect(control().errors?.['maxFiles']).toEqual({ files: ['c.pdf'], maxFiles: 2 });
+      expect(control().errors).toBeNull();
       expect(rejections()).toEqual(['c.pdf is over the limit.']);
     });
 
@@ -207,7 +207,7 @@ describe(FileUploadComponent.name, () => {
   });
 
   describe('limits', () => {
-    it('leaves out a file of the wrong type, sets fileType and shows the validation message', async () => {
+    it('leaves out a file of the wrong type and lists it, without an error on the control', async () => {
       await render('edit', (h: FileUploadHostComponent) => {
         h.multiple.set(true);
         h.accept.set('.pdf,image/*');
@@ -216,22 +216,22 @@ describe(FileUploadComponent.name, () => {
       await choose(file('photo.png', 3, 'image/png'), file('notes.txt', 3, 'text/plain'), file('a.pdf'));
 
       expect(names()).toEqual(['photo.png', 'a.pdf']);
-      expect(control().errors?.['fileType']).toEqual({ accept: '.pdf,image/*', files: ['notes.txt'] });
+      expect(control().errors).toBeNull();
       expect(rejections()).toEqual(['notes.txt is not accepted.']);
-      expect(element.querySelector('.validations')?.textContent).toContain('Only PDF files');
+      expect(element.querySelector('[role="status"] > ul.rejections')).not.toBeNull();
     });
 
-    it('leaves out a file larger than maxFileSize and sets fileSize', async () => {
+    it('leaves out a file larger than maxFileSize, which keeps an optional empty field valid', async () => {
       await render('edit', (h: FileUploadHostComponent) => h.maxFileSize.set(1024));
 
       await choose(file('big.pdf', 2048));
 
       expect(control().value).toBeNull();
-      expect(control().errors?.['fileSize']).toEqual({ files: ['big.pdf'], maxFileSize: 1024 });
+      expect(control().valid).toBe(true);
       expect(rejections()).toEqual(['big.pdf is larger than 1 kB.']);
     });
 
-    it('clears the rejection list and its error on the next accepted choice', async () => {
+    it('clears the rejection list on the next accepted choice', async () => {
       await render('edit', (h: FileUploadHostComponent) => h.maxFileSize.set(1024));
       await choose(file('big.pdf', 2048));
 

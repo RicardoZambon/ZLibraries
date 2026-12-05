@@ -322,8 +322,12 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
   }
 
   private round(value: number): number {
-    const factor: number = 10 ** this.maxDecimals();
-    return Math.round(value * factor) / factor;
+    // Shift by the exponent, not by multiplying: 1.005 * 100 is 100.49999999999999 in binary
+    // floating point, so the product rounded 1.005 down to 1 at two decimals.
+    const decimals: number = this.maxDecimals();
+    const shifted: number = Math.round(Number(`${value}e${decimals}`));
+    const rounded = Number(`${shifted}e-${decimals}`);
+    return Number.isFinite(rounded) ? rounded : value;
   }
 
   private clamp(value: number): number {

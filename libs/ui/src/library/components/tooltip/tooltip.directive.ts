@@ -255,14 +255,18 @@ export class TooltipDirective {
         this.isTooltipHovered = false;
         this.scheduleHideIfIdle();
       }),
-      // Captured on the window, before any document listener, and stopped there: an Escape that
-      // closes a tooltip must not also close the modal the tooltip sits in.
+      // Captured on the window, before any document listener. When the tooltip belongs to the
+      // focused control, the Escape is its own and stops there, so it does not also close the modal
+      // around it. A tooltip shown by hover only closes and lets the Escape reach what has focus,
+      // such as an open calendar.
       this.renderer.listen(
         'window',
         'keydown',
         (event: KeyboardEvent) => {
           if (event.key === 'Escape') {
-            event.stopPropagation();
+            if (this.isFocused) {
+              event.stopPropagation();
+            }
             this.hide();
           }
         },

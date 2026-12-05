@@ -184,6 +184,36 @@ describe(DateInputComponent.name, () => {
     expect(control().errors).toEqual({ dateInvalid: true });
   });
 
+  it('reads the value when focus leaves the whole field, not the date box', async () => {
+    host.mode.set('datetime');
+    await fixture.whenStable();
+    const time: HTMLInputElement = timeField()!;
+
+    // From the date box to the time box: nothing is saved yet, and the time box stays empty.
+    dateField().dispatchEvent(new FocusEvent('focus'));
+    dateField().value = '05/12/2026';
+    dateField().dispatchEvent(new Event('input'));
+    dateField().dispatchEvent(new FocusEvent('blur', { relatedTarget: time }));
+    time.dispatchEvent(new FocusEvent('focus', { relatedTarget: dateField() }));
+    await fixture.whenStable();
+    expect(control().value).toBeNull();
+    expect(control().touched).toBe(false);
+    expect(time.value).toBe('');
+
+    // Out of the field: the date and the typed time are read together.
+    time.value = '2:30 pm';
+    time.dispatchEvent(new Event('input'));
+    time.dispatchEvent(new FocusEvent('blur', { relatedTarget: null }));
+    await fixture.whenStable();
+    expect(control().value).toBe('2026-12-05T14:30');
+    expect(control().touched).toBe(true);
+  });
+
+  it('is a combobox for its calendar', async () => {
+    expect(dateField().getAttribute('role')).toBe('combobox');
+    expect(dateField().getAttribute('aria-haspopup')).toBe('grid');
+  });
+
   it('names the time field in the application language', async () => {
     host.mode.set('datetime');
     await fixture.whenStable();
@@ -219,6 +249,7 @@ describe(DateInputComponent.name, () => {
     expect(dateField().getAttribute('aria-expanded')).toBe('true');
     const calendar: HTMLElement | null = overlay.querySelector('lib-calendar');
     expect(calendar?.querySelector('.calendar-title')?.textContent?.trim()).toBe('dezembro de 2026');
+    expect(dateField().getAttribute('aria-controls')).toBe(calendar?.id);
 
     const day: HTMLButtonElement | undefined = Array.from(
       overlay.querySelectorAll<HTMLButtonElement>('.calendar-day:not(.is-outside)'),

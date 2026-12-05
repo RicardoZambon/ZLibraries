@@ -11,7 +11,9 @@
     type="text"
     inputmode="numeric"
     autocomplete="off"
+    role="combobox"
     aria-haspopup="grid"
+    [attr.aria-controls]="isOpen() ? calendarId : null"
     [attr.aria-expanded]="isOpen()"
     [attr.aria-invalid]="isFieldInvalid() ? 'true' : null"
     [attr.aria-label]="ariaLabel() ?? null"
@@ -19,8 +21,8 @@
     [disabled]="isDisabled()"
     [readOnly]="readOnly()"
     [value]="dateText()"
-    (blur)="onFieldBlur()"
-    (focus)="onFieldFocus()"
+    (blur)="onFieldBlur($event)"
+    (focus)="onFieldFocus($event)"
     (input)="onDateTyped($event)"
     (keydown)="onFieldKeydown($event)"
   />
@@ -49,8 +51,8 @@
       [disabled]="isDisabled()"
       [readOnly]="readOnly()"
       [value]="timeText()"
-      (blur)="onFieldBlur()"
-      (focus)="onFieldFocus()"
+      (blur)="onFieldBlur($event)"
+      (focus)="onFieldFocus($event)"
       (input)="onTimeTyped($event)"
       (keydown)="onFieldKeydown($event)"
     />
@@ -60,6 +62,7 @@
 <ng-template #calendarTemplate>
   <lib-calendar
     class="date-input-calendar"
+    [attr.id]="calendarId"
     [max]="max()"
     [min]="min()"
     [selected]="calendarSelection()"

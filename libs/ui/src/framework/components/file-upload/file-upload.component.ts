@@ -11,7 +11,7 @@ import {
   signal,
   WritableSignal,
 } from '@angular/core';
-import { FormControl, FormGroup, FormGroupDirective, FormGroupName, ValidationErrors } from '@angular/forms';
+import { FormControl, FormGroup, FormGroupDirective, FormGroupName } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BaseComponent, FormInputGroupComponent, FormService, LocaleService } from '@zambon-dev/ui/library';
 import { takeUntil } from 'rxjs';
@@ -37,7 +37,8 @@ let nextId = 0;
  * A labelled file field: a drop zone the user can also click or activate with the keyboard to
  * browse, and the list of chosen files. The control named by `controlName` holds a `File[]`, or a
  * `File | null` when `multiple` is off. Files that break `accept`, `maxFileSize` or `maxFiles` are
- * not added; the field lists them with the reason and sets an error on the control.
+ * not added; the field lists them with the reason. They put no error on the control: the value
+ * holds only accepted files, so a rejected one cannot leave the form invalid.
  *
  * The field does no upload. Read the files from the control, or listen to `filesAdded`, and send
  * them yourself. Pass `progress` to show how far each upload is.
@@ -77,8 +78,8 @@ export class FileUploadComponent extends BaseComponent implements OnInit {
   public readonly progress: InputSignal<Record<string, number> | undefined> = input<Record<string, number>>();
   /**
    * Messages per validation error key, as translation keys, for example
-   * `{ required: 'Validation-Required', fileSize: 'Validation-FileTooLarge' }`. The field sets
-   * `fileSize`, `fileType` and `maxFiles` when it leaves a file out.
+   * `{ required: 'Validation-Required' }`. A file the field leaves out sets no error; the field
+   * lists it with the reason itself.
    */
   public readonly validations: InputSignal<{ [id: string]: string }> = input<{ [id: string]: string }>({});
 
@@ -225,7 +226,7 @@ export class FileUploadComponent extends BaseComponent implements OnInit {
   //#region Public methods
   /**
    * Adds files as if the user had chosen them. Files that break the limits are left out, listed
-   * with their reason and set as errors on the control.
+   * with their reason and emitted through `filesRejected`.
    */
   public addFiles(candidates: File[]): void {
     const control: FormControl | null = this.formControl;
@@ -260,11 +261,11 @@ export class FileUploadComponent extends BaseComponent implements OnInit {
     }
     control.markAsTouched();
 
-    // Set after the value: a value change clears the list, and runs the validators, which would
-    // drop the errors below.
+    // Set after the value: a value change clears the list. No error goes on the control: the value
+    // holds only accepted files, and an error nothing in it explains would keep an optional, empty
+    // field invalid until the user chose another file.
     this.rejections.set(rejected);
     if (rejected.length > 0) {
-      control.setErrors({ ...(control.errors ?? {}), ...this.buildErrors(rejected) });
       this.filesRejected.emit(rejected);
     }
 
@@ -317,26 +318,6 @@ export class FileUploadComponent extends BaseComponent implements OnInit {
       default:
         return 'FileUpload-Rejected-MaxFiles';
     }
-  }
-
-  private buildErrors(rejected: FileUploadRejection[]): ValidationErrors {
-    const errors: ValidationErrors = {};
-    const namesFor = (reason: FileUploadRejectionReason): string[] =>
-      rejected.filter((entry: FileUploadRejection) => entry.reason === reason).map((entry) => entry.file.name);
-
-    const tooLarge: string[] = namesFor('fileSize');
-    if (tooLarge.length > 0) {
-      errors['fileSize'] = { files: tooLarge, maxFileSize: this.maxFileSize() };
-    }
-    const wrongType: string[] = namesFor('fileType');
-    if (wrongType.length > 0) {
-      errors['fileType'] = { accept: this.accept(), files: wrongType };
-    }
-    const overLimit: string[] = namesFor('maxFiles');
-    if (overLimit.length > 0) {
-      errors['maxFiles'] = { files: overLimit, maxFiles: this.fileLimit() };
-    }
-    return errors;
   }
 
   private isSameFile(a: File, b: File): boolean {

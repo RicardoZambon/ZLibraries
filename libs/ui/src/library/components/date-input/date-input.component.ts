@@ -44,6 +44,8 @@ import {
 import { LocaleService } from '../../services/locale.service';
 import { CalendarComponent } from '../calendar/calendar.component';
 
+let nextCalendarId = 0;
+
 /** What a `lib-date-input` holds: a day, or a day and a time. */
 export type DateInputMode = 'date' | 'datetime';
 
@@ -126,6 +128,8 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
   //#endregion
 
   //#region Properties
+  /** The calendar's id, which the date field points at with `aria-controls` while it is open. */
+  protected readonly calendarId: string = `lib-date-input-calendar-${nextCalendarId++}`;
   protected readonly isDisabled: WritableSignal<boolean> = signal(false);
   protected readonly isOpen: WritableSignal<boolean> = signal(false);
 
@@ -255,11 +259,19 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
     this.inputChanged.emit();
   }
 
-  protected onFieldFocus(): void {
-    this.focused.emit();
+  protected onFieldFocus(event: FocusEvent): void {
+    // Moving between the date and the time box stays inside the field.
+    if (!this.isInsideField(event.relatedTarget)) {
+      this.focused.emit();
+    }
   }
 
-  protected onFieldBlur(): void {
+  protected onFieldBlur(event: FocusEvent): void {
+    // The value is read when focus leaves the whole field, not the date box alone: in datetime
+    // mode, committing on the way to the time box saved midnight and filled the time in.
+    if (this.isInsideField(event.relatedTarget)) {
+      return;
+    }
     this.commitText();
     this.onTouched();
     this.blurred.emit();
@@ -351,6 +363,10 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
   //#endregion
 
   //#region Private methods
+  private isInsideField(target: EventTarget | null): boolean {
+    return target instanceof Node && !!this.container()?.nativeElement.contains(target);
+  }
+
   /** Reads what the user typed and turns it into the value. */
   private commitText(): void {
     const dateText: string = this.dateText().trim();

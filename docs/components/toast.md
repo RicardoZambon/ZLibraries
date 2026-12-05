@@ -73,8 +73,11 @@ closes the oldest. On a narrow screen the stack spans the width, with a margin o
 
 ## Accessibility
 
-- An error has `role="alert"`, so a screen reader reads it at once. The other intents have
-  `role="status"` and wait until the reader is idle.
+- The service reads each toast out through the CDK `LiveAnnouncer`: the title and the message, in
+  the application's language. An error interrupts the screen reader; the other intents wait until
+  it is idle. The announcer keeps one live region on the page, which screen readers watch reliably.
+- The toast itself is not a live region, so it is not read twice. If you place a `framework-toast`
+  yourself, announce it the same way.
 - The close button is named by the `Toast-Close` translation key ("Close notification").
 - The icon is decorative and hidden from screen readers. Put the meaning in the message.
 - A toast does not take focus. Do not use one for something the user must act on; use a

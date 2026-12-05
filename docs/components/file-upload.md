@@ -83,18 +83,22 @@ and sizes as a list. The drop zone and the remove buttons are hidden. With no fi
 ## Validation
 
 A file that breaks a limit is not added. The field lists it under the drop zone with the reason,
-marks the control as touched and sets an error on it:
+in the application's language, and marks the control as touched:
 
-| Error key  | When                                                   | Error value              |
-| ---------- | ------------------------------------------------------ | ------------------------ |
-| `fileType` | The file does not match `accept`.                      | `{ files, accept }`      |
-| `fileSize` | The file is larger than `maxFileSize`.                 | `{ files, maxFileSize }` |
-| `maxFiles` | The field is full. Without `multiple`, the limit is 1. | `{ files, maxFiles }`    |
+| Reason     | When                                                   |
+| ---------- | ------------------------------------------------------ |
+| `fileType` | The file does not match `accept`.                      |
+| `fileSize` | The file is larger than `maxFileSize`.                 |
+| `maxFiles` | The field is full. Without `multiple`, the limit is 1. |
 
-`files` holds the names of the files left out. The field already tells the user which file was left
-out and why, in the application's language, so `validations` does not need these keys. A message
-for one of them shows below the field's own, and says the same thing twice. Use `validations` for
-your own rules:
+A file left out sets no error on the control. The value holds only the files that were added, so
+there is nothing invalid in it, and an error would keep an optional, empty field invalid with
+nothing for the user to remove. The list clears on the next change to the value.
+
+`filesRejected` emits the files left out, with the reason for each, when you need to react in code.
+
+Use `validations` for your own rules. `Validators.required` works as usual: an empty list counts as
+empty.
 
 ```html
 <framework-file-upload
@@ -102,12 +106,6 @@ your own rules:
   [validations]="{ required: 'Attach at least one file' }"
 ></framework-file-upload>
 ```
-
-These errors describe the last choice. The next change to the value runs the control's validators
-again and clears them. Your own validators, such as `Validators.required`, work as usual: an empty
-list counts as empty.
-
-`filesRejected` emits the files left out, with the reason for each.
 
 ## Accessibility
 

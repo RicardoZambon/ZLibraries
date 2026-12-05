@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
@@ -143,14 +144,35 @@ describe(ToastService.name, () => {
       ]);
     });
 
-    it('announces an error as an alert and the other intents as a status', async () => {
+    it('announces an error assertively and the other intents politely', () => {
+      const announce: jest.SpyInstance = jest
+        .spyOn(TestBed.inject(LiveAnnouncer), 'announce')
+        .mockResolvedValue(undefined);
+
       service.success('Saved');
       service.warning('Careful');
       service.info('Note');
-      service.error('Failed');
+      service.error('Failed', { title: 'Export' });
 
-      const roles: (string | null)[] = (await rendered()).map((el: HTMLElement) => el.getAttribute('role'));
-      expect(roles).toEqual(['status', 'status', 'status', 'alert']);
+      expect(announce.mock.calls).toEqual([
+        ['Saved', 'polite'],
+        ['Careful', 'polite'],
+        ['Note', 'polite'],
+        ['Export. Failed', 'assertive'],
+      ]);
+    });
+
+    it('announces the translated text', () => {
+      const translate: TranslateService = TestBed.inject(TranslateService);
+      translate.setTranslation('en', { Deleted: '{{ count }} records deleted' });
+      translate.use('en');
+      const announce: jest.SpyInstance = jest
+        .spyOn(TestBed.inject(LiveAnnouncer), 'announce')
+        .mockResolvedValue(undefined);
+
+      service.success('Deleted', { params: { count: 3 } });
+
+      expect(announce).toHaveBeenCalledWith('3 records deleted', 'polite');
     });
 
     it('translates the message with its params', async () => {

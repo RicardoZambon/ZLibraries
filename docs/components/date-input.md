@@ -125,7 +125,7 @@ Closing the calendar returns focus to the date field.
 
 - The field renders no visible label. Wrap it in a `<label>` or set `ariaLabel`. Without either,
   its name is the placeholder, such as "dia/mês/ano".
-- The date field has `aria-haspopup="grid"` and `aria-expanded`. Typed text that is not a date sets
+- The date field is a combobox: `role="combobox"`, `aria-haspopup="grid"` and `aria-expanded`. Typed text that is not a date sets
   `aria-invalid`.
 - The calendar is a `role="grid"` table. Each day is a button named with the full date, such as
   "Saturday, December 5, 2026". Today has `aria-current="date"`; the chosen day has

@@ -54,21 +54,25 @@
         (change)="onInputChange($event)"
       />
 
-      <ul class="rejections" role="status">
-        @for (rejection of rejections(); track $index) {
-          <li>
-            {{
-              rejectionKey(rejection.reason)
-                | translate
-                  : {
-                      name: rejection.file.name,
-                      size: maxFileSize() !== undefined ? formatSize(maxFileSize()!) : '',
-                      count: fileLimit(),
-                    }
-            }}
-          </li>
-        }
-      </ul>
+      <!-- A live region around a plain list: role="status" on the <ul> itself would drop its list
+      meaning, and every item would then fail the listitem rule. -->
+      <div role="status">
+        <ul class="rejections">
+          @for (rejection of rejections(); track $index) {
+            <li>
+              {{
+                rejectionKey(rejection.reason)
+                  | translate
+                    : {
+                        name: rejection.file.name,
+                        size: maxFileSize() !== undefined ? formatSize(maxFileSize()!) : '',
+                        count: fileLimit(),
+                      }
+              }}
+            </li>
+          }
+        </ul>
+      </div>
     }
 
     @if (files().length > 0) {

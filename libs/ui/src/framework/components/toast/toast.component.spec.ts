@@ -48,15 +48,12 @@ describe(ToastComponent.name, () => {
     expect(element.querySelector('.toast-title')?.textContent?.trim()).toBe('Done');
   });
 
-  it('is a polite status for success and an alert for error', async () => {
-    expect(element.getAttribute('role')).toBe('status');
-    expect(element.getAttribute('aria-live')).toBe('polite');
-
+  it('is not a live region of its own, since the service announces it', async () => {
     fixture.componentInstance.toast.update((toast: Toast) => ({ ...toast, intent: 'error' }));
     await fixture.whenStable();
 
-    expect(element.getAttribute('role')).toBe('alert');
-    expect(element.getAttribute('aria-live')).toBe('assertive');
+    expect(element.getAttribute('role')).toBeNull();
+    expect(element.getAttribute('aria-live')).toBeNull();
     expect(element.getAttribute('data-intent')).toBe('error');
   });
 
