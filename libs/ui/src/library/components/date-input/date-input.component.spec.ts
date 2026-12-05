@@ -184,6 +184,28 @@ describe(DateInputComponent.name, () => {
     expect(control().errors).toEqual({ dateInvalid: true });
   });
 
+  it('saves a typed date when the calendar button is clicked, then the calendar closed outside', async () => {
+    control().setValue('2026-12-05');
+    await fixture.whenStable();
+    const toggle: HTMLButtonElement = fixture.nativeElement.querySelector('.calendar-toggle');
+
+    // Type, then click the button: focus moves inside the field, so no blur reads the text.
+    dateField().dispatchEvent(new FocusEvent('focus'));
+    dateField().value = '24/12/2026';
+    dateField().dispatchEvent(new Event('input'));
+    dateField().dispatchEvent(new FocusEvent('blur', { relatedTarget: toggle }));
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(control().value).toBe('2026-12-24');
+    const selected: HTMLElement | null = overlay.querySelector('.calendar-day.is-selected');
+    expect(selected?.textContent?.trim()).toBe('24');
+
+    overlay.querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click();
+    await fixture.whenStable();
+    expect(control().value).toBe('2026-12-24');
+  });
+
   it('reads the value when focus leaves the whole field, not the date box', async () => {
     host.mode.set('datetime');
     await fixture.whenStable();

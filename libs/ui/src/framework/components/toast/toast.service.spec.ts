@@ -144,25 +144,36 @@ describe(ToastService.name, () => {
       ]);
     });
 
-    it('announces an error assertively and the other intents politely', () => {
+    it('announces a toast politely, and an error assertively', async () => {
+      const announce: jest.SpyInstance = jest
+        .spyOn(TestBed.inject(LiveAnnouncer), 'announce')
+        .mockResolvedValue(undefined);
+
+      service.success('Saved');
+      await Promise.resolve();
+      service.error('Failed', { title: 'Export' });
+      await Promise.resolve();
+
+      expect(announce.mock.calls).toEqual([
+        ['Saved', 'polite'],
+        ['Export. Failed', 'assertive'],
+      ]);
+    });
+
+    it('reads toasts shown together as one announcement, so none is lost', async () => {
       const announce: jest.SpyInstance = jest
         .spyOn(TestBed.inject(LiveAnnouncer), 'announce')
         .mockResolvedValue(undefined);
 
       service.success('Saved');
       service.warning('Careful');
-      service.info('Note');
-      service.error('Failed', { title: 'Export' });
+      service.error('Failed');
+      await Promise.resolve();
 
-      expect(announce.mock.calls).toEqual([
-        ['Saved', 'polite'],
-        ['Careful', 'polite'],
-        ['Note', 'polite'],
-        ['Export. Failed', 'assertive'],
-      ]);
+      expect(announce.mock.calls).toEqual([['Saved Careful Failed', 'assertive']]);
     });
 
-    it('announces the translated text', () => {
+    it('announces the translated text', async () => {
       const translate: TranslateService = TestBed.inject(TranslateService);
       translate.setTranslation('en', { Deleted: '{{ count }} records deleted' });
       translate.use('en');
@@ -171,6 +182,7 @@ describe(ToastService.name, () => {
         .mockResolvedValue(undefined);
 
       service.success('Deleted', { params: { count: 3 } });
+      await Promise.resolve();
 
       expect(announce).toHaveBeenCalledWith('3 records deleted', 'polite');
     });

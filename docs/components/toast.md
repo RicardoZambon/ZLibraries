@@ -76,6 +76,7 @@ closes the oldest. On a narrow screen the stack spans the width, with a margin o
 - The service reads each toast out through the CDK `LiveAnnouncer`: the title and the message, in
   the application's language. An error interrupts the screen reader; the other intents wait until
   it is idle. The announcer keeps one live region on the page, which screen readers watch reliably.
+  Toasts shown in the same moment are read out together, so none of them is lost.
 - The toast itself is not a live region, so it is not read twice. If you place a `framework-toast`
   yourself, announce it the same way.
 - The close button is named by the `Toast-Close` translation key ("Close notification").

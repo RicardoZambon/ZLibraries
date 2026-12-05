@@ -42,6 +42,8 @@ export class ToastService implements ToastStackSource {
   private readonly translate: TranslateService | null = inject(TranslateService, { optional: true });
   private readonly isBrowser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
   private nextId = 1;
+  /** Texts of the toasts shown in the current task, read out together once it ends. */
+  private pendingAnnouncement?: { texts: string[]; isAssertive: boolean };
   private overlayRef?: OverlayRef;
   private readonly state: WritableSignal<readonly Toast[]> = signal([]);
   private readonly timers: Map<number, ToastTimer> = new Map<number, ToastTimer>();
@@ -154,7 +156,23 @@ export class ToastService implements ToastStackSource {
       .filter((key: string | undefined): key is string => !!key)
       .map((key: string) => this.translate?.instant(key, toast.params) ?? key)
       .join('. ');
-    void this.announcer.announce(text, toast.intent === 'error' ? 'assertive' : 'polite');
+
+    // The announcer replaces its message on each call, so two toasts shown together would be read
+    // as the second alone. Toasts shown in the same task go out as one announcement, assertive when
+    // any of them is an error.
+    if (this.pendingAnnouncement) {
+      this.pendingAnnouncement.texts.push(text);
+      this.pendingAnnouncement.isAssertive ||= toast.intent === 'error';
+      return;
+    }
+    this.pendingAnnouncement = { texts: [text], isAssertive: toast.intent === 'error' };
+    queueMicrotask(() => {
+      const pending: { texts: string[]; isAssertive: boolean } | undefined = this.pendingAnnouncement;
+      this.pendingAnnouncement = undefined;
+      if (pending) {
+        void this.announcer.announce(pending.texts.join(' '), pending.isAssertive ? 'assertive' : 'polite');
+      }
+    });
   }
 
   private clearTimer(id: number): void {

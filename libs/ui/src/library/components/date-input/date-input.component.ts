@@ -325,6 +325,11 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
       return;
     }
 
+    // Read what was typed first. Focus moving to the calendar button stays inside the field, so no
+    // blur saved it: the calendar would open on the old date, and a click outside would leave the
+    // form holding the old value while the box showed the new one.
+    this.commitText();
+
     this.overlayRef = this.overlay.create({
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-transparent-backdrop',
