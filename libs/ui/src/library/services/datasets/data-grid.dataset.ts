@@ -2,6 +2,7 @@ import { HttpResponse } from '@angular/common/http';
 import { EventEmitter, Injectable, signal, WritableSignal } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { DataGridConfigs } from '../../models/configs/data-grid-configs';
+import { COMPACT_GRID_ROW_HEIGHT, DEFAULT_GRID_ROW_HEIGHT } from '../../models/configs/grid-configs';
 import { IListParameters } from '../../models/data-grid-parameters';
 import { IGridColumn, IGridColumnsState } from '../../models/grid-column';
 import { GridDataset } from './grid.dataset';
@@ -88,6 +89,19 @@ export abstract class DataGridDataset extends GridDataset {
   /** The columns the grid shows: `columns` without the hidden ones. */
   public get visibleColumns(): IGridColumn[] {
     return (this.columns ?? []).filter((column: IGridColumn) => !this.isColumnHidden(column));
+  }
+
+  /**
+   * The height in pixels the grid gives each row. A `compact` grid uses 32px while `rowHeight` is the
+   * default 41.6px. Any other `rowHeight`, set on the dataset or by the configs provider, wins in
+   * either density.
+   */
+  public get effectiveRowHeight(): number {
+    const rowHeight: number = this.configs.rowHeight ?? DEFAULT_GRID_ROW_HEIGHT;
+    if (this.configs.density === 'compact' && rowHeight === DEFAULT_GRID_ROW_HEIGHT) {
+      return COMPACT_GRID_ROW_HEIGHT;
+    }
+    return rowHeight;
   }
 
   public get hasSelectedRows(): boolean {

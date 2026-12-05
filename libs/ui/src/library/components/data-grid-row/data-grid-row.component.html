@@ -8,6 +8,7 @@ the focused row toggles the selection instead. -->
   <div
     class="cell selection"
     role="gridcell"
+    [class.pinned]="pinFirstColumn"
     (dblclick)="$event.stopPropagation()"
     (onResize)="onResizeSelection($event)"
   >
@@ -26,11 +27,14 @@ the focused row toggles the selection instead. -->
     </label>
   </div>
 }
-@for (column of columns; track column) {
+@for (column of columns; track column; let first = $first) {
+  <!-- With pinFirstColumn, the first data column, and the selection column before it, stay in place
+  while the rows scroll sideways. -->
   <div
     #cell
     class="cell"
     role="gridcell"
+    [class.pinned]="pinFirstColumn && first"
     [class.actions]="column.type === 'actions' && !column.template"
     [class.align-center]="alignOf(column) === 'center'"
     [class.align-end]="alignOf(column) === 'end'"

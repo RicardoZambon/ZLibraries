@@ -3,7 +3,8 @@
 /* @use 'tailwindcss'; */
 
 :host {
-  @apply flex flex-col overflow-hidden select-none;
+  /* Text in the cells can be selected; the header, the toolbar slot and the messages cannot. */
+  @apply flex flex-col overflow-hidden;
 
   &:not(.no-borders) {
     background-color: var(--color-surface-solid);
@@ -16,6 +17,18 @@
          is the radius which keeps the two parallel. 0.5rem everywhere else, which is what rounded-lg
          gave and what this was. */
       border-radius: var(--surface-radius, 0.5rem);
+    }
+  }
+
+  /* `density: 'compact'`: a slimmer header and tighter cells. The row height itself is set inline. */
+  &.compact {
+    .header .header-row,
+    .column-chooser-slot {
+      @apply py-1.5;
+    }
+
+    .body lib-data-grid-row {
+      @apply py-1;
     }
   }
 
@@ -50,7 +63,7 @@
 /* The column chooser button's place: the header's own padding and line height, so the button
    sits on the header's centre line in both header heights. */
 .column-chooser-slot {
-  @apply absolute top-0 end-0 z-[2] flex items-center py-3 ps-1 pe-2;
+  @apply absolute top-0 end-0 z-[2] flex items-center py-3 ps-1 pe-2 select-none;
   /* The header's own tint over the surface: when the columns are wider than the grid, a heading
      scrolls under the button, and the slot covers it instead of showing through. */
   background:
@@ -99,7 +112,7 @@ lib-data-grid-row,
 }
 
 .header {
-  @apply font-bold border-b overflow-hidden;
+  @apply font-bold border-b overflow-hidden select-none;
 
   /* The same ink as the zebra stripe below, several rungs up, rather than a different ramp.
      That is the whole fix: this used to be --color-surface-inset, which lightens with gray-200,
@@ -152,6 +165,30 @@ lib-data-grid-row,
 
     &.align-end {
       @apply text-end;
+    }
+
+    // A pinned heading (`pinFirstColumn`): the grid moves it back by as much as the header row moves,
+    // so it stays over its pinned cells. Like them it reaches back over the padding or gap before it,
+    // and its background is the header's tint over the solid surface, so the headings passing under
+    // it are hidden.
+    &.pinned {
+      @apply z-[2];
+      margin-inline-start: -1rem;
+      padding-inline-start: 1rem;
+      background:
+        linear-gradient(
+          color-mix(in srgb, var(--color-content-primary) 14%, transparent),
+          color-mix(in srgb, var(--color-content-primary) 14%, transparent)
+        ),
+        var(--color-surface-solid);
+
+      &:not(.selection) {
+        box-shadow: 1px 0 0 var(--color-line-strong);
+
+        &:dir(rtl) {
+          box-shadow: -1px 0 0 var(--color-line-strong);
+        }
+      }
     }
   }
 
@@ -292,7 +329,7 @@ lib-data-grid-row,
 
   .loading,
   .message {
-    @apply flex items-center gap-2 whitespace-nowrap;
+    @apply flex items-center gap-2 whitespace-nowrap select-none;
     @apply h-10 border-b;
     border-color: var(--color-line);
     @apply col-span-full;

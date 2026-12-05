@@ -54,6 +54,8 @@ and their keydown bubbles up to it. -->
           <div
             class="header-cell selection"
             role="columnheader"
+            [class.pinned]="pinFirstColumn"
+            [style.transform]="pinnedHeaderTransform()"
             [ngStyle]="{
               width: selectionColWidth ? selectionColWidth : null,
             }"
@@ -78,11 +80,15 @@ and their keydown bubbles up to it. -->
          Such a heading is removed rather than merely made zero wide, because a flex item still
          takes a gap on each side while the body grid allows the collapsed track only one, and
          that spare gap pushed every heading to its right out by 16px. -->
-        @for (column of columns; track column) {
+        <!-- With pinFirstColumn, the first heading, and the select-all heading before it, move back by
+         as much as the header row moves, so they stay in place over their pinned cells. -->
+        @for (column of columns; track column; let first = $first) {
           @let width = headerWidth(column);
           <div
             class="header-cell"
             role="columnheader"
+            [class.pinned]="pinFirstColumn && first"
+            [style.transform]="first ? pinnedHeaderTransform() : null"
             [class.align-center]="alignOf(column) === 'center'"
             [class.align-end]="alignOf(column) === 'end'"
             [ngStyle]="{
@@ -117,7 +123,11 @@ and their keydown bubbles up to it. -->
     </div>
 
     <div #body class="body" role="rowgroup" [style.min-height.px]="bodyMinHeight">
-      <cdk-virtual-scroll-viewport [itemSize]="configs.rowHeight" [style.grid-template-columns]="gridColumns">
+      <cdk-virtual-scroll-viewport
+        [itemSize]="rowHeight"
+        [style.--grid-pin-offset]="pinOffset"
+        [style.grid-template-columns]="gridColumns"
+      >
         @let tabbableKey = tabbableRowKey;
         <lib-data-grid-row
           #row
@@ -126,7 +136,7 @@ and their keydown bubbles up to it. -->
           [isFirstRow]="isFirstVisibleRow(i)"
           [rowData]="row"
           [rowIndex]="i"
-          [style.height.px]="configs.rowHeight"
+          [style.height.px]="rowHeight"
           [tabbable]="dataGridDataset.getRowInternalKey(row) === tabbableKey"
           (selectionResized)="onSelectionResized($event)"
         >
@@ -135,7 +145,7 @@ and their keydown bubbles up to it. -->
         <!-- The messages below are not rows, so assistive technology does not see them here: the
     status region after the grid announces the same text. -->
         @if (loading()) {
-          <div class="loading" aria-hidden="true" [style.height.px]="configs.rowHeight">
+          <div class="loading" aria-hidden="true" [style.height.px]="rowHeight">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path
@@ -150,7 +160,7 @@ and their keydown bubbles up to it. -->
           </div>
         }
         @if (!loading() && !hasBeenLoaded && !hasFailed() && lazyLoadRows()) {
-          <div class="message" aria-hidden="true" [style.height.px]="configs.rowHeight">
+          <div class="message" aria-hidden="true" [style.height.px]="rowHeight">
             <span>
               {{ messageToDisplayWhenLazyLoad | translate }}
             </span>
@@ -160,14 +170,14 @@ and their keydown bubbles up to it. -->
     used to leave the grid blank. -->
         @if (!loading() && (hasFailed() || (hasBeenLoaded && !hasLoadedRows))) {
           @if (!hasFailed() && !hasLoadedRows && hasMessageToDisplayWhenEmpty && shouldDisplayMessageWhenEmpty) {
-            <div class="message" aria-hidden="true" [style.height.px]="configs.rowHeight">
+            <div class="message" aria-hidden="true" [style.height.px]="rowHeight">
               <span>
                 {{ messageToDisplayWhenEmpty | translate }}
               </span>
             </div>
           }
           @if (hasFailed()) {
-            <div class="message" aria-hidden="true" [style.height.px]="configs.rowHeight">
+            <div class="message" aria-hidden="true" [style.height.px]="rowHeight">
               <span>
                 <i class="fas fa-exclamation-triangle mr-2 text-yellow-600"></i
                 >{{ messageToDisplayWhenFailed | translate }}
@@ -180,9 +190,11 @@ and their keydown bubbles up to it. -->
   </div>
 </div>
 
-<!-- Polite: screen readers hear the loading, lazy-load, empty and failure messages without losing
-their place. Always in the page, so a change of text is announced. -->
-<div class="status" role="status">{{ statusText | translate }}</div>
+<!-- Polite: screen readers hear the loading, lazy-load, empty and failure messages, and how many rows
+a copy took, without losing their place. Always in the page, so a change of text is announced. -->
+<div class="status" role="status">
+  {{ fillCopiedCount(statusText | translate: { count: formattedCopiedCount }) }}
+</div>
 
 @if (shouldShowTotalRows) {
   <div class="footer">

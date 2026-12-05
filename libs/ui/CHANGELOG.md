@@ -17,13 +17,21 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- Ctrl+C, or Cmd+C on a Mac, on a focused `lib-data-grid` row copies rows as tab-separated text, one line per row, ready to paste into a spreadsheet. A multi-select grid with ticked rows copies those; otherwise the focused row. Cells are copied as they show: typed columns formatted, `enum` and `badge` values translated, booleans as their screen-reader text. `actions` and hidden columns are left out. Without the Clipboard API the keys do nothing, and a text selection is left to the browser's own copy. Screen readers hear the new `copiedText` and `copiedRowText` settings ("Copied {{ count }} rows" and "Copied 1 row", or the framework keys `Grid-Copied` and `Grid-CopiedRow`, in English and Portuguese).
+- The new `density` grid setting takes `comfortable` (the default, as before) or `compact`, which uses 32px rows, a slimmer header and tighter cells. A `rowHeight` other than the default 41.6px still wins. `DataGridDataset.effectiveRowHeight` gives the height in use, and `DEFAULT_GRID_ROW_HEIGHT`, `COMPACT_GRID_ROW_HEIGHT` and `DataGridDensity` are exported.
+- The new `pinFirstColumn` grid setting keeps the first visible column, and the selection column of a multi-select grid, in place while the grid scrolls sideways, with a line where the pinned part ends. Default `false`.
+
 ### Changed
+
+- The text in `lib-data-grid` cells can now be selected and copied. The header, the selection checkboxes and the action buttons stay unselectable. A click that ends a text selection no longer selects or focuses the row, and a double click still opens the record without selecting a word.
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- When the `lib-data-grid` columns are wider than the grid, the horizontal scrollbar no longer covers half of the last row, and a few rows no longer get a vertical scrollbar. The grid grows by the scrollbar's height.
 
 ### ⚠ Breaking Changes / Migration
 
