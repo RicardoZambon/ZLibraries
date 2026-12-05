@@ -53,13 +53,14 @@ the focused row toggles the selection instead. -->
 
 <!-- An actions column: an icon-only button per visible action. The click stops at the button, so
 it neither focuses nor selects the row, and a quick second click does not open it. The buttons are
-out of the Tab order (tabindex -1): the row is the grid's one Tab stop. -->
+Tab stops only in the grid's tabbable row: Tab goes from that row to its actions, then out of the
+grid. In every other row they are out of the Tab order, so the grid stays one stop wide. -->
 <ng-template #actionsTemplate let-column="column">
   @for (action of visibleActions(column); track action) {
     <button
       class="row-action"
-      tabindex="-1"
       type="button"
+      [attr.tabindex]="tabbable() ? 0 : -1"
       [attr.aria-label]="action.label | translate"
       [class.danger]="action.intent === 'danger'"
       [disabled]="disabled || isActionDisabled(action)"
