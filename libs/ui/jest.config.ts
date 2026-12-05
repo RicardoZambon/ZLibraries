@@ -24,10 +24,10 @@ module.exports = {
   // climbs; never lower it to get a run green. CONTRIBUTING.md explains how it works.
   coverageThreshold: {
     global: {
-      statements: 74,
-      branches: 61,
-      functions: 64,
-      lines: 73,
+      statements: 80,
+      branches: 69,
+      functions: 72,
+      lines: 79,
     },
   },
   transform: {
