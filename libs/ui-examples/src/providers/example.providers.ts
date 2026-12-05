@@ -76,6 +76,9 @@ const storybookTranslations: Record<string, Record<string, string>> = {
       'The requested record was not found.\nIt may have been deleted or the URL may be incorrect.',
     'Modal-NotFound-Title': 'Record not found',
     'RibbonGroup-Page': 'Page',
+    // Toast. The close label ships in the framework i18n; the example key is for the params example.
+    'Toast-Close': 'Close notification',
+    'Example-Toast-RecordsDeleted': '{{ count }} records deleted.',
     // Framework keys still missing from the Storybook translations — Format-DateTime's absence
     // makes DatePipe receive the literal key as its format pattern.
     'Format-Date': 'MM/dd/yyyy',
@@ -227,6 +230,9 @@ const storybookTranslations: Record<string, Record<string, string>> = {
       'O registro solicitado não foi encontrado.\nEle pode ter sido excluído ou a URL pode estar incorreta.',
     'Modal-NotFound-Title': 'Registro não encontrado',
     'RibbonGroup-Page': 'Página',
+    // Toast. The close label ships in the framework i18n; the example key is for the params example.
+    'Toast-Close': 'Fechar notificação',
+    'Example-Toast-RecordsDeleted': '{{ count }} registros excluídos.',
     // Framework keys still missing from the Storybook translations — Format-DateTime's absence
     // makes DatePipe receive the literal key as its format pattern.
     'Format-Date': 'dd/MM/yyyy',

@@ -49,6 +49,22 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     files: [file('button/button-icon-only.example.ts')],
   },
 
+  // Badge
+  {
+    id: 'badge-intents',
+    title: 'Intents',
+    description: 'The six intents, plain and with a dot. The intent says what the status means.',
+    load: () => import('./examples/badge/badge-intents.example').then((m) => m.BadgeIntentsExample),
+    files: [file('badge/badge-intents.example.ts')],
+  },
+  {
+    id: 'badge-in-rows',
+    title: 'In a grid',
+    description: 'A status column in a list of rows, each badge with an icon.',
+    load: () => import('./examples/badge/badge-in-rows.example').then((m) => m.BadgeInRowsExample),
+    files: [file('badge/badge-in-rows.example.ts')],
+  },
+
   // Data grid
   {
     id: 'data-grid-basic',
@@ -158,6 +174,68 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     description: 'Text, number, date and textarea inputs in a layout of your own.',
     load: () => import('./examples/form-input/form-input-basic.example').then((m) => m.FormInputBasicExample),
     files: [file('form-input/form-input-basic.example.ts')],
+  },
+
+  // Date input
+  {
+    id: 'date-input-overview',
+    title: 'Overview',
+    description: 'A date field in the application language. Type a date or pick one from the calendar.',
+    load: () => import('./examples/date-input/date-input-overview.example').then((m) => m.DateInputOverviewExample),
+    files: [file('date-input/date-input-overview.example.ts')],
+  },
+  {
+    id: 'date-input-datetime',
+    title: 'Date and time',
+    description: 'A date and a time, held as a local yyyy-MM-ddTHH:mm string.',
+    load: () => import('./examples/date-input/date-input-datetime.example').then((m) => m.DateInputDatetimeExample),
+    files: [file('date-input/date-input-datetime.example.ts')],
+  },
+  {
+    id: 'date-input-validation',
+    title: 'Min, max and messages',
+    description: 'Limits that disable calendar days, with messages for dateMin, dateMax and dateInvalid.',
+    load: () => import('./examples/date-input/date-input-validation.example').then((m) => m.DateInputValidationExample),
+    files: [file('date-input/date-input-validation.example.ts')],
+  },
+  {
+    id: 'date-input-range',
+    title: 'Date range',
+    description: "Two fields, where the end's min is the start's value.",
+    load: () => import('./examples/date-input/date-input-range.example').then((m) => m.DateInputRangeExample),
+    files: [file('date-input/date-input-range.example.ts')],
+  },
+  {
+    id: 'date-input-language',
+    title: 'Language switch',
+    description: 'The same date and amount in English and in Portuguese. The form values do not change.',
+    load: () => import('./examples/date-input/date-input-language.example').then((m) => m.DateInputLanguageExample),
+    files: [file('date-input/date-input-language.example.ts')],
+  },
+
+  // Number input
+  {
+    id: 'number-input-overview',
+    title: 'Overview',
+    description: 'An integer field and a field with three decimals and a unit.',
+    load: () =>
+      import('./examples/number-input/number-input-overview.example').then((m) => m.NumberInputOverviewExample),
+    files: [file('number-input/number-input-overview.example.ts')],
+  },
+  {
+    id: 'number-input-currency',
+    title: 'Currency',
+    description: "The currency's symbol and decimals, on the side the language puts them.",
+    load: () =>
+      import('./examples/number-input/number-input-currency.example').then((m) => m.NumberInputCurrencyExample),
+    files: [file('number-input/number-input-currency.example.ts')],
+  },
+  {
+    id: 'number-input-percent',
+    title: 'Percent with limits',
+    description: 'A % suffix with min and max, and their messages.',
+    load: () => import('./examples/number-input/number-input-percent.example').then((m) => m.NumberInputPercentExample),
+    files: [file('number-input/number-input-percent.example.ts')],
   },
 
   // Group accordion
@@ -276,6 +354,45 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     files: [file('sidebar/sidebar-overview.example.ts')],
   },
 
+  // Skeleton
+  {
+    id: 'skeleton-shapes',
+    title: 'Shapes',
+    description: 'Lines of text, a block and a circle, at default and custom sizes.',
+    load: () => import('./examples/skeleton/skeleton-shapes.example').then((m) => m.SkeletonShapesExample),
+    files: [file('skeleton/skeleton-shapes.example.ts')],
+  },
+  {
+    id: 'skeleton-card',
+    title: 'Card placeholder',
+    description: 'A card placeholder built from skeletons. The card carries aria-busy while it loads.',
+    load: () => import('./examples/skeleton/skeleton-card.example').then((m) => m.SkeletonCardExample),
+    files: [file('skeleton/skeleton-card.example.ts')],
+  },
+
+  // Tooltip
+  {
+    id: 'tooltip-overview',
+    title: 'Overview',
+    description: 'Hints on icon-only buttons. Each button still has its own ariaLabel.',
+    load: () => import('./examples/tooltip/tooltip-overview.example').then((m) => m.TooltipOverviewExample),
+    files: [file('tooltip/tooltip-overview.example.ts')],
+  },
+  {
+    id: 'tooltip-positions',
+    title: 'Positions',
+    description: 'The four preferred sides. The tooltip flips when there is no room.',
+    load: () => import('./examples/tooltip/tooltip-positions.example').then((m) => m.TooltipPositionsExample),
+    files: [file('tooltip/tooltip-positions.example.ts')],
+  },
+  {
+    id: 'tooltip-translation',
+    title: 'Translation key',
+    description: 'A translation key as the hint, with tooltipDisabled and tooltipDelay.',
+    load: () => import('./examples/tooltip/tooltip-translation.example').then((m) => m.TooltipTranslationExample),
+    files: [file('tooltip/tooltip-translation.example.ts')],
+  },
+
   // Framework buttons
   {
     id: 'framework-buttons-ribbon',
@@ -313,6 +430,52 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     description: 'An error message passed in when the modal opens.',
     load: () => import('./examples/framework-modals/error-modal-basic.example').then((m) => m.ErrorModalBasicExample),
     files: [file('framework-modals/error-modal-basic.example.ts')],
+  },
+
+  // File upload
+  {
+    id: 'file-upload-basic',
+    title: 'One file',
+    description: 'A single required PDF file. A file of another type is left out, with the reason.',
+    load: () => import('./examples/file-upload/file-upload-basic.example').then((m) => m.FileUploadBasicExample),
+    files: [file('file-upload/file-upload-basic.example.ts')],
+  },
+  {
+    id: 'file-upload-multiple',
+    title: 'Several files with limits',
+    description: 'Up to three images or PDFs of 1 MB each. The field says which file broke which limit.',
+    load: () => import('./examples/file-upload/file-upload-multiple.example').then((m) => m.FileUploadMultipleExample),
+    files: [file('file-upload/file-upload-multiple.example.ts')],
+  },
+  {
+    id: 'file-upload-progress',
+    title: 'Upload progress',
+    description: 'You upload on filesAdded and pass the progress back per file name.',
+    load: () => import('./examples/file-upload/file-upload-progress.example').then((m) => m.FileUploadProgressExample),
+    files: [file('file-upload/file-upload-progress.example.ts')],
+  },
+
+  // Toast
+  {
+    id: 'toast-intents',
+    title: 'Intents',
+    description: 'Success, info and warning close after five seconds. An error stays until closed.',
+    load: () => import('./examples/toast/toast-intents.example').then((m) => m.ToastIntentsExample),
+    files: [file('toast/toast-intents.example.ts')],
+  },
+  {
+    id: 'toast-persistent',
+    title: 'Persistent error',
+    description: 'An error with a title, closed by the user or from code with its id.',
+    load: () => import('./examples/toast/toast-persistent.example').then((m) => m.ToastPersistentExample),
+    files: [file('toast/toast-persistent.example.ts')],
+  },
+  {
+    id: 'toast-params',
+    title: 'Message with params',
+    description: 'The message is a translation key, and params fills its placeholders.',
+    load: () => import('./examples/toast/toast-params.example').then((m) => m.ToastParamsExample),
+    files: [file('toast/toast-params.example.ts')],
   },
 
   // Tabs

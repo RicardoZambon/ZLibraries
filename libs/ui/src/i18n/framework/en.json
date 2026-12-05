@@ -32,6 +32,18 @@
   "CatalogSelect-MinimumLengthSearch": "Type at least {{ minimumLengthSearch }} characters.",
   "CatalogSelect-NoResultsFound": "No results found.",
   "EditSection-Details": "Details",
+  "FileUpload-Accept": "Accepted: {{ types }}",
+  "FileUpload-Browse": "browse",
+  "FileUpload-Empty": "No files.",
+  "FileUpload-MaxFiles": "Up to {{ count }} files",
+  "FileUpload-MaxFileSize": "Up to {{ size }} each",
+  "FileUpload-Progress": "Upload progress of {{ name }}",
+  "FileUpload-Prompt": "Drop a file here or",
+  "FileUpload-Prompt-Multiple": "Drop files here or",
+  "FileUpload-Rejected-FileSize": "{{ name }} was not added: it is larger than {{ size }}.",
+  "FileUpload-Rejected-FileType": "{{ name }} was not added: this file type is not accepted.",
+  "FileUpload-Rejected-MaxFiles": "{{ name }} was not added: the file limit was reached.",
+  "FileUpload-Remove": "Remove {{ name }}",
   "Format-Currency": "1.2",
   "Format-Date": "MM/dd/yyyy",
   "Format-DateTime": "MM/dd/yyyy hh:mm a",
@@ -59,5 +71,6 @@
   "RibbonGroup-Page": "Page",
   "Tabs-CloseTab": "Close {{title}}",
   "Tabs-ScrollLeft": "Scroll tabs left",
-  "Tabs-ScrollRight": "Scroll tabs right"
+  "Tabs-ScrollRight": "Scroll tabs right",
+  "Toast-Close": "Close notification"
 }

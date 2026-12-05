@@ -40,6 +40,54 @@
         />
       }
     }
+    @case ('number') {
+      @if (isFormControl) {
+        <lib-number-input
+          [decimals]="numberDigits().maxFractionDigits"
+          [formControlName]="controlName()"
+          [invalid]="invalid()"
+          [minDecimals]="numberDigits().minFractionDigits"
+          [min]="min()"
+          [readOnly]="readOnly()"
+          [step]="step()"
+          (blurred)="onBlur()"
+          (focused)="onFocus()"
+          (inputChanged)="onInput()"
+        ></lib-number-input>
+      } @else {
+        <ng-container *ngTemplateOutlet="fixedTextbox"></ng-container>
+      }
+    }
+    @case ('date') {
+      @if (isFormControl) {
+        <lib-date-input
+          mode="date"
+          [formControlName]="controlName()"
+          [invalid]="invalid()"
+          [readOnly]="readOnly()"
+          (blurred)="onBlur()"
+          (focused)="onFocus()"
+          (inputChanged)="onInput()"
+        ></lib-date-input>
+      } @else {
+        <ng-container *ngTemplateOutlet="fixedTextbox"></ng-container>
+      }
+    }
+    @case ('datetime-local') {
+      @if (isFormControl) {
+        <lib-date-input
+          mode="datetime"
+          [formControlName]="controlName()"
+          [invalid]="invalid()"
+          [readOnly]="readOnly()"
+          (blurred)="onBlur()"
+          (focused)="onFocus()"
+          (inputChanged)="onInput()"
+        ></lib-date-input>
+      } @else {
+        <ng-container *ngTemplateOutlet="fixedTextbox"></ng-container>
+      }
+    }
     @default {
       @if (isFormControl) {
         <input
@@ -65,13 +113,7 @@
           [class.invalid]="invalid()"
           [class.readonly-as-disabled]="displayReadOnlyAsDisabled()"
           [disabled]="isDisabled()"
-          [ngModel]="
-            type() === 'date' || type() === 'datetime-local'
-              ? (fixedValue() | date: format())
-              : type() === 'number'
-                ? (fixedValue() | number)
-                : fixedValue()
-          "
+          [ngModel]="fixedValue()"
           [ngModelOptions]="{ standalone: true }"
           (blur)="onBlur()"
           (focus)="onFocus()"
@@ -90,17 +132,17 @@
     }
     @case ('date') {
       <span class="value">
-        {{ shownValue() | date: format() }}
+        {{ shownText() }}
       </span>
     }
     @case ('datetime-local') {
       <span class="value">
-        {{ shownValue() | date: format() }}
+        {{ shownText() }}
       </span>
     }
     @case ('number') {
       <span class="value">
-        {{ shownValue() | number: format() }}
+        {{ shownText() }}
       </span>
     }
     @default {
@@ -109,4 +151,16 @@
   }
 }
 
-<ng-template #fixedTextbox let-fixedValue="fixedValue"> </ng-template>
+<!-- A date or number shown from `fixedValue`: read-only text, formatted in the application's language. -->
+<ng-template #fixedTextbox>
+  <input
+    type="text"
+    [attr.readonly]="true"
+    [class.invalid]="invalid()"
+    [class.readonly-as-disabled]="displayReadOnlyAsDisabled()"
+    [disabled]="isDisabled()"
+    [value]="fixedText()"
+    (blur)="onBlur()"
+    (focus)="onFocus()"
+  />
+</ng-template>

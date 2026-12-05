@@ -1,0 +1,72 @@
+<div
+  #container
+  class="date-input-container"
+  [class.invalid]="isFieldInvalid()"
+  [class.disabled]="isDisabled()"
+  [class.read-only]="readOnly()"
+>
+  <input
+    #dateField
+    class="date-field"
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    role="combobox"
+    aria-haspopup="grid"
+    [attr.aria-controls]="isOpen() ? calendarId : null"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-invalid]="isFieldInvalid() ? 'true' : null"
+    [attr.aria-label]="ariaLabel() ?? null"
+    [attr.placeholder]="datePlaceholder()"
+    [disabled]="isDisabled()"
+    [readOnly]="readOnly()"
+    [value]="dateText()"
+    (blur)="onFieldBlur($event)"
+    (focus)="onFieldFocus($event)"
+    (input)="onDateTyped($event)"
+    (keydown)="onFieldKeydown($event)"
+  />
+  <!-- A pointer shortcut, next to the date it fills. Keyboard users open the calendar with
+  Alt+Down in the field, so the button stays out of the tab order and out of the accessibility
+  tree, like the clear button of lib-catalog-select. -->
+  <button
+    class="calendar-toggle"
+    type="button"
+    tabindex="-1"
+    aria-hidden="true"
+    [disabled]="isDisabled() || readOnly()"
+    (click)="onToggleClick()"
+  >
+    <i class="fa-regular fa-calendar fa-fw"></i>
+  </button>
+  @if (mode() === 'datetime') {
+    <input
+      class="time-field"
+      [attr.aria-label]="timeLabel()"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="--:--"
+      [attr.aria-invalid]="isFieldInvalid() ? 'true' : null"
+      [disabled]="isDisabled()"
+      [readOnly]="readOnly()"
+      [value]="timeText()"
+      (blur)="onFieldBlur($event)"
+      (focus)="onFieldFocus($event)"
+      (input)="onTimeTyped($event)"
+      (keydown)="onFieldKeydown($event)"
+    />
+  }
+</div>
+
+<ng-template #calendarTemplate>
+  <lib-calendar
+    class="date-input-calendar"
+    [attr.id]="calendarId"
+    [max]="max()"
+    [min]="min()"
+    [selected]="calendarSelection()"
+    (cancelled)="onCalendarCancelled()"
+    (dateSelected)="onDatePicked($event)"
+  ></lib-calendar>
+</ng-template>
