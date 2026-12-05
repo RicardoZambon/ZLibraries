@@ -30,6 +30,7 @@ import { DataGridRowComponent } from '../data-grid-row/data-grid-row.component';
 
 /** The footer text when the configs give none. */
 const DEFAULT_TOTAL_ROWS_TEXT = '{{ count }} records';
+const DEFAULT_TOTAL_ROW_TEXT = '{{ count }} record';
 
 /**
  * A virtual-scrolling grid driven by the `DataGridDataset` provided around it. The dataset holds
@@ -166,7 +167,11 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     });
   }
 
+  /** The footer text, singular for a total of exactly 1. */
   protected get totalRowsText(): string {
+    if (this.dataGridDataset.totalRows === 1) {
+      return this.configs.totalRowText ?? DEFAULT_TOTAL_ROW_TEXT;
+    }
     return this.configs.totalRowsText ?? DEFAULT_TOTAL_ROWS_TEXT;
   }
 

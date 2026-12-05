@@ -199,7 +199,11 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
    * signal, so the row renders again when the application language changes.
    */
   protected formatCell(column: IGridColumn): GridCellDisplay {
-    return formatGridCellValue(this.getValue(column.field), column, this.localeService.locale());
+    const configs = this.dataGridDataset.configs;
+    return formatGridCellValue(this.getValue(column.field), column, this.localeService.locale(), {
+      trueText: configs.booleanTrueText ?? 'Yes',
+      falseText: configs.booleanFalseText ?? 'No',
+    });
   }
 
   protected isNumeric(column: IGridColumn): boolean {

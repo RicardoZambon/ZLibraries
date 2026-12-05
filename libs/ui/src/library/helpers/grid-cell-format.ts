@@ -20,6 +20,17 @@ export interface GridCellDisplay {
   intent?: BadgeIntent;
 }
 
+/** Texts a boolean cell falls back to when its column names none: the grid's settings. */
+export interface GridCellTextDefaults {
+  /** Hidden text for a true value, as a translation key or plain text. */
+  trueText?: string;
+  /** Hidden text for a false value, as a translation key or plain text. */
+  falseText?: string;
+}
+
+/** A date with no time, `yyyy-MM-dd`: a calendar day, not an instant. */
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
 /** A trailing `Z` or `+hh:mm` offset: the value already names its zone. */
 const TIME_ZONE_MARKER = /(?:Z|[+-]\d{2}:?\d{2})$/i;
 
@@ -48,9 +59,15 @@ export function isNumericGridColumn(column: IGridColumn): boolean {
 /**
  * Formats a cell value by its column's `type`, in `locale`. A column with no type shows the value as
  * it is. `null`, `undefined` and `''` give an empty cell. A value the type cannot read, such as text
- * in a number column, falls back to the raw text.
+ * in a number column, falls back to the raw text. A boolean column with no `trueText`/`falseText`
+ * uses `defaults`, so screen readers always hear something.
  */
-export function formatGridCellValue(value: unknown, column: IGridColumn, locale: string): GridCellDisplay {
+export function formatGridCellValue(
+  value: unknown,
+  column: IGridColumn,
+  locale: string,
+  defaults: GridCellTextDefaults = {},
+): GridCellDisplay {
   if (value === null || value === undefined || value === '') {
     return text('');
   }
@@ -67,7 +84,7 @@ export function formatGridCellValue(value: unknown, column: IGridColumn, locale:
       case 'datetime':
         return formatDate(value, column, locale);
       case 'boolean':
-        return formatBoolean(value, column);
+        return formatBoolean(value, column, defaults);
       case 'enum':
       case 'badge':
         return formatEnum(value, column);
@@ -160,7 +177,9 @@ function parseCellDate(value: unknown, utc: boolean): Date | null {
 
   const trimmed: string = value.trim();
   const parsed: Date | null = parseIsoValue(trimmed);
-  if (!parsed || TIME_ZONE_MARKER.test(trimmed)) {
+  // A date with no time is a calendar day, not an instant: shifting it would show the day before
+  // anywhere west of Greenwich, such as in Brazil.
+  if (!parsed || DATE_ONLY.test(trimmed) || TIME_ZONE_MARKER.test(trimmed)) {
     // A value that declares its zone has already been parsed as the right instant.
     return parsed;
   }
@@ -178,7 +197,7 @@ function formatDate(value: unknown, column: IGridColumn, locale: string): GridCe
   return text(column.type === 'datetime' ? `${dateText} ${formatTimeText(date, locale)}` : dateText);
 }
 
-function formatBoolean(value: unknown, column: IGridColumn): GridCellDisplay {
+function formatBoolean(value: unknown, column: IGridColumn, defaults: GridCellTextDefaults): GridCellDisplay {
   let checked: boolean;
   if (value === true || (typeof value === 'string' && value.toLowerCase() === 'true')) {
     checked = true;
@@ -188,7 +207,8 @@ function formatBoolean(value: unknown, column: IGridColumn): GridCellDisplay {
     return text(String(value));
   }
 
-  const hiddenText: string = (checked ? column.trueText : column.falseText) ?? '';
+  const hiddenText: string =
+    (checked ? (column.trueText ?? defaults.trueText) : (column.falseText ?? defaults.falseText)) ?? '';
   return { kind: 'boolean', text: hiddenText, translate: hiddenText !== '', checked };
 }
 
