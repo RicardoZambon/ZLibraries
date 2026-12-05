@@ -19,11 +19,18 @@ import {
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, filter, fromEvent, Subject, takeUntil } from 'rxjs';
-import { IGridColumn } from '../../models';
+import { getGridColumnAlign } from '../../helpers/grid-cell-format';
+import { formatLocaleNumber } from '../../helpers/locale-format';
+import { GridColumnAlign, IGridColumn } from '../../models';
 import { DataGridConfigs } from '../../models/configs';
 import { DataGridDataset } from '../../services';
+import { LocaleService } from '../../services/locale.service';
 import { BaseComponent } from '../base.component';
 import { DataGridRowComponent } from '../data-grid-row/data-grid-row.component';
+
+/** The footer text when the configs give none. */
+const DEFAULT_TOTAL_ROWS_TEXT = '{{ count }} records';
+const DEFAULT_TOTAL_ROW_TEXT = '{{ count }} record';
 
 /**
  * A virtual-scrolling grid driven by the `DataGridDataset` provided around it. The dataset holds
@@ -72,6 +79,7 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   private gridRoute = '';
   private isGridCurrentUrl = false;
   private lastPosition = 0;
+  private readonly localeService: LocaleService = inject(LocaleService);
   private ngZone: NgZone = inject(NgZone);
   private router: Router = inject(Router);
   private selectionColRealSize?: number;
@@ -141,6 +149,30 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     return this.selectionColRealSize
       ? `${this.selectionColRealSize}px`
       : (this.configs.multiSelectSize ?? 'min-content');
+  }
+
+  /**
+   * Whether the total-rows footer shows: the configs ask for it and the last load returned
+   * `{ items, totalRows }`. The dataset's `totalRows` is tracked, so the footer follows each load.
+   */
+  protected get shouldShowTotalRows(): boolean {
+    const totalRows: number | undefined = this.dataGridDataset.totalRows;
+    return (this.configs.showTotalRows ?? false) && typeof totalRows === 'number';
+  }
+
+  /** The total number of records, in the application's language. Reads the locale signal. */
+  protected get formattedTotalRows(): string {
+    return formatLocaleNumber(this.dataGridDataset.totalRows ?? 0, this.localeService.locale(), {
+      maxFractionDigits: 0,
+    });
+  }
+
+  /** The footer text, singular for a total of exactly 1. */
+  protected get totalRowsText(): string {
+    if (this.dataGridDataset.totalRows === 1) {
+      return this.configs.totalRowText ?? DEFAULT_TOTAL_ROW_TEXT;
+    }
+    return this.configs.totalRowsText ?? DEFAULT_TOTAL_ROWS_TEXT;
   }
 
   protected get shouldDisplayMessageWhenEmpty(): boolean {
@@ -297,6 +329,18 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   //#endregion
 
   //#region Public methods
+  protected alignOf(column: IGridColumn): GridColumnAlign {
+    return getGridColumnAlign(column);
+  }
+
+  /**
+   * Puts the count into the footer text. The translate pipe fills `{{ count }}` for a known
+   * key, but returns plain text such as the library default untouched, placeholder and all.
+   */
+  protected fillCount(text: string): string {
+    return text.replace(/\{\{\s*count\s*\}\}/g, this.formattedTotalRows);
+  }
+
   protected isFirstVisibleRow(rowIndex: number): boolean {
     const renderedRange: ListRange | undefined = this.viewport()?.getRenderedRange();
     if (renderedRange) {

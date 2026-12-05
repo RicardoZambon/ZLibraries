@@ -79,6 +79,12 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     // Toast. The close label ships in the framework i18n; the example key is for the params example.
     'Toast-Close': 'Close notification',
     'Example-Toast-RecordsDeleted': '{{ count }} records deleted.',
+    // Data grid typed columns example.
+    'Example-Orders-Cancelled': 'Cancelled',
+    'Example-Orders-NotPaid': 'Not paid',
+    'Example-Orders-Open': 'Open',
+    'Example-Orders-Paid': 'Paid',
+    'Example-Orders-Shipped': 'Shipped',
     // Framework keys still missing from the Storybook translations — Format-DateTime's absence
     // makes DatePipe receive the literal key as its format pattern.
     'Format-Date': 'MM/dd/yyyy',
@@ -87,6 +93,10 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     'Grid-Message-Empty': 'No results',
     'Grid-Message-Failed': 'Failed to load the data',
     'Grid-Message-LazyLoad': 'Loading more records...',
+    'Grid-No': 'No',
+    'Grid-TotalRow': '{{ count }} record',
+    'Grid-TotalRows': '{{ count }} records',
+    'Grid-Yes': 'Yes',
     'RibbonGroup-Entity': 'Entity',
     'RibbonGroup-General': 'General',
     'Button-Views-Details': 'Details',
@@ -233,6 +243,12 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     // Toast. The close label ships in the framework i18n; the example key is for the params example.
     'Toast-Close': 'Fechar notificação',
     'Example-Toast-RecordsDeleted': '{{ count }} registros excluídos.',
+    // Data grid typed columns example.
+    'Example-Orders-Cancelled': 'Cancelado',
+    'Example-Orders-NotPaid': 'Não pago',
+    'Example-Orders-Open': 'Aberto',
+    'Example-Orders-Paid': 'Pago',
+    'Example-Orders-Shipped': 'Enviado',
     // Framework keys still missing from the Storybook translations — Format-DateTime's absence
     // makes DatePipe receive the literal key as its format pattern.
     'Format-Date': 'dd/MM/yyyy',
@@ -241,6 +257,10 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     'Grid-Message-Empty': 'Nenhum resultado',
     'Grid-Message-Failed': 'Falha ao carregar os dados',
     'Grid-Message-LazyLoad': 'Carregando mais registros...',
+    'Grid-No': 'Não',
+    'Grid-TotalRow': '{{ count }} registro',
+    'Grid-TotalRows': '{{ count }} registros',
+    'Grid-Yes': 'Sim',
     'RibbonGroup-Entity': 'Entidade',
     'RibbonGroup-General': 'Geral',
     'Button-Views-Details': 'Detalhes',

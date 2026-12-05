@@ -21,6 +21,10 @@ export class FrameworkGridConfigsProvider extends DataGridConfigsProvider {
       messageOnEmpty: 'Grid-Message-Empty',
       messageOnFailed: 'Grid-Message-Failed',
       messageOnLazyLoad: 'Grid-Message-LazyLoad',
+      totalRowsText: 'Grid-TotalRows',
+      totalRowText: 'Grid-TotalRow',
+      booleanTrueText: 'Grid-Yes',
+      booleanFalseText: 'Grid-No',
     } as DataGridConfigs);
   }
   //#endregion

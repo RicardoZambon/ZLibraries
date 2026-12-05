@@ -11,7 +11,15 @@ Space on its own. -->
   </label>
 }
 @for (column of columns; track column; let i = $index) {
-  <div #cell class="cell" [class.disabled]="disabled" [ngClass]="column.customClass">
+  <div
+    #cell
+    class="cell"
+    [class.align-center]="alignOf(column) === 'center'"
+    [class.align-end]="alignOf(column) === 'end'"
+    [class.disabled]="disabled"
+    [class.numeric]="isNumeric(column)"
+    [ngClass]="column.customClass"
+  >
     @if (isFirstRow) {
       <div class="spacer" (onResize)="onResize(i, $event)"></div>
     }
@@ -25,6 +33,35 @@ Space on its own. -->
   </div>
 }
 
-<ng-template #simpleTemplate let-rowData="rowData" let-column="column">
-  <span>{{ getValue(column.field) }}</span>
+<!-- A column without a template. The column's type decides the formatting; with no type the
+value shows as it is. The translate pipe sits only in the branches that hold a translation key, so a
+plain cell renders as it always did. -->
+<ng-template #simpleTemplate let-column="column">
+  @let cell = formatCell(column);
+  @switch (cell.kind) {
+    @case ('boolean') {
+      @if (cell.checked) {
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+      }
+      @if (cell.translate) {
+        <span class="visually-hidden">{{ cell.text | translate }}</span>
+      }
+    }
+    @case ('badge') {
+      <lib-badge [intent]="cell.intent ?? 'neutral'">
+        @if (cell.translate) {
+          {{ cell.text | translate }}
+        } @else {
+          {{ cell.text }}
+        }
+      </lib-badge>
+    }
+    @default {
+      @if (cell.translate) {
+        <span>{{ cell.text | translate }}</span>
+      } @else {
+        <span>{{ cell.text }}</span>
+      }
+    }
+  }
 </ng-template>

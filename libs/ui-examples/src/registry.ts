@@ -101,6 +101,14 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     load: () => import('./examples/data-grid/data-grid-multi-select.example').then((m) => m.DataGridMultiSelectExample),
     files: [file('data-grid/data-grid-multi-select.example.ts')],
   },
+  {
+    id: 'data-grid-typed-columns',
+    title: 'Column types',
+    description: 'Amounts, dates, a check and a badge in the application language, with the record total below.',
+    load: () =>
+      import('./examples/data-grid/data-grid-typed-columns.example').then((m) => m.DataGridTypedColumnsExample),
+    files: [file('data-grid/data-grid-typed-columns.example.ts')],
+  },
 
   // Catalog select
   {

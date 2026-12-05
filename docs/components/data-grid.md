@@ -66,6 +66,50 @@ yourself; the template receives `rowData` and `column`. `customClass` adds a cla
 A `field` may be a dot path, such as `customer.name`. When a step on the way is `null`, the cell is
 empty.
 
+### Column types
+
+Give a column a `type` and the grid formats its values in the application's language. It follows
+the language the user picks, not the operating system's, and changes when the language changes.
+A column without a type shows the value as it is. A column with a `template` uses the template;
+`type` then does nothing.
+
+<!-- example: data-grid-typed-columns -->
+
+| Type       | Shows                                                      | Default alignment |
+| ---------- | ---------------------------------------------------------- | ----------------- |
+| `text`     | The value as it is.                                        | Start             |
+| `number`   | Grouped digits, up to 2 decimals: `1.234,5` in Portuguese. | End               |
+| `currency` | An amount in `currency`: `R$ 1.234,50`.                    | End               |
+| `percent`  | A ratio as a percentage: `0.15` shows `15%`.               | End               |
+| `date`     | A short date: `05/12/2026` in Portuguese.                  | Start             |
+| `datetime` | A short date and the time: `05/12/2026 14:30`.             | Start             |
+| `boolean`  | A check icon for true, nothing for false.                  | Center            |
+| `enum`     | The translated `enumValues` entry for the value.           | Start             |
+| `badge`    | The same text as `enum`, in a [badge](./badge.md).         | Start             |
+
+The props that go with them:
+
+| Prop                    | For                             | What it does                                                                                            |
+| ----------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `decimals`              | `number`, `currency`, `percent` | Most digits after the decimal separator.                                                                |
+| `minDecimals`           | `number`, `currency`, `percent` | Fewest digits after the decimal separator.                                                              |
+| `currency`              | `currency`                      | ISO 4217 code, such as `BRL`. Without it the amount shows with two decimals and no symbol.              |
+| `utc`                   | `date`, `datetime`              | The value is UTC without a zone marker, as the API sends it. The cell shows it in the user's time zone. |
+| `enumValues`            | `enum`, `badge`                 | A translation key per value. A value not listed shows as it is.                                         |
+| `badgeIntents`          | `badge`                         | The badge intent per value. Values not listed are `neutral`.                                            |
+| `trueText`, `falseText` | `boolean`                       | Text for screen readers, hidden on screen. A translation key or plain text.                             |
+| `align`                 | Any                             | `start`, `center` or `end`. The header follows the cells.                                               |
+
+Empty values (`null`, `undefined`, `''`) show an empty cell. A value the type cannot read, such as
+text in a number column, shows as it is.
+
+A boolean cell always gives screen readers a text. Without `trueText` and `falseText` it uses the
+grid settings `booleanTrueText` and `booleanFalseText`: "Yes" and "No" in the library, the
+`Grid-Yes` and `Grid-No` keys with the framework's provider. Set the column's own texts when a plain
+yes or no is not clear enough. On screen, a false value and an empty one both show no check.
+
+In a `utc` column, a date with no time, such as `2026-12-05`, is a calendar day and is not shifted.
+
 ### Loading and paging
 
 `getData(parameters)` receives `startRow`, `endRow` and `filters`. It returns an array of rows, or
@@ -98,6 +142,17 @@ constructor() {
 | `selectOnClick`     | In a multi-select grid, whether clicking a row ticks it. Default `true`. |
 | `hideColumnHeaders` | Hides the header row.                                                    |
 | `hideBorders`       | Drops the outline and rounded corner, for a grid inside its own card.    |
+| `showTotalRows`     | Shows the total number of records under the rows. Default `false`.       |
+| `totalRowsText`     | The total's text, with a `{{ count }}` placeholder. See below.           |
+| `totalRowText`      | The same text for a total of exactly 1.                                  |
+| `booleanTrueText`   | Screen-reader text of a true boolean cell. Default "Yes".                |
+| `booleanFalseText`  | Screen-reader text of a false boolean cell. Default "No".                |
+
+The total shows only when `getData` returns `{ items, totalRows }`. A plain array has no total, so
+nothing shows. The count is formatted in the application's language. `totalRowsText` and
+`totalRowText` are translation keys or plain text. The library defaults are `{{ count }} records`
+and `{{ count }} record`; the framework's provider uses the `Grid-TotalRows` and `Grid-TotalRow`
+keys.
 
 The status texts are `messageOnEmpty`, `messageOnFailed`, `messageOnLazyLoad` and
 `loadingDisplayText`. They go through the translation pipe, so they may be keys or plain text. The

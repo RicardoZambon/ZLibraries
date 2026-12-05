@@ -21,6 +21,11 @@ export class DataGridConfigsProvider extends GridConfigsProvider<DataGridConfigs
       ...this._configs,
       multiSelect: false,
       multiSelectSize: 'min-content',
+      showTotalRows: false,
+      totalRowsText: '{{ count }} records',
+      totalRowText: '{{ count }} record',
+      booleanTrueText: 'Yes',
+      booleanFalseText: 'No',
     } as DataGridConfigs;
   }
   //#endregion
