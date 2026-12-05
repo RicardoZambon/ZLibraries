@@ -1,12 +1,19 @@
 @reference '../../../styles/theme.css';
 
 /*
- * The fill is --color-surface-inset, the token the form field's loading placeholder already used.
- * There is no skeleton token of its own; the inset surface follows the theme, so the placeholder
- * stays light in a light screen and dark in a dark one.
+ * In the light theme the inset surface, a 40% wash of gray-200, all but vanished on a card that is
+ * itself inset, so the light fill mixes in the subtle text colour instead. The dark theme keeps the
+ * inset surface, which already reads well on dark cards. Local to the skeleton, not a published
+ * component token.
  */
 :host {
+  --lib-skeleton-fill: color-mix(in srgb, var(--color-content-subtle) 35%, transparent);
+
   @apply block animate-pulse;
+}
+
+:host-context([data-theme='dark']) {
+  --lib-skeleton-fill: var(--color-surface-inset);
 }
 
 :host(.shape-text) {
@@ -15,7 +22,7 @@
 
 .lib-skeleton-line {
   @apply block h-2.5 w-full rounded-full;
-  background-color: var(--color-surface-inset);
+  background-color: var(--lib-skeleton-fill);
 
   /* The last line of a paragraph rarely reaches the edge. */
   &:last-child:not(:first-child) {
@@ -26,13 +33,13 @@
 :host(.shape-block) {
   @apply w-full h-16;
   border-radius: var(--radius-field);
-  background-color: var(--color-surface-inset);
+  background-color: var(--lib-skeleton-fill);
 }
 
 :host(.shape-circle) {
   @apply w-10 shrink-0 rounded-full;
   aspect-ratio: 1;
-  background-color: var(--color-surface-inset);
+  background-color: var(--lib-skeleton-fill);
 }
 
 /* Standing still, the shape still reads as a placeholder. */

@@ -56,6 +56,6 @@ The [form input group](./form-input-group.md) uses a one-line skeleton while its
 
 ## Theming
 
-The skeleton has no component tokens of its own. It is filled with `--color-surface-inset`, which
-follows the light and the dark theme. The block uses `--radius-field`. See
-[Theming](../guides/design-tokens.md).
+The skeleton has no component tokens of its own. In the light theme it is filled with a 35% mix of
+`--color-content-subtle`, so it shows on a white card and on a grey one. In the dark theme it uses
+`--color-surface-inset`. The block uses `--radius-field`. See [Theming](../guides/design-tokens.md).

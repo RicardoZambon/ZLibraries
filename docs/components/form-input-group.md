@@ -81,5 +81,5 @@ message matters.
 ## Theming
 
 The group has no component tokens. The label uses `--color-content-secondary` and
-`--text-caption`, messages use `--color-danger`, and the loading bar uses `--color-surface-inset`.
-See [Theming](../guides/design-tokens.md).
+`--text-caption`, messages use `--color-danger`, and the loading bar is a
+[skeleton](./skeleton.md), with its colours. See [Theming](../guides/design-tokens.md).

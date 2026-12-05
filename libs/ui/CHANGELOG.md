@@ -31,7 +31,7 @@ packages are listed under [Package history](#package-history) at the end.
 
 - `lib-form-input` and `lib-form-input-group` with `type` `date`, `datetime-local` or `number` now use `lib-date-input` and `lib-number-input` instead of the native inputs. Dates and numbers show and are typed in the application's language. The control's value has the same shape as before.
 - The read-only text of a date or number field follows the application's language too. A date field without `format` used to show `yyyy-MM-dd`; it now shows the language's short date, such as `05/12/2026`. Pass `format` to keep a fixed pattern.
-- The form input group's loading placeholder is now a `lib-skeleton`. It looks the same, but stops pulsing when the user prefers reduced motion.
+- The form input group's loading placeholder is now a `lib-skeleton`. It is easier to see in the light theme, and stops pulsing when the user prefers reduced motion.
 - The catalog select documentation now introduces its two modes up front: a fixed list with no backend call, or a search endpoint.
 
 ### Deprecated
