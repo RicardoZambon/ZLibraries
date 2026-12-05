@@ -88,6 +88,13 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     files: [file('data-grid/data-grid-child-list.example.ts')],
   },
   {
+    id: 'data-grid-load-failure',
+    title: 'Load failure',
+    description: 'The first load fails and the grid says so. Try again loads the rows; one has no customer.',
+    load: () => import('./examples/data-grid/data-grid-load-failure.example').then((m) => m.DataGridLoadFailureExample),
+    files: [file('data-grid/data-grid-load-failure.example.ts')],
+  },
+  {
     id: 'data-grid-multi-select',
     title: 'Multi-select',
     description: 'Row selection with checkboxes, over rows taller than the default.',

@@ -63,6 +63,9 @@ Each `IGridColumn` names a row `field`, a `headerName` (a translation key) and a
 `size`. The default size is `minmax(0, 1fr)`. Give a column a `template` to render its cells
 yourself; the template receives `rowData` and `column`. `customClass` adds a class to its cells.
 
+A `field` may be a dot path, such as `customer.name`. When a step on the way is `null`, the cell is
+empty.
+
 ### Loading and paging
 
 `getData(parameters)` receives `startRow`, `endRow` and `filters`. It returns an array of rows, or
@@ -94,9 +97,15 @@ constructor() {
 | `multiSelect`       | Adds a checkbox column for selecting several rows.                       |
 | `selectOnClick`     | In a multi-select grid, whether clicking a row ticks it. Default `true`. |
 | `hideColumnHeaders` | Hides the header row.                                                    |
+| `hideBorders`       | Drops the outline and rounded corner, for a grid inside its own card.    |
 
 The status texts are `messageOnEmpty`, `messageOnFailed`, `messageOnLazyLoad` and
-`loadingDisplayText`. They go through the translation pipe, so they may be keys or plain text.
+`loadingDisplayText`. They go through the translation pipe, so they may be keys or plain text. The
+library defaults are plain English; the framework's provider uses the `Grid-Message-*` keys.
+
+A failed load shows `messageOnFailed`, the first load included. Call `refresh()` to try again.
+
+<!-- example: data-grid-load-failure -->
 
 `recordBlockSize`, the block size, is read from the provider, not from the dataset. To change it,
 subclass the provider.

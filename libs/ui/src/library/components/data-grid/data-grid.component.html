@@ -69,14 +69,16 @@
         </span>
       </div>
     }
-    @if (!loading() && !hasBeenLoaded && lazyLoadRows()) {
+    @if (!loading() && !hasBeenLoaded && !hasFailed() && lazyLoadRows()) {
       <div class="message" [style.height.px]="configs.rowHeight">
         <span>
           {{ messageToDisplayWhenLazyLoad | translate }}
         </span>
       </div>
     }
-    @if (!loading() && hasBeenLoaded && (!hasLoadedRows || hasFailed())) {
+    <!-- A failed load shows its message even when no load has succeeded yet: the first one failing
+    used to leave the grid blank. -->
+    @if (!loading() && (hasFailed() || (hasBeenLoaded && !hasLoadedRows))) {
       @if (!hasFailed() && !hasLoadedRows && hasMessageToDisplayWhenEmpty && shouldDisplayMessageWhenEmpty) {
         <div class="message" [style.height.px]="configs.rowHeight">
           <span>

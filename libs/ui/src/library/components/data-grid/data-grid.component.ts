@@ -36,6 +36,7 @@ import { DataGridRowComponent } from '../data-grid-row/data-grid-row.component';
   styleUrls: ['./data-grid.component.scss'],
   host: {
     '[class.no-borders]': 'showButtons()',
+    '[class.hide-borders]': 'configs.hideBorders === true',
   },
   imports: [DataGridRowComponent, NgStyle, ScrollingModule, TranslatePipe],
 })
