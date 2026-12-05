@@ -35,6 +35,12 @@ const EMULATED_MOUSE_WINDOW_MS = 800;
 /** Elements that take focus, used to find the control inside a wrapper. */
 const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
+/**
+ * Hides the tooltip on screen, if any. Only one shows at a time: hovering one control while another has
+ * keyboard focus would otherwise stack two hints over each other.
+ */
+let hideOpenTooltip: (() => void) | undefined;
+
 const ABOVE: ConnectedPosition = {
   originX: 'center',
   originY: 'top',
@@ -137,6 +143,8 @@ export class TooltipDirective {
   private showTimer?: ReturnType<typeof setTimeout>;
   private hideTimer?: ReturnType<typeof setTimeout>;
   private lastTouch = 0;
+  /** Hides this tooltip; also how another tooltip closes it, through `hideOpenTooltip`. */
+  private readonly hideThis = (): void => this.hide();
 
   private isHostHovered = false;
   private isTooltipHovered = false;
@@ -215,6 +223,11 @@ export class TooltipDirective {
       return;
     }
 
+    if (hideOpenTooltip && hideOpenTooltip !== this.hideThis) {
+      hideOpenTooltip();
+    }
+    hideOpenTooltip = this.hideThis;
+
     const host: HTMLElement = this.host.nativeElement;
 
     this.overlayRef = this.overlay.create({
@@ -271,6 +284,9 @@ export class TooltipDirective {
 
     if (!this.overlayRef) {
       return;
+    }
+    if (hideOpenTooltip === this.hideThis) {
+      hideOpenTooltip = undefined;
     }
 
     this.removeListeners.forEach((remove: () => void) => remove());

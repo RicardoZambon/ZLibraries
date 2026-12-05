@@ -91,13 +91,15 @@ marks the control as touched and sets an error on it:
 | `fileSize` | The file is larger than `maxFileSize`.                 | `{ files, maxFileSize }` |
 | `maxFiles` | The field is full. Without `multiple`, the limit is 1. | `{ files, maxFiles }`    |
 
-`files` holds the names of the files left out. Map a key in `validations` to show your own message
-as well:
+`files` holds the names of the files left out. The field already tells the user which file was left
+out and why, in the application's language, so `validations` does not need these keys. A message
+for one of them shows below the field's own, and says the same thing twice. Use `validations` for
+your own rules:
 
 ```html
 <framework-file-upload
   controlName="attachments"
-  [validations]="{ fileSize: 'Each file must be 1 MB or smaller' }"
+  [validations]="{ required: 'Attach at least one file' }"
 ></framework-file-upload>
 ```
 

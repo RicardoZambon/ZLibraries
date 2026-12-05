@@ -110,6 +110,15 @@ export class FileUploadComponent extends BaseComponent implements OnInit {
 
   //#region Properties
   /** The chosen files, as a list whether or not `multiple` is on. */
+  /** `accept` as the limits line shows it: `image/*, .pdf` rather than `image/*,.pdf`. */
+  protected readonly acceptText: Signal<string> = computed(() =>
+    this.accept()
+      .split(',')
+      .map((token: string) => token.trim())
+      .filter(Boolean)
+      .join(', '),
+  );
+
   protected readonly files: Signal<File[]> = computed(() => {
     this.formChanged();
     const value: unknown = this.formControl?.value;

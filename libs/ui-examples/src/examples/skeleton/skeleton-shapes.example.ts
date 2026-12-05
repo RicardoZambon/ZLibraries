@@ -6,7 +6,7 @@ import { SkeletonComponent } from '@zambon-dev/ui/library';
   selector: 'example-skeleton-shapes',
   imports: [SkeletonComponent],
   template: `
-    <div class="grid grid-cols-[10rem_1fr] items-center gap-4 p-4 max-w-xl text-sm">
+    <div class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-4 p-4 max-w-xl text-sm">
       <span>One line</span>
       <lib-skeleton></lib-skeleton>
 

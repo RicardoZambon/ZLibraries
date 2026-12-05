@@ -18,7 +18,7 @@ import { FormGroupComponent, FormService } from '@zambon-dev/ui/library';
           controlName="contract"
           label="Contract"
           notes="Sign the contract before you upload it."
-          [validations]="{ required: 'Contract is required', fileType: 'Upload a PDF file' }"
+          [validations]="{ required: 'Contract is required' }"
         ></framework-file-upload>
       </lib-form-group>
     </form>

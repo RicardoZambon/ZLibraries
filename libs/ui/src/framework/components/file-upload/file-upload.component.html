@@ -33,7 +33,7 @@
         </span>
         <span class="hint" [attr.id]="hintId">
           @if (accept()) {
-            <span>{{ 'FileUpload-Accept' | translate: { types: accept() } }}</span>
+            <span>{{ 'FileUpload-Accept' | translate: { types: acceptText() } }}</span>
           }
           @if (maxFileSize() !== undefined) {
             <span>{{ 'FileUpload-MaxFileSize' | translate: { size: formatSize(maxFileSize()!) } }}</span>

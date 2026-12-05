@@ -32,15 +32,25 @@ export const TOAST_STACK_SOURCE: InjectionToken<ToastStackSource> = new Injectio
     }
   `,
   styles: `
-    /* Margins come from the overlay position. Empty, the stack has no height and blocks nothing. */
+    /*
+     * The stack scrolls when the toasts outgrow the screen, and a scrolling box clips what is drawn
+     * outside it. Flush with the toasts, that cut their shadows at the sides and left grey squares
+     * in the corners. The padding gives the shadow room inside the box; the overlay sits 0.5rem
+     * past the screen edge, so the toasts still keep 1rem from it. The padding takes no clicks:
+     * only the toasts do.
+     */
     :host {
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
       box-sizing: border-box;
-      width: min(24rem, calc(100vw - 2rem));
-      max-height: calc(100vh - 2rem);
+      padding: 1.5rem;
+      /* 24rem of toast plus the padding, or the whole pane on a narrow screen; kept to the right. */
+      width: min(27rem, 100%);
+      margin-left: auto;
+      max-height: calc(100vh + 1rem);
       overflow-y: auto;
+      pointer-events: none;
     }
   `,
   host: { class: 'framework-toast-stack' },

@@ -211,3 +211,41 @@ describe('TooltipDirective', () => {
     expect(tooltip()).toBeNull();
   });
 });
+
+@Component({
+  imports: [TooltipDirective],
+  template: `
+    <button type="button" libTooltip="Add a record" [tooltipDelay]="0">Add</button>
+    <button type="button" libTooltip="Refresh the list" [tooltipDelay]="0">Refresh</button>
+  `,
+})
+class TwoTriggersHostComponent {}
+
+describe('TooltipDirective with two triggers', () => {
+  it('shows one tooltip at a time', async () => {
+    jest.useFakeTimers({ doNotFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'queueMicrotask', 'nextTick'] });
+    await TestBed.configureTestingModule({
+      imports: [TwoTriggersHostComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+    const container: HTMLElement = TestBed.inject(OverlayContainer).getContainerElement();
+    const fixture: ComponentFixture<TwoTriggersHostComponent> = TestBed.createComponent(TwoTriggersHostComponent);
+    await fixture.whenStable();
+    const [add, refresh] = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+
+    // One control has keyboard focus while the pointer rests on another.
+    add.dispatchEvent(new FocusEvent('focusin'));
+    await jest.advanceTimersByTimeAsync(0);
+    await fixture.whenStable();
+    refresh.dispatchEvent(new MouseEvent('mouseenter'));
+    await jest.advanceTimersByTimeAsync(0);
+    await fixture.whenStable();
+
+    const shown: string[] = Array.from(container.querySelectorAll('lib-tooltip')).map(
+      (tooltip: Element) => tooltip.textContent?.trim() ?? '',
+    );
+    expect(shown).toEqual(['Refresh the list']);
+    expect(add.hasAttribute('aria-describedby')).toBe(false);
+
+    jest.useRealTimers();
+  });
+});

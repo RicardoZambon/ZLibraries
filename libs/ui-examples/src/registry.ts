@@ -436,14 +436,14 @@ export const EXAMPLES: readonly ExampleEntry[] = [
   {
     id: 'file-upload-basic',
     title: 'One file',
-    description: 'A single PDF file, required, with a message for the wrong type.',
+    description: 'A single required PDF file. A file of another type is left out, with the reason.',
     load: () => import('./examples/file-upload/file-upload-basic.example').then((m) => m.FileUploadBasicExample),
     files: [file('file-upload/file-upload-basic.example.ts')],
   },
   {
     id: 'file-upload-multiple',
     title: 'Several files with limits',
-    description: 'Up to three images or PDFs of 1 MB each, with a message for each limit.',
+    description: 'Up to three images or PDFs of 1 MB each. The field says which file broke which limit.',
     load: () => import('./examples/file-upload/file-upload-multiple.example').then((m) => m.FileUploadMultipleExample),
     files: [file('file-upload/file-upload-multiple.example.ts')],
   },

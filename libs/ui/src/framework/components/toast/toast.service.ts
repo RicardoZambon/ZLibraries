@@ -147,7 +147,16 @@ export class ToastService implements ToastStackSource {
     }
     this.overlayRef = createOverlayRef(this.injector, {
       panelClass: 'framework-toast-pane',
-      positionStrategy: createGlobalPositionStrategy(this.injector).bottom('1rem').right('1rem'),
+      // The pane spans the screen plus the 0.5rem it sits past each edge, so the stack can size
+      // itself as a share of the visible width. `vw` would count the scrollbar, and the toasts
+      // would lose their left margin on a narrow window. The pane takes no clicks (see below).
+      // The minimum keeps the pane, a flex item, from shrinking back to the screen's width.
+      width: 'calc(100% + 1rem)',
+      minWidth: 'calc(100% + 1rem)',
+      maxWidth: 'none',
+      // The stack's own 1.5rem padding holds the toast shadows, so the pane sits 0.5rem past the
+      // edge and the toasts end up 1rem from it.
+      positionStrategy: createGlobalPositionStrategy(this.injector).bottom('-0.5rem').right('-0.5rem'),
       scrollStrategy: createNoopScrollStrategy(),
     });
     const portalInjector: Injector = Injector.create({
@@ -155,6 +164,9 @@ export class ToastService implements ToastStackSource {
       providers: [{ provide: TOAST_STACK_SOURCE, useValue: this }],
     });
     this.overlayRef.attach(new ComponentPortal(ToastStackComponent, null, portalInjector));
+    // The pane would otherwise take the clicks that land on the stack's padding. Set after attach:
+    // attaching applies the position, which rewrites the pane's inline style.
+    this.overlayRef.overlayElement.style.pointerEvents = 'none';
   }
 
   private showIntent(intent: ToastIntent, message: string, options?: ToastShortcutOptions): number {
