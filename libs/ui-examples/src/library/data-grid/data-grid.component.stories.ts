@@ -2,6 +2,7 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { DataGridComponent } from '@zambon-dev/ui/library';
 import { DataGridBasicExample } from '../../examples/data-grid/data-grid-basic.example';
 import { DataGridChildListExample } from '../../examples/data-grid/data-grid-child-list.example';
+import { DataGridKeyboardExample } from '../../examples/data-grid/data-grid-keyboard.example';
 import { DataGridLoadFailureExample } from '../../examples/data-grid/data-grid-load-failure.example';
 import { DataGridMultiSelectExample } from '../../examples/data-grid/data-grid-multi-select.example';
 import { DataGridRowActionsExample } from '../../examples/data-grid/data-grid-row-actions.example';
@@ -15,6 +16,7 @@ const meta: Meta<DataGridComponent> = {
       imports: [
         DataGridBasicExample,
         DataGridChildListExample,
+        DataGridKeyboardExample,
         DataGridLoadFailureExample,
         DataGridMultiSelectExample,
         DataGridRowActionsExample,
@@ -67,6 +69,14 @@ export const TypedColumns: Story = {
  */
 export const RowActions: Story = {
   render: () => ({ template: `<example-data-grid-row-actions></example-data-grid-row-actions>` }),
+};
+
+/**
+ * The grid from the keyboard: one Tab stop, the arrows, Home, End and the page keys between rows,
+ * Enter to open one. 250 rows arrive a block at a time as the focus moves down.
+ */
+export const Keyboard: Story = {
+  render: () => ({ template: `<example-data-grid-keyboard></example-data-grid-keyboard>` }),
 };
 
 export const Disabled: Story = {

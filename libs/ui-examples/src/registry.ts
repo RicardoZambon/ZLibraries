@@ -116,6 +116,13 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     load: () => import('./examples/data-grid/data-grid-row-actions.example').then((m) => m.DataGridRowActionsExample),
     files: [file('data-grid/data-grid-row-actions.example.ts')],
   },
+  {
+    id: 'data-grid-keyboard',
+    title: 'Keyboard',
+    description: 'Tab into the grid, move with the arrows, Home, End and the page keys, and open a row with Enter.',
+    load: () => import('./examples/data-grid/data-grid-keyboard.example').then((m) => m.DataGridKeyboardExample),
+    files: [file('data-grid/data-grid-keyboard.example.ts')],
+  },
 
   // Catalog select
   {

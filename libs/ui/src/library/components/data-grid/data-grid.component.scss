@@ -32,6 +32,17 @@
   }
 }
 
+/* The element with role="grid": the header and the rows. It takes the room the toolbar and the
+   footer leave, as the body did on its own before. */
+.grid {
+  @apply flex flex-col grow min-h-0 overflow-hidden;
+}
+
+/* The status region screen readers hear. Hidden on screen: the body shows the same message. */
+.status {
+  @apply sr-only;
+}
+
 .header-row,
 lib-data-grid-row,
 .loading,
@@ -129,6 +140,14 @@ lib-data-grid-row,
     &.focused {
       @apply z-[1];
       border-color: var(--color-line-strong);
+    }
+
+    // The keyboard focus: a ring drawn inside the row, so the rows around it and the viewport's
+    // edge do not clip it. Above a selected row, which raises itself to z-10.
+    &:focus-visible {
+      @apply z-20 relative;
+      outline: var(--focus-ring-width) solid var(--color-focus-ring);
+      outline-offset: calc(-1 * var(--focus-ring-width));
     }
 
     &.selected {

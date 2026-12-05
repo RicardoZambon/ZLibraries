@@ -2,6 +2,7 @@ import { ListRange } from '@angular/cdk/collections';
 import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
 import { NgStyle } from '@angular/common';
 import {
+  afterEveryRender,
   AfterViewInit,
   Component,
   ElementRef,
@@ -78,6 +79,11 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   protected readonly loading: WritableSignal<boolean> = signal(false);
 
   private bodyResized$: Subject<void> = new Subject<void>();
+  /**
+   * The key of a row the keyboard moved to that was not rendered yet. It gets the DOM focus after
+   * the virtual scroll renders it; see focusPendingRow.
+   */
+  private pendingFocusKey: string | null = null;
   private bodyResizeObserver?: ResizeObserver;
   private gridRoute = '';
   private isGridCurrentUrl = false;
@@ -104,8 +110,31 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     return rowsToDisplay * this.configs.rowHeight;
   }
 
+  /**
+   * The grid's `aria-rowcount`, header row included. The dataset's `totalRows` when the last load
+   * returned one; the loaded rows once the last block is in; otherwise -1, which tells assistive
+   * technology the total is unknown.
+   */
+  protected get ariaRowCount(): number {
+    const headerRows: number = this.isHideColumns ? 0 : 1;
+    const totalRows: number | undefined = this.dataGridDataset.totalRows;
+
+    if (typeof totalRows === 'number') {
+      return totalRows + headerRows;
+    }
+    if (this.dataGridDataset.loadedLastRow) {
+      return (this.dataGridDataset.loadedRows?.length ?? 0) + headerRows;
+    }
+    return -1;
+  }
+
   protected get columns(): IGridColumn[] {
     return this.dataGridDataset.columns;
+  }
+
+  /** The grid's accessible name, a translation key or plain text, or none. */
+  protected get gridLabel(): string | null {
+    return this.configs.gridLabel || null;
   }
 
   protected get configs(): DataGridConfigs {
@@ -199,6 +228,68 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   }
 
   /**
+   * The text of the status region screen readers hear: the same loading, lazy-load, empty or
+   * failure message the grid shows inside its body, or nothing. The visible copies are hidden from
+   * assistive technology, because a message is not a row and has no place in the grid's role tree.
+   */
+  protected get statusText(): string {
+    if (this.loading()) {
+      return this.configs.loadingDisplayText ?? '';
+    }
+    if (!this.hasBeenLoaded && !this.hasFailed() && this.lazyLoadRows()) {
+      return this.messageToDisplayWhenLazyLoad;
+    }
+    if (this.hasFailed()) {
+      return this.messageToDisplayWhenFailed;
+    }
+    if (
+      this.hasBeenLoaded &&
+      !this.hasLoadedRows &&
+      this.hasMessageToDisplayWhenEmpty &&
+      this.shouldDisplayMessageWhenEmpty
+    ) {
+      return this.messageToDisplayWhenEmpty;
+    }
+    return '';
+  }
+
+  /**
+   * The key of the grid's one Tab stop: the focused row, while it is loaded and rendered.
+   * Otherwise the first rendered row, which is the first row until the user scrolls. Falling back
+   * to a rendered row keeps the grid reachable with Tab when the focused row scrolled out of the
+   * virtual scroll's window, and after a refresh dropped it.
+   */
+  protected get tabbableRowKey(): string | undefined {
+    const loadedKeys: string[] = this.dataGridDataset.loadedKeys ?? [];
+    if (loadedKeys.length === 0) {
+      return undefined;
+    }
+
+    // An empty range means the viewport has not measured anything yet: every row counts as rendered.
+    const range: ListRange | undefined = this.viewport()?.getRenderedRange();
+    const renderedRange: ListRange | undefined = range && range.end > range.start ? range : undefined;
+    const focusedKey: string | null = this.dataGridDataset.focusedRowKey;
+    const focusedIndex: number = focusedKey === null ? -1 : loadedKeys.indexOf(focusedKey);
+
+    if (
+      focusedIndex >= 0 &&
+      (!renderedRange || (focusedIndex >= renderedRange.start && focusedIndex < renderedRange.end))
+    ) {
+      return loadedKeys[focusedIndex];
+    }
+
+    const firstRendered: number = renderedRange && renderedRange.start < loadedKeys.length ? renderedRange.start : 0;
+    return loadedKeys[firstRendered];
+  }
+
+  /** How many rows a PageDown or PageUp moves: the rows that fit in the viewport, at least one. */
+  private get pageSize(): number {
+    const viewportHeight: number = this.viewport()?.measureViewportSize('vertical') ?? 0;
+    const rows: number = Math.floor(viewportHeight / this.configs.rowHeight);
+    return Math.max(1, rows > 0 ? rows : (this.configs.rowsToDisplay ?? 1));
+  }
+
+  /**
    * Whether the grid is in the document, which it is not while the route-reuse strategy holds its
    * view detached -- the list a tab keeps in its history while the user is on a record.
    *
@@ -218,6 +309,10 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   //#region Constructor and Angular life cycle methods
   constructor() {
     super();
+
+    // A row the keyboard moved to outside the rendered window gets the focus once the virtual
+    // scroll has rendered it. Does nothing while no such row is waiting.
+    afterEveryRender(() => this.focusPendingRow());
   }
 
   public ngOnInit(): void {
@@ -299,14 +394,8 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
       ?.renderedRangeStream.pipe(takeUntil(this.destroy$))
       .subscribe((listRange: ListRange) => {
         const loadedRows: number = this.dataGridDataset.loadedRows?.length ?? 0;
-        if (
-          this.hasLoadedRows &&
-          !this.loading() &&
-          listRange.end >= loadedRows &&
-          !this.dataGridDataset.loadedLastRow
-        ) {
-          this.loading.set(true);
-          this.dataGridDataset.loadRows();
+        if (listRange.end >= loadedRows) {
+          this.loadNextBlock();
         }
       });
 
@@ -356,6 +445,67 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     }
   }
 
+  /**
+   * The keyboard on a focused row: arrows, Home, End, PageUp and PageDown move the focus, Space
+   * toggles the row in a multi-select grid and Enter activates it. Only a key pressed on a row
+   * itself counts, so a control inside a cell keeps its own keys. A disabled grid ignores them all.
+   */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.disabled() || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
+    const target: EventTarget | null = event.target;
+    if (!(target instanceof HTMLElement) || target.tagName !== 'LIB-DATA-GRID-ROW') {
+      return;
+    }
+
+    const loadedKeys: string[] = this.dataGridDataset.loadedKeys ?? [];
+    const index = Number(target.dataset['rowIndex']);
+    if (!Number.isInteger(index) || index < 0 || index >= loadedKeys.length) {
+      return;
+    }
+
+    const lastIndex: number = loadedKeys.length - 1;
+    let targetIndex: number;
+
+    switch (event.key) {
+      case 'ArrowDown':
+        targetIndex = Math.min(index + 1, lastIndex);
+        break;
+      case 'ArrowUp':
+        targetIndex = Math.max(index - 1, 0);
+        break;
+      case 'Home':
+        targetIndex = 0;
+        break;
+      case 'End':
+        targetIndex = lastIndex;
+        break;
+      case 'PageDown':
+        targetIndex = Math.min(index + this.pageSize, lastIndex);
+        break;
+      case 'PageUp':
+        targetIndex = Math.max(index - this.pageSize, 0);
+        break;
+      case ' ':
+        if (this.isShowMultiSelect) {
+          event.preventDefault();
+          this.toggleRowSelection(loadedKeys[index]);
+        }
+        return;
+      case 'Enter':
+        event.preventDefault();
+        this.dataGridDataset.rowActivated.emit(this.dataGridDataset.getRowData(loadedKeys[index]));
+        return;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    this.moveFocusTo(targetIndex, loadedKeys);
+  }
+
   protected onSelectionResized(newSize: number): void {
     if (this.selectionColRealSize != newSize) {
       this.selectionColRealSize = newSize;
@@ -386,6 +536,75 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   //#endregion
 
   //#region Private methods
+  /**
+   * Gives the DOM focus to the row the keyboard moved to, once it is rendered. Returns whether it
+   * did. Drops the request when the row is no longer loaded, such as after a refresh.
+   */
+  private focusPendingRow(): boolean {
+    if (this.pendingFocusKey === null) {
+      return false;
+    }
+
+    const index: number = this.dataGridDataset.loadedKeys?.indexOf(this.pendingFocusKey) ?? -1;
+    if (index < 0) {
+      this.pendingFocusKey = null;
+      return false;
+    }
+
+    const rowElement: HTMLElement | null | undefined = this.bodyElement()?.nativeElement.querySelector<HTMLElement>(
+      `lib-data-grid-row[data-row-index="${index}"]`,
+    );
+    if (!rowElement) {
+      return false;
+    }
+
+    this.pendingFocusKey = null;
+    // Focusing scrolls a row of the rendered buffer into view, and that scroll is what moves the
+    // virtual scroll's window along.
+    rowElement.focus();
+    return true;
+  }
+
+  /** Loads the next block when the grid is not loading one and has not reached the end. */
+  private loadNextBlock(): void {
+    if (this.hasLoadedRows && !this.loading() && !this.dataGridDataset.loadedLastRow) {
+      this.loading.set(true);
+      this.dataGridDataset.loadRows();
+    }
+  }
+
+  /**
+   * Moves the focus to the row at `index`: the dataset's focused row first, then the DOM focus.
+   * A row outside the virtual scroll's rendered window is not in the page yet, so the viewport
+   * scrolls to it and the focus follows after it renders. Landing within a page of the last loaded
+   * row loads the next block, as scrolling there does.
+   */
+  private moveFocusTo(index: number, loadedKeys: string[]): void {
+    const key: string = loadedKeys[index];
+
+    if (this.dataGridDataset.focusedRowKey !== key) {
+      this.dataGridDataset.moveFocusedRow(key);
+    }
+
+    if (index >= loadedKeys.length - this.pageSize) {
+      this.loadNextBlock();
+    }
+
+    this.pendingFocusKey = key;
+    if (!this.focusPendingRow()) {
+      this.viewport()?.scrollToIndex(index);
+    }
+  }
+
+  /** Space in a multi-select grid: ticks or clears the row, as its checkbox does. */
+  private toggleRowSelection(key: string): void {
+    if (this.dataGridDataset.isKeySelected(key)) {
+      this.dataGridDataset.deselectRow(key);
+    } else {
+      this.dataGridDataset.selectRow(key);
+    }
+  }
+
   private syncHeaderScroll(): void {
     // Re-inserting the viewport into the DOM -- which is what re-activating a detached tab does --
     // puts its scroll position back to zero without firing a scroll event, so nothing tells the

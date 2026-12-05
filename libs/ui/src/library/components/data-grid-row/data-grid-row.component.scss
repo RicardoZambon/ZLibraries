@@ -27,6 +27,11 @@
     @apply flex items-center;
   }
 
+  // The label fills the selection cell, so a click anywhere in it still reaches the checkbox.
+  .selection-target {
+    @apply flex items-center self-stretch grow;
+  }
+
   &.align-center {
     @apply text-center;
   }

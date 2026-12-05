@@ -1,3 +1,4 @@
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Component, Injectable, TemplateRef, ViewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -500,6 +501,33 @@ describe(`${DataGridComponent.name} row interaction under an OnPush ancestor`, (
     });
   });
 
+  describe('row checkbox', () => {
+    it('selects the row once for a click on the label around the checkbox', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      gridRows(render)[1].querySelector<HTMLLabelElement>('label.selection-target')!.click();
+      await render.fixture.whenStable();
+
+      expect(dataset.selectedRowKeys).toEqual([dataset.loadedKeys![1]]);
+      expect(rowCheckboxes(render)[1].checked).toBe(true);
+    });
+
+    it('selects the row for a click on the checkbox, and clears it on the next', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      rowCheckboxes(render)[0].click();
+      await render.fixture.whenStable();
+      expect(dataset.selectedRowKeys).toEqual([dataset.loadedKeys![0]]);
+
+      rowCheckboxes(render)[0].click();
+      await render.fixture.whenStable();
+      expect(dataset.selectedRowKeys).toEqual([]);
+      expect(rowCheckboxes(render)[0].checked).toBe(false);
+    });
+  });
+
   describe('accessible names', () => {
     it('names the select-all and row checkboxes with the library defaults', async () => {
       const render: OnPushRender<DataGridComponent> = await renderLoaded();
@@ -578,6 +606,446 @@ describe(`${DataGridComponent.name} row interaction under an OnPush ancestor`, (
       const buttons: HTMLButtonElement[] = gridRows(render).flatMap(actionButtons);
       expect(buttons.length).toBeGreaterThan(0);
       expect(buttons.every((button: HTMLButtonElement) => button.disabled)).toBe(true);
+    });
+  });
+});
+
+/** Rows for the keyboard specs, fed through a Subject. `multiSelect` and the rows vary per test. */
+@Injectable()
+class KeyboardDataset extends DataGridDataset {
+  public static response: Subject<TypedResponse>;
+  public static multiSelect = false;
+  public static getDataCalls = 0;
+  public static edit: jest.Mock;
+
+  public override columns: IGridColumn[] = [
+    { field: 'name', headerName: 'Name', size: '1fr' },
+    {
+      field: '',
+      headerName: '',
+      type: 'actions',
+      actions: [{ icon: 'fa-solid fa-pen', label: 'Edit', handler: (row: unknown): void => KeyboardDataset.edit(row) }],
+    },
+  ];
+
+  constructor() {
+    super();
+    this.configs = { ...this.configs, multiSelect: KeyboardDataset.multiSelect, selectOnClick: true };
+  }
+
+  public getData(): Observable<TypedResponse> {
+    KeyboardDataset.getDataCalls++;
+    return KeyboardDataset.response.asObservable();
+  }
+}
+
+/**
+ * The WAI-ARIA grid pattern at row level: roles and aria attributes, one Tab stop that roves with
+ * the focused row, and the keys on a focused row. Checked on the DOM, after rows that arrived after
+ * the first paint.
+ */
+describe(`${DataGridComponent.name} keyboard and accessibility under an OnPush ancestor`, () => {
+  const fewRows: unknown[] = [
+    { id: 1, name: 'Ada' },
+    { id: 2, name: 'Grace' },
+    { id: 3, name: 'Linus' },
+  ];
+  // A full block: the provider's block size is 100, so the grid expects more rows after these.
+  const fullBlock: unknown[] = Array.from({ length: 100 }, (_: unknown, index: number) => ({
+    id: index + 1,
+    name: `Row ${index + 1}`,
+  }));
+
+  async function renderLoaded(
+    response: TypedResponse = fewRows,
+    inputs: Record<string, unknown> = {},
+  ): Promise<OnPushRender<DataGridComponent>> {
+    const render: OnPushRender<DataGridComponent> = renderUnderOnPush(DataGridComponent, inputs);
+    await render.fixture.whenStable();
+
+    KeyboardDataset.response.next(response);
+    KeyboardDataset.response.complete();
+    await render.fixture.whenStable();
+
+    return render;
+  }
+
+  function gridRows(render: OnPushRender<DataGridComponent>): HTMLElement[] {
+    return Array.from(render.element.querySelectorAll<HTMLElement>('lib-data-grid-row'));
+  }
+
+  function rowAt(render: OnPushRender<DataGridComponent>, index: number): HTMLElement | null {
+    return render.element.querySelector<HTMLElement>(`lib-data-grid-row[data-row-index="${index}"]`);
+  }
+
+  function grid(render: OnPushRender<DataGridComponent>): HTMLElement {
+    return render.element.querySelector<HTMLElement>('[role="grid"]')!;
+  }
+
+  function tabIndexes(render: OnPushRender<DataGridComponent>): (string | null)[] {
+    return gridRows(render).map((row: HTMLElement) => row.getAttribute('tabindex'));
+  }
+
+  async function press(
+    render: OnPushRender<DataGridComponent>,
+    target: HTMLElement,
+    key: string,
+  ): Promise<KeyboardEvent> {
+    const event: KeyboardEvent = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    await render.fixture.whenStable();
+    return event;
+  }
+
+  beforeEach(() => {
+    globalThis.ResizeObserver = class {
+      public observe(): void {
+        return undefined;
+      }
+      public unobserve(): void {
+        return undefined;
+      }
+      public disconnect(): void {
+        return undefined;
+      }
+    } as unknown as typeof ResizeObserver;
+
+    KeyboardDataset.response = new Subject<TypedResponse>();
+    KeyboardDataset.multiSelect = false;
+    KeyboardDataset.getDataCalls = 0;
+    KeyboardDataset.edit = jest.fn();
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        { provide: GridConfigsProvider, useClass: DataGridConfigsProvider },
+        { provide: DataGridConfigsProvider, useClass: DataGridConfigsProvider },
+        { provide: DataGridDataset, useClass: KeyboardDataset },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe('roles', () => {
+    it('exposes a grid of rows and cells, with a header row', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      expect(grid(render).getAttribute('aria-multiselectable')).toBeNull();
+      // Three rows in a short block, so the last one is in: three rows plus the header.
+      expect(grid(render).getAttribute('aria-rowcount')).toBe('4');
+
+      const headerRow: HTMLElement = grid(render).querySelector<HTMLElement>('.header-row')!;
+      expect(headerRow.getAttribute('role')).toBe('row');
+      expect(headerRow.getAttribute('aria-rowindex')).toBe('1');
+      expect(headerRow.querySelectorAll('[role="columnheader"]').length).toBe(2);
+
+      const rows: HTMLElement[] = gridRows(render);
+      expect(rows.every((row: HTMLElement) => row.getAttribute('role') === 'row')).toBe(true);
+      expect(rows.every((row: HTMLElement) => grid(render).contains(row))).toBe(true);
+      expect(rows.map((row: HTMLElement) => row.getAttribute('aria-rowindex'))).toEqual(['2', '3', '4']);
+      expect(rows.map((row: HTMLElement) => row.getAttribute('aria-selected'))).toEqual(['false', 'false', 'false']);
+      expect(rows[0].querySelectorAll('[role="gridcell"]').length).toBe(2);
+    });
+
+    it('marks a multi-select grid and its selected rows', async () => {
+      KeyboardDataset.multiSelect = true;
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      dataset.selectRow(dataset.loadedKeys![1]);
+      await render.fixture.whenStable();
+
+      expect(grid(render).getAttribute('aria-multiselectable')).toBe('true');
+      expect(gridRows(render).map((row: HTMLElement) => row.getAttribute('aria-selected'))).toEqual([
+        'false',
+        'true',
+        'false',
+      ]);
+      // The selection checkbox sits in a cell of its own.
+      expect(gridRows(render)[0].querySelectorAll('[role="gridcell"]').length).toBe(3);
+    });
+
+    it('counts the rows from totalRows, and -1 while more rows may come', async () => {
+      const render: OnPushRender<DataGridComponent> = renderUnderOnPush(DataGridComponent);
+      await render.fixture.whenStable();
+
+      expect(grid(render).getAttribute('aria-rowcount')).toBe('-1');
+
+      KeyboardDataset.response.next({ items: fewRows, totalRows: 250 });
+      KeyboardDataset.response.complete();
+      await render.fixture.whenStable();
+
+      expect(grid(render).getAttribute('aria-rowcount')).toBe('251');
+    });
+
+    it('takes its name from the gridLabel setting', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      dataset.configs.gridLabel = 'Customers';
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      expect(grid(render).getAttribute('aria-label')).toBe('Customers');
+    });
+
+    it('has no name without the setting', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      expect(grid(render).hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('announces the messages in a status region outside the grid, and hides the visible copies', async () => {
+      const render: OnPushRender<DataGridComponent> = renderUnderOnPush(DataGridComponent);
+      await render.fixture.whenStable();
+
+      const status: HTMLElement = render.element.querySelector<HTMLElement>('[role="status"]')!;
+      expect(grid(render).contains(status)).toBe(false);
+      expect(status.textContent?.trim()).toBe('Loading...');
+      expect(render.element.querySelector('.loading')?.getAttribute('aria-hidden')).toBe('true');
+
+      KeyboardDataset.response.next([]);
+      KeyboardDataset.response.complete();
+      await render.fixture.whenStable();
+
+      expect(status.textContent?.trim()).toBe('No results');
+      expect(render.element.querySelector('.message')?.getAttribute('aria-hidden')).toBe('true');
+    });
+  });
+
+  describe('roving tabindex', () => {
+    it('makes the first row the one Tab stop, and keeps cell controls out of the Tab order', async () => {
+      KeyboardDataset.multiSelect = true;
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      expect(tabIndexes(render)).toEqual(['0', '-1', '-1']);
+      const controls: HTMLElement[] = Array.from(
+        render.element.querySelectorAll<HTMLElement>('lib-data-grid-row input, lib-data-grid-row button'),
+      );
+      expect(controls.length).toBe(6);
+      expect(controls.every((control: HTMLElement) => control.getAttribute('tabindex') === '-1')).toBe(true);
+    });
+
+    it('moves the Tab stop to the focused row', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      dataset.setFocusedRow(dataset.loadedKeys![2]);
+      await render.fixture.whenStable();
+
+      expect(tabIndexes(render)).toEqual(['-1', '-1', '0']);
+      expect(gridRows(render)[2].classList).toContain('focused');
+    });
+
+    it('takes the rows out of the Tab order while the grid is disabled', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded(fewRows, { disabled: true });
+
+      expect(tabIndexes(render)).toEqual([null, null, null]);
+      expect(grid(render).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('falls back to the first row after a refresh drops the focused row, without moving the focus', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      gridRows(render)[0].focus();
+      await press(render, gridRows(render)[0], 'ArrowDown');
+      expect(tabIndexes(render)).toEqual(['-1', '0', '-1']);
+
+      const outside: HTMLButtonElement = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+
+      KeyboardDataset.response = new Subject<TypedResponse>();
+      dataset.refresh();
+      KeyboardDataset.response.next(fewRows);
+      KeyboardDataset.response.complete();
+      await render.fixture.whenStable();
+
+      expect(dataset.focusedRowKey).toBeNull();
+      expect(tabIndexes(render)).toEqual(['0', '-1', '-1']);
+      expect(document.activeElement).toBe(outside);
+      outside.remove();
+    });
+  });
+
+  describe('selecting on click in a multi-select grid', () => {
+    it('toggles the row once for a click on its checkbox, its label or the row', async () => {
+      KeyboardDataset.multiSelect = true;
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      const row: HTMLElement = gridRows(render)[1];
+      const key: string = dataset.loadedKeys![1];
+
+      row.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+      await render.fixture.whenStable();
+      expect(dataset.selectedRowKeys).toEqual([key]);
+
+      row.querySelector<HTMLLabelElement>('label.selection-target')!.click();
+      await render.fixture.whenStable();
+      expect(dataset.selectedRowKeys).toEqual([]);
+
+      row.querySelector<HTMLElement>('.cell:not(.selection)')!.click();
+      await render.fixture.whenStable();
+      expect(dataset.selectedRowKeys).toEqual([key]);
+      expect(row.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+    });
+  });
+
+  describe('keys', () => {
+    it('moves the focus and the focused row with the arrows, Home and End', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      const keys: string[] = dataset.loadedKeys!;
+      gridRows(render)[0].focus();
+
+      const down: KeyboardEvent = await press(render, gridRows(render)[0], 'ArrowDown');
+      expect(down.defaultPrevented).toBe(true);
+      expect(dataset.focusedRowKey).toBe(keys[1]);
+      expect(document.activeElement).toBe(rowAt(render, 1));
+
+      await press(render, rowAt(render, 1)!, 'End');
+      expect(dataset.focusedRowKey).toBe(keys[2]);
+      expect(document.activeElement).toBe(rowAt(render, 2));
+
+      // At the last row, ArrowDown stays put.
+      await press(render, rowAt(render, 2)!, 'ArrowDown');
+      expect(dataset.focusedRowKey).toBe(keys[2]);
+
+      await press(render, rowAt(render, 2)!, 'ArrowUp');
+      expect(dataset.focusedRowKey).toBe(keys[1]);
+      expect(document.activeElement).toBe(rowAt(render, 1));
+
+      await press(render, rowAt(render, 1)!, 'Home');
+      expect(dataset.focusedRowKey).toBe(keys[0]);
+      expect(document.activeElement).toBe(rowAt(render, 0));
+      expect(tabIndexes(render)).toEqual(['0', '-1', '-1']);
+    });
+
+    it('selects the row it moves to in a single-select grid, as a click does', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      await press(render, gridRows(render)[0], 'ArrowDown');
+
+      expect(dataset.selectedRowKeys).toEqual([dataset.loadedKeys![1]]);
+      expect(rowAt(render, 1)!.getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('moves without selecting in a multi-select grid, where Space toggles the row', async () => {
+      KeyboardDataset.multiSelect = true;
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      const keys: string[] = dataset.loadedKeys!;
+
+      await press(render, gridRows(render)[0], 'ArrowDown');
+      expect(dataset.focusedRowKey).toBe(keys[1]);
+      expect(dataset.selectedRowKeys).toEqual([]);
+
+      const space: KeyboardEvent = await press(render, rowAt(render, 1)!, ' ');
+      expect(space.defaultPrevented).toBe(true);
+      expect(dataset.selectedRowKeys).toEqual([keys[1]]);
+      expect(rowAt(render, 1)!.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+
+      await press(render, rowAt(render, 1)!, ' ');
+      expect(dataset.selectedRowKeys).toEqual([]);
+      expect(rowAt(render, 1)!.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(false);
+    });
+
+    it('leaves Space alone in a single-select grid', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      const space: KeyboardEvent = await press(render, gridRows(render)[2], ' ');
+
+      expect(space.defaultPrevented).toBe(false);
+      expect(dataset.selectedRowKeys).toEqual([]);
+    });
+
+    it('emits rowActivated on Enter', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const activated: unknown[] = [];
+      dataset.rowActivated.subscribe((rowData: unknown) => activated.push(rowData));
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      await press(render, gridRows(render)[1], 'Enter');
+
+      expect(activated).toEqual([fewRows[1]]);
+    });
+
+    it('moves by a page with PageDown and PageUp', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      // jsdom has no Element.scrollTo, which the viewport's scrollToIndex ends in.
+      const scrollToIndex: jest.SpyInstance = jest
+        .spyOn(CdkVirtualScrollViewport.prototype, 'scrollToIndex')
+        .mockImplementation(() => undefined);
+      const render: OnPushRender<DataGridComponent> = await renderLoaded(fullBlock);
+      const keys: string[] = dataset.loadedKeys!;
+
+      // jsdom lays nothing out, so a page is the rowsToDisplay setting: 6 rows. Rows 0 to 4 are
+      // rendered, so row 6 is reached through the viewport.
+      await press(render, gridRows(render)[0], 'PageDown');
+      expect(dataset.focusedRowKey).toBe(keys[6]);
+      expect(scrollToIndex).toHaveBeenCalledWith(6);
+
+      await press(render, rowAt(render, 4)!, 'PageUp');
+      expect(dataset.focusedRowKey).toBe(keys[0]);
+      expect(document.activeElement).toBe(rowAt(render, 0));
+    });
+
+    it('scrolls a row outside the rendered rows into view, focuses it once rendered, and loads the next block', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      // jsdom has no layout and no Element.scrollTo. The stand-in does what the scroll would end
+      // in: the viewport reports the new offset and works out the rows to render from it.
+      const scrollToIndex: jest.SpyInstance = jest
+        .spyOn(CdkVirtualScrollViewport.prototype, 'scrollToIndex')
+        .mockImplementation(function (this: CdkVirtualScrollViewport, index: number): void {
+          jest.spyOn(this, 'measureScrollOffset').mockReturnValue(index * dataset.configs.rowHeight);
+          this.checkViewportSize();
+        });
+      const render: OnPushRender<DataGridComponent> = await renderLoaded(fullBlock);
+      const keys: string[] = dataset.loadedKeys!;
+      expect(rowAt(render, 99)).toBeNull();
+      expect(KeyboardDataset.getDataCalls).toBe(1);
+
+      KeyboardDataset.response = new Subject<TypedResponse>();
+      await press(render, gridRows(render)[0], 'End');
+
+      expect(scrollToIndex).toHaveBeenCalledWith(99);
+      expect(dataset.focusedRowKey).toBe(keys[99]);
+      expect(KeyboardDataset.getDataCalls).toBe(2);
+      expect(document.activeElement).toBe(rowAt(render, 99));
+      expect(rowAt(render, 99)!.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('ignores every key while the grid is disabled', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const activated: unknown[] = [];
+      dataset.rowActivated.subscribe((rowData: unknown) => activated.push(rowData));
+      const render: OnPushRender<DataGridComponent> = await renderLoaded(fewRows, { disabled: true });
+
+      const down: KeyboardEvent = await press(render, gridRows(render)[0], 'ArrowDown');
+      await press(render, gridRows(render)[0], 'Enter');
+
+      expect(down.defaultPrevented).toBe(false);
+      expect(dataset.focusedRowKey).toBeNull();
+      expect(activated).toEqual([]);
+    });
+
+    it('leaves the keys of a control inside a cell to the control', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      const activated: unknown[] = [];
+      dataset.rowActivated.subscribe((rowData: unknown) => activated.push(rowData));
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      const button: HTMLButtonElement = gridRows(render)[0].querySelector<HTMLButtonElement>('button.row-action')!;
+
+      const down: KeyboardEvent = await press(render, button, 'ArrowDown');
+      const enter: KeyboardEvent = await press(render, button, 'Enter');
+
+      expect(down.defaultPrevented).toBe(false);
+      expect(enter.defaultPrevented).toBe(false);
+      expect(dataset.focusedRowKey).toBeNull();
+      expect(activated).toEqual([]);
     });
   });
 });
