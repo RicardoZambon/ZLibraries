@@ -117,6 +117,9 @@ jobs:
   # before it can block. tools/style-snapshot/README.md has the details.
   visual-regression:
     name: Visual regression (report only)
+    # The workflow listens for `edited` so a stacked PR runs once GitHub retargets it to main. A title
+    # or description edit fires the same event and would rebuild two Storybooks for nothing.
+    if: ${{ github.event.action != 'edited' || github.event.changes.base != null }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
