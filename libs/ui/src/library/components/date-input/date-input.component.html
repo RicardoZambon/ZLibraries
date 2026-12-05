@@ -24,6 +24,19 @@
     (input)="onDateTyped($event)"
     (keydown)="onFieldKeydown($event)"
   />
+  <!-- A pointer shortcut, next to the date it fills. Keyboard users open the calendar with
+  Alt+Down in the field, so the button stays out of the tab order and out of the accessibility
+  tree, like the clear button of lib-catalog-select. -->
+  <button
+    class="calendar-toggle"
+    type="button"
+    tabindex="-1"
+    aria-hidden="true"
+    [disabled]="isDisabled() || readOnly()"
+    (click)="onToggleClick()"
+  >
+    <i class="fa-regular fa-calendar fa-fw"></i>
+  </button>
   @if (mode() === 'datetime') {
     <input
       class="time-field"
@@ -42,19 +55,6 @@
       (keydown)="onFieldKeydown($event)"
     />
   }
-  <!-- A pointer shortcut. Keyboard users open the calendar with Alt+Down in the field, so the
-  button stays out of the tab order and out of the accessibility tree, like the clear button of
-  lib-catalog-select. -->
-  <button
-    class="calendar-toggle"
-    type="button"
-    tabindex="-1"
-    aria-hidden="true"
-    [disabled]="isDisabled() || readOnly()"
-    (click)="onToggleClick()"
-  >
-    <i class="fa-regular fa-calendar fa-fw"></i>
-  </button>
 </div>
 
 <ng-template #calendarTemplate>

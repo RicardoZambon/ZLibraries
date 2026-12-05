@@ -70,7 +70,11 @@
 .calendar-toggle {
   @apply inline-flex w-9 shrink-0 cursor-pointer items-center justify-center;
   color: var(--color-content-secondary);
-  border-radius: 0 var(--radius-field) var(--radius-field) 0;
+
+  /* Rounded only when it closes the field; in datetime mode the time box follows it. */
+  &:last-child {
+    border-radius: 0 var(--radius-field) var(--radius-field) 0;
+  }
 
   &:hover:not(:disabled) {
     background-color: var(--state-hover);
