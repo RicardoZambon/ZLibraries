@@ -151,6 +151,12 @@ constructor() {
 | `totalRowText`      | The same text for a total of exactly 1.                                          |
 | `booleanTrueText`   | Screen-reader text of a true boolean cell. Default "Yes".                        |
 | `booleanFalseText`  | Screen-reader text of a false boolean cell. Default "No".                        |
+| `columnChooser`     | Adds the column chooser. See [Column settings](#column-settings).                |
+| `columnChooserText` | Name and tooltip of the chooser button. Default "Choose columns".                |
+| `resetColumnsText`  | Text of the chooser's reset button. Default "Reset columns".                     |
+| `resizableColumns`  | Adds a resize handle to each header cell. Default `false`.                       |
+| `resizeColumnText`  | Name of a resize handle, with a `{{ column }}` placeholder.                      |
+| `columnsStateKey`   | Saves hidden columns and widths in `localStorage` under this key.                |
 
 The total shows only when `getData` returns `{ items, totalRows }`. A plain array has no total, so
 nothing shows. The count is formatted in the application's language. `totalRowsText` and
@@ -196,6 +202,83 @@ are not selected, and they come in unselected as the user scrolls.
 The header checkbox is named by `selectAllText` and each row's checkbox by `selectRowText`. They
 are translation keys or plain text. The library defaults are `Select all rows` and `Select row`;
 the framework's provider uses the `Grid-SelectAll` and `Grid-SelectRow` keys.
+
+## Column settings
+
+Users can hide, show and resize columns, and the grid can remember what they chose.
+
+<!-- example: data-grid-column-settings -->
+
+```ts
+constructor() {
+  super();
+  this.configs = {
+    ...this.configs,
+    columnChooser: true,
+    resizableColumns: true,
+    columnsStateKey: 'customers',
+  };
+}
+```
+
+### Hiding columns
+
+`columnChooser: true` adds a small button at the end of the header. It opens a list of the
+columns, each with a checkbox, and a Reset columns button. The list shows each column's translated
+`headerName`. A hidden column leaves the header, the rows and the grid template.
+
+- `hidden: true` on a column starts it hidden. The user can show it from the chooser.
+- `hideable: false` keeps a column always visible and out of the chooser. Use it for the column
+  that names the record. An `actions` column is not hideable unless it sets `hideable: true`. The
+  selection column is never in the chooser.
+- The last visible data column cannot be hidden: its checkbox is disabled.
+- Reset columns shows the columns as declared, drops every width and clears the saved state.
+
+The button does not show with `hideColumnHeaders`. The header and the rows keep room at their end
+for it, so the columns stay in line.
+
+### Resizing columns
+
+`resizableColumns: true` adds a handle at the end edge of each header cell. The selection and
+`actions` columns have none.
+
+- Drag the handle to change the width. A resized column becomes a fixed track of that many pixels
+  instead of its `size`.
+- Double-click the handle to give the column its `size` back.
+- A column is at least 48px wide (`MIN_GRID_COLUMN_WIDTH`, 3rem at the default font size).
+
+The width is the column's track in the rows' grid template. The header copies the width of the
+cells as they render, as it does for every column, so the heading stays over its cells.
+
+### Saving the columns
+
+With `columnsStateKey`, the grid saves the hidden columns and the widths in `localStorage` under
+`zambon-dev.grid.{columnsStateKey}`, and restores them when it starts. Use a key unique to the
+grid. The value is JSON, keyed by column `field`:
+
+```json
+{ "hidden": ["city", "phone"], "widths": { "email": 280 } }
+```
+
+- A field no column has any more is ignored, and so is a value that does not parse.
+- A saved state that would hide every data column is ignored.
+- Nothing is read or saved where there is no `localStorage`, such as a prerender.
+
+Give each column a unique `field`: two columns with the same field hide and resize together.
+
+### From code
+
+The dataset holds the state. `visibleColumns` lists the columns that show.
+`setColumnHidden(field, hidden)` and `setColumnWidth(field, width)` change them as the user does;
+a `null` width gives the column its size back. `resetColumns()` does what the reset button does.
+
+### Texts
+
+The button is named by `columnChooserText` and the reset by `resetColumnsText`. Each handle is
+named by `resizeColumnText`, where `{{ column }}` is the column's header. They are translation keys
+or plain text. The library defaults are "Choose columns", "Reset columns" and
+"Resize {{ column }}"; the framework's provider uses the `Grid-Columns`, `Grid-ResetColumns` and
+`Grid-ResizeColumn` keys.
 
 ## Row actions
 
@@ -296,6 +379,15 @@ keeps the pattern simple while virtual scrolling adds and removes rows.
 The grid is one Tab stop. Only one row has `tabindex="0"`: the focused row, or the first row when
 no row is focused. Every other row has `tabindex="-1"`. Tab moves into the grid on that row, and the
 next Tab leaves the grid.
+
+The column chooser button is a Tab stop of its own, before the header. It sits outside the grid
+element, because a row holds only cells. It has `aria-haspopup="dialog"` and `aria-expanded`. The
+chooser opens as a `dialog` named like the button. The focus moves to its first checkbox and stays
+inside. Escape, or a click outside, closes it and puts the focus back on the button.
+
+Each resize handle is a Tab stop with `role="separator"`, `aria-orientation="vertical"`, the width
+in `aria-valuenow` and the minimum in `aria-valuemin`. Arrow Right widens the column by 16px and
+Arrow Left narrows it.
 
 When the focused row scrolls out of the rendered rows, the first rendered row takes the Tab stop,
 so the grid stays reachable. After `refresh()`, or when the focused row is removed, the Tab stop

@@ -123,6 +123,14 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     load: () => import('./examples/data-grid/data-grid-keyboard.example').then((m) => m.DataGridKeyboardExample),
     files: [file('data-grid/data-grid-keyboard.example.ts')],
   },
+  {
+    id: 'data-grid-column-settings',
+    title: 'Column settings',
+    description: 'Hide and show columns, resize them, and keep both in localStorage.',
+    load: () =>
+      import('./examples/data-grid/data-grid-column-settings.example').then((m) => m.DataGridColumnSettingsExample),
+    files: [file('data-grid/data-grid-column-settings.example.ts')],
+  },
 
   // Catalog select
   {

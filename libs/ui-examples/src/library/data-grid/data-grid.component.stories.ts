@@ -1,6 +1,7 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { DataGridComponent } from '@zambon-dev/ui/library';
 import { DataGridBasicExample } from '../../examples/data-grid/data-grid-basic.example';
+import { DataGridColumnSettingsExample } from '../../examples/data-grid/data-grid-column-settings.example';
 import { DataGridChildListExample } from '../../examples/data-grid/data-grid-child-list.example';
 import { DataGridKeyboardExample } from '../../examples/data-grid/data-grid-keyboard.example';
 import { DataGridLoadFailureExample } from '../../examples/data-grid/data-grid-load-failure.example';
@@ -16,6 +17,7 @@ const meta: Meta<DataGridComponent> = {
       imports: [
         DataGridBasicExample,
         DataGridChildListExample,
+        DataGridColumnSettingsExample,
         DataGridKeyboardExample,
         DataGridLoadFailureExample,
         DataGridMultiSelectExample,
@@ -77,6 +79,14 @@ export const RowActions: Story = {
  */
 export const Keyboard: Story = {
   render: () => ({ template: `<example-data-grid-keyboard></example-data-grid-keyboard>` }),
+};
+
+/**
+ * The column chooser, resize handles between headings and the state kept in `localStorage`. Reload
+ * the story: the columns stay as you left them until Reset columns.
+ */
+export const ColumnSettings: Story = {
+  render: () => ({ template: `<example-data-grid-column-settings></example-data-grid-column-settings>` }),
 };
 
 export const Disabled: Story = {

@@ -153,8 +153,9 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
     return this.rowIndex() + (this.dataGridDataset.configs.hideColumnHeaders ? 1 : 2);
   }
 
+  /** The columns the row shows: the dataset's columns without the hidden ones. */
   protected get columns(): IGridColumn[] {
-    return this.dataGridDataset.columns;
+    return this.dataGridDataset.visibleColumns;
   }
 
   private get isLaidOut(): boolean {
@@ -207,7 +208,7 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
     action.handler(this.rowData);
   }
 
-  protected onResize(colIndex: number, event: ResizeObserverEntry): void {
+  protected onResize(column: IGridColumn, event: ResizeObserverEntry): void {
     const width: number = event.contentRect.width;
 
     // A zero means one of two very different things. Before the grid is laid out every column
@@ -226,8 +227,8 @@ export class DataGridRowComponent extends BaseComponent implements OnInit {
     // which virtual scrolling keeps changing. Measuring once and latching left the header copying
     // a width the body no longer had, and with many columns that drift accumulated into cells
     // sitting under the wrong heading.
-    if (this.columns[colIndex].realSize !== width) {
-      this.columns[colIndex].realSize = width;
+    if (column.realSize !== width) {
+      column.realSize = width;
     }
   }
 

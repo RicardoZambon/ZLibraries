@@ -93,4 +93,25 @@ export interface IGridColumn {
    * `actions`, `center` for `boolean`, and `start` otherwise.
    */
   align?: GridColumnAlign;
+  /**
+   * Starts the column hidden. The user can show it again from the column chooser, when the grid
+   * has one. Ignored when `hideable` is `false`. Defaults to `false`.
+   */
+  hidden?: boolean;
+  /**
+   * Whether the user can hide the column from the column chooser. Set `false` for a column the user
+   * must always see, such as the record's name. Defaults to `true`, and to `false` for `actions`.
+   */
+  hideable?: boolean;
+}
+
+/**
+ * What a grid with `columnsStateKey` keeps in `localStorage`: the fields of the hidden columns and
+ * the width in pixels of each resized column, by field.
+ */
+export interface IGridColumnsState {
+  /** The `field` of each column the user hid. */
+  hidden: string[];
+  /** The width in pixels of each column the user resized, keyed by `field`. */
+  widths: Record<string, number>;
 }

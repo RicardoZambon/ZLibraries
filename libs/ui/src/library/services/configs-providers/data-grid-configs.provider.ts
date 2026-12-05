@@ -29,6 +29,11 @@ export class DataGridConfigsProvider extends GridConfigsProvider<DataGridConfigs
       totalRowText: '{{ count }} record',
       booleanTrueText: 'Yes',
       booleanFalseText: 'No',
+      columnChooser: false,
+      columnChooserText: 'Choose columns',
+      resetColumnsText: 'Reset columns',
+      resizableColumns: false,
+      resizeColumnText: 'Resize {{ column }}',
     } as DataGridConfigs;
   }
   //#endregion

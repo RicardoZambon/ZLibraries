@@ -53,4 +53,35 @@ export type DataGridConfigs = GridConfigs & {
   booleanTrueText?: string;
   /** The same for a false value, when the column sets no `falseText`. Defaults to `No`. */
   booleanFalseText?: string;
+  /**
+   * Shows a button at the end of the header that opens the column chooser, where the user hides
+   * and shows columns. See `IGridColumn.hideable`. Defaults to `false`.
+   */
+  columnChooser?: boolean;
+  /**
+   * The column chooser button's accessible name and tooltip, and the chooser's name, as a
+   * translation key or plain text. Defaults to `Choose columns`.
+   */
+  columnChooserText?: string;
+  /**
+   * The text of the chooser's button that shows every column and clears every width again, as a
+   * translation key or plain text. Defaults to `Reset columns`.
+   */
+  resetColumnsText?: string;
+  /**
+   * Gives each header cell a handle at its end edge that resizes the column, by dragging or with
+   * the arrow keys. The selection and `actions` columns have none. Defaults to `false`.
+   */
+  resizableColumns?: boolean;
+  /**
+   * The resize handle's accessible name, as a translation key or plain text. `{{ column }}` is
+   * replaced by the column's translated header. Defaults to `Resize {{ column }}`.
+   */
+  resizeColumnText?: string;
+  /**
+   * Saves the hidden columns and the column widths in `localStorage` under
+   * `zambon-dev.grid.{columnsStateKey}`, and restores them when the grid starts. Use a key unique
+   * to the grid. No default: without it nothing is saved.
+   */
+  columnsStateKey?: string;
 };

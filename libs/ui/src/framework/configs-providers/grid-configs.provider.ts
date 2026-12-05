@@ -27,6 +27,9 @@ export class FrameworkGridConfigsProvider extends DataGridConfigsProvider {
       totalRowText: 'Grid-TotalRow',
       booleanTrueText: 'Grid-Yes',
       booleanFalseText: 'Grid-No',
+      columnChooserText: 'Grid-Columns',
+      resetColumnsText: 'Grid-ResetColumns',
+      resizeColumnText: 'Grid-ResizeColumn',
     } as DataGridConfigs);
   }
   //#endregion

@@ -26,7 +26,7 @@ the focused row toggles the selection instead. -->
     </label>
   </div>
 }
-@for (column of columns; track column; let i = $index) {
+@for (column of columns; track column) {
   <div
     #cell
     class="cell"
@@ -39,7 +39,7 @@ the focused row toggles the selection instead. -->
     [ngClass]="column.customClass"
   >
     @if (isFirstRow) {
-      <div class="spacer" (onResize)="onResize(i, $event)"></div>
+      <div class="spacer" (onResize)="onResize(column, $event)"></div>
     }
     <ng-container
       *ngTemplateOutlet="
