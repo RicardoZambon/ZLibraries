@@ -408,6 +408,17 @@ describe('GridDataset', () => {
       );
     });
 
+    it('reloads for a new search after a load failed', () => {
+      dataset.getDataMock.mockReturnValueOnce(throwError(() => new Error('down')));
+      dataset.loadRows();
+      expect(dataset.hasBeenLoaded).toBe(false);
+      dataset.getDataMock.mockClear();
+
+      dataset.setSearch('ana');
+
+      expect(dataset.getDataMock).toHaveBeenCalledWith(expect.objectContaining({ search: 'ana' }));
+    });
+
     it('drops the load in flight when the search changes, and shows only the new answer', () => {
       const first: Subject<any[]> = new Subject<any[]>();
       const second: Subject<any[]> = new Subject<any[]>();

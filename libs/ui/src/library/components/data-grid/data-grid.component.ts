@@ -13,6 +13,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   InputSignal,
   NgZone,
   OnDestroy,
@@ -141,10 +142,16 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   private copiedTimer?: ReturnType<typeof setTimeout>;
   private quickSearchTimer?: ReturnType<typeof setTimeout>;
   /**
-   * What the search box holds, exactly as typed. The dataset trims the text it sends; writing that
-   * back into the box would eat a space the user just typed between two words.
+   * What the search box holds, exactly as typed. It follows the dataset's search when code changes
+   * it, such as a "Clear filters" button calling `setSearch('')`. When the change is only the
+   * trimmed form of what is in the box, the box keeps its text: writing the trimmed text back would
+   * eat a space the user just typed between two words.
    */
-  protected readonly quickSearchValue: WritableSignal<string> = signal(this.dataGridDataset?.search ?? '');
+  protected readonly quickSearchValue: WritableSignal<string> = linkedSignal<string, string>({
+    source: () => this.dataGridDataset.search,
+    computation: (search: string, previous?: { source: string; value: string }) =>
+      previous && previous.value.trim() === search ? previous.value : search,
+  });
   /**
    * The key of a row the keyboard moved to that was not rendered yet. It gets the DOM focus after
    * the virtual scroll renders it; see focusPendingRow.
@@ -868,6 +875,10 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
 
   /** Enter in the quick search box searches at once, without waiting for the pause. */
   protected onQuickSearchEnter(event: Event): void {
+    // Enter that ends a word being composed, as in Japanese or Chinese input, is not a search.
+    if ((event as KeyboardEvent).isComposing) {
+      return;
+    }
     event.preventDefault();
     clearTimeout(this.quickSearchTimer);
     this.runQuickSearch();

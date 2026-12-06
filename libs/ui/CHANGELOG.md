@@ -41,6 +41,10 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- **A reload during a load kept the old rows.** `setFilters`, `refresh` or a new `parentEntityId`
+  while a block was still loading was skipped, and that block's answer stayed on screen. The load
+  in flight is now dropped and the grid loads again with the new request.
+
 ### ⚠ Breaking Changes / Migration
 
 ## [1.12.2] - 2026-12-06

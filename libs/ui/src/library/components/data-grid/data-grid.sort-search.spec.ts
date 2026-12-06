@@ -248,6 +248,19 @@ describe(`${DataGridComponent.name} sorting and quick search`, () => {
       expect(searchBox(rendered)!.value).toBe('joao ');
     });
 
+    it('follows a search the application sets from code', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
+      await type(rendered, 'ada');
+      await afterTypingPauses();
+      await rendered.fixture.whenStable();
+
+      TestBed.inject(DataGridDataset).setSearch('');
+      await rendered.fixture.whenStable();
+
+      expect(searchBox(rendered)!.value).toBe('');
+      expect('search' in lastParameters()).toBe(false);
+    });
+
     it('searches at once on Enter', async () => {
       const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
 

@@ -35,6 +35,8 @@ export abstract class GridDataset extends BaseDataset {
   private _search = '';
   /** The load in flight, so a refresh can drop it and its answer never lands. */
   private loadSubscription?: Subscription;
+  /** Whether any load was asked for yet. A lazy grid has none until something loads it. */
+  private loadRequested = false;
   //#endregion
 
   //#region Properties
@@ -202,6 +204,7 @@ export abstract class GridDataset extends BaseDataset {
     }
 
     this.isLoading = true;
+    this.loadRequested = true;
     this.loadStarted.emit();
 
     const parameters: any = {
@@ -354,7 +357,9 @@ export abstract class GridDataset extends BaseDataset {
    * the change for that load instead, as `parentEntityId` does.
    */
   private refreshIfStarted(): void {
-    if (this._hasBeenLoaded || this._isLoading) {
+    // Asked for, not succeeded: after a failed load the grid shows its error, and a new sort or
+    // search must still be able to bring the rows back.
+    if (this.loadRequested) {
       this.refresh();
     }
   }
