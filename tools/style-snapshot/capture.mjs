@@ -124,9 +124,34 @@ const PROPS = [
 ];
 
 /*
+ * Brings every animation to a state that does not depend on when the capture runs. An infinite
+ * one, such as a spinner or the skeleton's pulse, has no end, so it is paused at its first frame.
+ * Anything else, a finite animation or a CSS transition, jumps to its end: that is the state the
+ * user sees at rest, such as the sidebar at its expanded width. Rewinding a transition instead would
+ * record the state from before the change. An animation that already finished is left as it is.
+ *
+ * Installed on the page once and called from both the settle check and the capture, so the two
+ * cannot drift apart.
+ */
+const holdAnimations = () => {
+  window.__styleSnapshotHoldAnimations = () =>
+    document.getAnimations().forEach((animation) => {
+      if (animation.playState === 'finished') return;
+      if (animation.effect?.getComputedTiming().endTime === Infinity) {
+        animation.pause();
+        animation.currentTime = 0;
+      } else {
+        animation.finish();
+      }
+    });
+};
+
+const pauseAnimations = (page) => page.evaluate(() => window.__styleSnapshotHoldAnimations());
+
+/*
  * Wait until the page stops moving, rather than for a fixed time.
  *
- * Pausing animations is not enough. A story keeps doing asynchronous work after the network
+ * Holding animations is not enough. A story keeps doing asynchronous work after the network
  * goes quiet -- the data grid debounces a ResizeObserver for 150ms and then recalculates its
  * viewport, a ribbon button's access check resolves and drops it to 60% opacity, a web font
  * arrives and reflows everything by a fraction of a pixel. A fixed 350ms landed in the middle of
@@ -136,23 +161,12 @@ const PROPS = [
  * The fingerprint is deliberately cheap, and different from what gets captured: box size and
  * opacity are what the late work moves, and reading them is one pass over the tree.
  */
-/** Holds every animation on the page at its first frame. */
-const pauseAnimations = (page) =>
-  page.evaluate(() =>
-    document.getAnimations().forEach((animation) => {
-      animation.pause();
-      animation.currentTime = 0;
-    }),
-  );
-
 const settle = async (page, { interval = 120, stableRounds = 3, timeout = 8000 } = {}) => {
   const fingerprint = () =>
     page.evaluate(() => {
-      // An animation that starts late, after the pause below, is held at its start too.
-      document.getAnimations().forEach((animation) => {
-        animation.pause();
-        animation.currentTime = 0;
-      });
+      // Late work, such as the access check, often changes a value through a transition. Held
+      // here, the transition jumps to its end, so the check sees the new value and waits for it.
+      window.__styleSnapshotHoldAnimations();
       const root = document.querySelector('#storybook-root') ?? document.body;
       const parts = [];
       const walk = (el) => {
@@ -201,6 +215,7 @@ const run = async () => {
   await page.addInitScript((value) => {
     window.__FORCED_THEME__ = value;
   }, theme);
+  await page.addInitScript(holdAnimations);
 
   const snapshot = {};
   for (const id of ids) {
@@ -209,9 +224,9 @@ const run = async () => {
     });
     await page.evaluate(() => document.fonts?.ready);
     // Animations make a snapshot non-deterministic: a spinner mid-rotation or a pulse mid-fade is
-    // not a regression. Each one is paused at its first frame, so every run reads the same values,
-    // while its computed animation and transition properties stay as they are, for the motion
-    // columns. Paused before settling, so a pulse does not keep the page from holding still, and
+    // not a regression. They are held, see holdAnimations, so every run reads the same values,
+    // while the computed animation and transition properties stay as they are, for the motion
+    // columns. Held before settling, so a pulse does not keep the page from holding still, and
     // again right before the capture, for anything that started since.
     await pauseAnimations(page);
     await settle(page);
