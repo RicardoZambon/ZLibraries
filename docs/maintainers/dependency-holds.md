@@ -15,9 +15,16 @@ and the rules below are the ones to follow by hand.
 | `typescript` major                | Dashboard approval, and held at 6.0.x (see below)          |
 | `@ngx-translate/core` major       | Dashboard approval, and held at 16.x (see below)           |
 | `@types/node`                     | Capped below 25, to match the Node version CI runs (24)    |
+| `semantic-release`                | Capped below 26, which needs Node 26 (see below)           |
 
 "Runtime dependency" means the `dependencies` block of the root `package.json`. A major there
 changes what consumers must install, so it is never automatic.
+
+## semantic-release: held at 25.x
+
+semantic-release 26 requires Node 26.13 or later. CI and the Release workflow run Node 24, where
+26 refuses to start, so the next release would fail. Take it together with the move of CI to
+Node 26.
 
 ## TypeScript: held at 6.0.x
 
