@@ -1,38 +1,47 @@
 import { AfterViewInit, Component, inject, Injectable } from '@angular/core';
-import { ButtonComponent, DataGridComponent, DataGridDataset, IGridColumn } from '@zambon-dev/ui/library';
-import { Observable, of } from 'rxjs';
+import {
+  ButtonComponent,
+  DataGridComponent,
+  DataGridDataset,
+  IGridColumn,
+  IListParameters,
+} from '@zambon-dev/ui/library';
+import { Observable } from 'rxjs';
+import { DemoOrdersApi, DemoOrdersPage, ORDER_STATUS_INTENTS, ORDER_STATUS_TEXTS } from './demo-orders';
 
-interface RecordRow {
-  id: number;
-  name: string;
-  status: string;
-}
-
+/** The orders of one customer. The parent record is the customer, set in `parentEntityId`. */
 @Injectable()
-class RecordsDataset extends DataGridDataset {
+class CustomerOrdersDataset extends DataGridDataset {
+  private readonly api: DemoOrdersApi = new DemoOrdersApi(500, 250);
+
   public override columns: IGridColumn[] = [
-    { field: 'id', headerName: 'ID', size: '5rem' },
-    { field: 'name', headerName: 'Name', size: 'minmax(12rem, 1fr)' },
-    { field: 'status', headerName: 'Status', size: '10rem' },
+    { field: 'id', headerName: 'Order', size: '6rem' },
+    { field: 'product', headerName: 'Product', size: 'minmax(10rem, 1fr)' },
+    { field: 'total', headerName: 'Total', type: 'currency', currency: 'BRL', size: '8.5rem' },
+    {
+      field: 'status',
+      headerName: 'Status',
+      type: 'badge',
+      enumValues: ORDER_STATUS_TEXTS,
+      badgeIntents: ORDER_STATUS_INTENTS,
+      size: '7.5rem',
+    },
   ];
 
-  public getData(): Observable<RecordRow[]> {
-    return of([
-      { id: 1, name: 'Alpha record', status: 'Active' },
-      { id: 2, name: 'Beta record', status: 'Pending' },
-      { id: 3, name: 'Gamma record', status: 'Archived' },
-    ]);
+  public getData(parameters: IListParameters): Observable<DemoOrdersPage> {
+    // A real API takes the parent's ID in the URL, such as /customers/{id}/orders.
+    return this.api.list({ ...parameters, filters: { ...parameters.filters, search: this.parentEntityId } });
   }
 }
 
 /**
- * The shape of a child list inside a details form: a shorter grid that loads rows as they scroll
- * into view, with its own New and Remove actions.
+ * The shape of a child list inside a details form: a shorter grid with the orders of the customer
+ * the form shows, and its own New and Remove actions.
  */
 @Component({
   selector: 'example-data-grid-child-list',
   imports: [ButtonComponent, DataGridComponent],
-  providers: [{ provide: DataGridDataset, useClass: RecordsDataset }],
+  providers: [{ provide: DataGridDataset, useClass: CustomerOrdersDataset }],
   template: `
     <div class="p-4 max-w-5xl h-80">
       <lib-data-grid [lazyLoadRows]="true" [showButtons]="true">
@@ -55,8 +64,8 @@ export class DataGridChildListExample implements AfterViewInit {
 
   public ngAfterViewInit(): void {
     // A lazy grid waits to be told whose rows to show. In a details view, ChildList does this when
-    // the record arrives; here the parent is record 1.
-    this.dataset.parentEntityId = 1;
+    // the record arrives; here the parent is the customer Ana Souza.
+    this.dataset.parentEntityId = 'Ana Souza';
     this.dataset.refresh();
   }
 }

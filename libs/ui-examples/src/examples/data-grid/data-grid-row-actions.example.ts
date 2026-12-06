@@ -1,27 +1,31 @@
 import { Component, inject, Injectable, OnDestroy, signal, WritableSignal } from '@angular/core';
-import { DataGridComponent, DataGridDataset, IGridColumn } from '@zambon-dev/ui/library';
-import { Observable, of, Subscription } from 'rxjs';
-
-interface ContractRow {
-  id: number;
-  name: string;
-  status: string;
-  locked: boolean;
-}
+import { DataGridComponent, DataGridDataset, IGridColumn, IListParameters } from '@zambon-dev/ui/library';
+import { Observable, Subscription } from 'rxjs';
+import { DemoOrder, DemoOrdersApi, DemoOrdersPage, ORDER_STATUS_INTENTS, ORDER_STATUS_TEXTS } from './demo-orders';
 
 /**
- * An actions column with Edit and Delete in a multi-select grid. Delete does not show on a locked
- * contract. The header checkbox selects every loaded row.
+ * An actions column with Edit and Delete in a multi-select grid. Delete does not show on a paid
+ * order. The header checkbox selects every loaded row.
  */
 @Injectable()
-class ContractsDataset extends DataGridDataset {
+class OrdersDataset extends DataGridDataset {
   /** What the last row action or double click did, shown under the grid. */
   public readonly lastEvent: WritableSignal<string> = signal('Double-click a row, or use its buttons.');
 
+  private readonly api: DemoOrdersApi = new DemoOrdersApi(60);
+
   public override columns: IGridColumn[] = [
-    { field: 'id', headerName: 'ID', size: '5rem' },
-    { field: 'name', headerName: 'Name', size: 'minmax(12rem, 1fr)' },
-    { field: 'status', headerName: 'Status', size: '8rem' },
+    { field: 'id', headerName: 'Order', size: '6rem' },
+    { field: 'customer.name', headerName: 'Customer', size: 'minmax(10rem, 1fr)' },
+    { field: 'product', headerName: 'Product', size: 'minmax(10rem, 1fr)' },
+    {
+      field: 'status',
+      headerName: 'Status',
+      type: 'badge',
+      enumValues: ORDER_STATUS_TEXTS,
+      badgeIntents: ORDER_STATUS_INTENTS,
+      size: '7.5rem',
+    },
     {
       field: '',
       headerName: '',
@@ -30,16 +34,16 @@ class ContractsDataset extends DataGridDataset {
         {
           icon: 'fa-solid fa-pen',
           label: 'Edit',
-          handler: (row: ContractRow): void => this.lastEvent.set(`Edit ${row.name}`),
+          handler: (order: DemoOrder): void => this.lastEvent.set(`Edit order ${order.id}`),
         },
         {
           icon: 'fa-solid fa-trash',
           label: 'Delete',
           intent: 'danger',
-          visible: (row: ContractRow): boolean => !row.locked,
-          handler: (row: ContractRow): void => {
-            this.removeKeys([this.getRowInternalKey(row)]);
-            this.lastEvent.set(`Deleted ${row.name}`);
+          visible: (order: DemoOrder): boolean => !order.paid,
+          handler: (order: DemoOrder): void => {
+            this.removeKeys([this.getRowInternalKey(order)]);
+            this.lastEvent.set(`Deleted order ${order.id}`);
           },
         },
       ],
@@ -51,13 +55,8 @@ class ContractsDataset extends DataGridDataset {
     this.configs = { ...this.configs, multiSelect: true, selectOnClick: false };
   }
 
-  public getData(): Observable<ContractRow[]> {
-    return of([
-      { id: 1, name: 'Alpha contract', status: 'Active', locked: false },
-      { id: 2, name: 'Beta contract', status: 'Signed', locked: true },
-      { id: 3, name: 'Gamma contract', status: 'Draft', locked: false },
-      { id: 4, name: 'Delta contract', status: 'Active', locked: false },
-    ]);
+  public getData(parameters: IListParameters): Observable<DemoOrdersPage> {
+    return this.api.list(parameters);
   }
 }
 
@@ -68,7 +67,7 @@ class ContractsDataset extends DataGridDataset {
 @Component({
   selector: 'example-data-grid-row-actions',
   imports: [DataGridComponent],
-  providers: [{ provide: DataGridDataset, useClass: ContractsDataset }],
+  providers: [{ provide: DataGridDataset, useClass: OrdersDataset }],
   template: `
     <div class="p-4 max-w-5xl">
       <div class="h-80">
@@ -79,10 +78,10 @@ class ContractsDataset extends DataGridDataset {
   `,
 })
 export class DataGridRowActionsExample implements OnDestroy {
-  protected readonly dataset: ContractsDataset = inject(DataGridDataset) as ContractsDataset;
+  protected readonly dataset: OrdersDataset = inject(DataGridDataset) as OrdersDataset;
 
-  private readonly activated: Subscription = this.dataset.rowActivated.subscribe((row: ContractRow) =>
-    this.dataset.lastEvent.set(`Opened ${row.name}`),
+  private readonly activated: Subscription = this.dataset.rowActivated.subscribe((order: DemoOrder) =>
+    this.dataset.lastEvent.set(`Opened order ${order.id}`),
   );
 
   public ngOnDestroy(): void {

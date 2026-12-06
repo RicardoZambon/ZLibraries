@@ -359,20 +359,27 @@ export abstract class DataGridDataset extends GridDataset {
     super.refresh();
   }
 
-  public override removeKeys(keys: string[]): void {
+  public override removeKeys(keys: string[], deletedFromSource = false): void {
     if (!this.hasLoadedRows) {
       return;
     }
 
-    if (this.hasSelectedRows) {
-      keys
-        .filter((key: string) => this.isKeySelected(key))
-        .forEach((key: string) => {
-          this.removeSelectedRow(key);
-        });
+    // A copy: the keys may be `selectedRowKeys` itself, which the deselection below empties.
+    const keysToRemove: string[] = [...keys];
+    const deselected: string[] = keysToRemove.filter((key: string) => this.isKeySelected(key));
+
+    if (deselected.length > 0) {
+      // Built before the rows go, so each change still carries its row's data. The rows hear it and
+      // clear their checkboxes.
+      const changes: { [id: string]: { rowData: any; selected: boolean } } = {};
+      deselected.forEach((key: string) => {
+        changes[key] = { rowData: this.getRowData(key), selected: false };
+        this.removeSelectedRow(key);
+      });
+      this.selectedRowsChanged.emit(changes);
     }
 
-    super.removeKeys(keys);
+    super.removeKeys(keysToRemove, deletedFromSource);
   }
 
   public selectRow(key: string): void {

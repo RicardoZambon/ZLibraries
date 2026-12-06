@@ -17,6 +17,14 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- **`removeKeys(keys, true)` on grid datasets.** Pass `true` when the API has already deleted the
+  rows. The next block then starts that many rows earlier, so scrolling on after a delete no longer
+  skips rows. Without it, the rows only leave the grid, as before.
+- **`addNewRow(row, false)` on grid datasets.** Pass `false` for a row the API does not hold yet,
+  such as one still to be saved. The next block then starts where it did, so no row is skipped.
+  Without it, the row counts as one the API now holds, as before. The multi-editor's new rows use
+  `false`.
+
 ### Changed
 
 ### Deprecated
@@ -24,6 +32,21 @@ packages are listed under [Package history](#package-history) at the end.
 ### Removed
 
 ### Fixed
+
+- **The data grid stopped loading after a row was added or updated.** `addNewRow` and `updateRow`
+  marked the data as fully loaded, so scrolling down no longer fetched the next block. Only a block
+  from `getData` shorter than the block size now marks the end.
+- **`removeKeys(dataset.selectedRowKeys)` removed nothing.** Removing the selection emptied the
+  same array the rows were then removed from. The rows now go, and `selectedRowsChanged` announces
+  that they are no longer selected, so no checkbox stays ticked.
+- **A disabled data grid could not be scrolled from the keyboard.** Its rows leave the Tab order,
+  so nothing inside the scroll area took focus. While the grid is disabled and has rows, the scroll
+  area is now its Tab stop, named by `gridLabel`. To allow that, `role="rowgroup"` of the rows moved
+  from the `.body` element to the scroll area inside it.
+- **A pinned first column stood out in a data grid with a toolbar.** With `showButtons`, the grid
+  has no surface of its own, so its rows showed the colour behind it while the pinned cells stayed
+  on the solid surface. A grid with `pinFirstColumn` and a toolbar now keeps the solid surface
+  under its header and rows.
 
 ### ⚠ Breaking Changes / Migration
 

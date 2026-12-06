@@ -114,8 +114,20 @@ export abstract class GridDataset extends BaseDataset {
   //#endregion
 
   //#region Public methods
-  public addNewRow(row: any): void {
+  /**
+   * Adds a row after the loaded ones, without a reload.
+   *
+   * @param addedToSource Leave it `true` when the API already holds the row among the rows the grid
+   *   has loaded, such as a saved order an API lists newest first. The next block then starts one
+   *   row later, so the row is not loaded twice. Pass `false` for a row only the grid holds, such as
+   *   a new row still to be saved, so no row is skipped.
+   */
+  public addNewRow(row: any, addedToSource = true): void {
     this.updateLoadedRows([row]);
+
+    if (!addedToSource) {
+      this.recordBlock = Math.max(0, this.recordBlock - 1);
+    }
   }
 
   /** The key of the currently focused row, or null. Read by DataGridRowComponent's host binding. */
@@ -194,6 +206,11 @@ export abstract class GridDataset extends BaseDataset {
           }
 
           this.updateLoadedRows(rows ?? []);
+          // Only a block from the API can mark the end. Rows added or updated in place say nothing
+          // about what the API still has.
+          if ((rows ?? []).length < this.configsProvider.configs.recordBlockSize) {
+            this.loadedLastRow = true;
+          }
 
           this.isLoading = false;
           this._hasBeenLoaded = true;
@@ -215,7 +232,14 @@ export abstract class GridDataset extends BaseDataset {
     this.loadRows();
   }
 
-  public removeKeys(keys: string[]): void {
+  /**
+   * Removes loaded rows by their keys, without a reload.
+   *
+   * @param deletedFromSource Pass `true` when the API has already deleted the rows. Its later rows
+   *   then move up, so the next block starts that many rows earlier and none is skipped. Leave it
+   *   `false` when the rows only leave the grid, such as a removal still to be saved.
+   */
+  public removeKeys(keys: string[], deletedFromSource = false): void {
     if (!this.hasLoadedRows) {
       return;
     }
@@ -233,6 +257,10 @@ export abstract class GridDataset extends BaseDataset {
         this.touched();
         this._loadedRows = this._loadedRows!.filter((_, index) => index !== indexToRemove);
         this.touched();
+
+        if (deletedFromSource) {
+          this.recordBlock = Math.max(0, this.recordBlock - 1);
+        }
       }
     });
   }
@@ -291,9 +319,6 @@ export abstract class GridDataset extends BaseDataset {
     this.touched();
 
     this.recordBlock += rows.length;
-    if (rows.length < this.configsProvider.configs.recordBlockSize) {
-      this.loadedLastRow = true;
-    }
   }
   //#endregion
 

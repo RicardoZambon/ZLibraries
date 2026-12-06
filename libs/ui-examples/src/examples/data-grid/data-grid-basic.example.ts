@@ -1,36 +1,35 @@
 import { Component, Injectable, input } from '@angular/core';
-import { DataGridComponent, DataGridDataset, IGridColumn } from '@zambon-dev/ui/library';
-import { Observable, of } from 'rxjs';
-
-interface RecordRow {
-  id: number;
-  name: string;
-  status: string;
-}
+import { DataGridComponent, DataGridDataset, IGridColumn, IListParameters } from '@zambon-dev/ui/library';
+import { Observable } from 'rxjs';
+import { DemoOrdersApi, DemoOrdersPage } from './demo-orders';
 
 /** The dataset owns the columns and loads the rows. A real one calls your API in `getData`. */
 @Injectable()
-class RecordsDataset extends DataGridDataset {
+class OrdersDataset extends DataGridDataset {
+  /** Stands in for your API service: 500 orders, served a block at a time. */
+  private readonly api: DemoOrdersApi = new DemoOrdersApi(500);
+
   public override columns: IGridColumn[] = [
-    { field: 'id', headerName: 'ID', size: '5rem' },
-    { field: 'name', headerName: 'Name', size: 'minmax(12rem, 1fr)' },
-    { field: 'status', headerName: 'Status', size: '10rem' },
+    { field: 'id', headerName: 'Order', size: '6rem' },
+    { field: 'customer.name', headerName: 'Customer', size: 'minmax(10rem, 1fr)' },
+    { field: 'product', headerName: 'Product', size: 'minmax(10rem, 1fr)' },
+    { field: 'total', headerName: 'Total', type: 'currency', currency: 'BRL', size: '8.5rem' },
   ];
 
-  public getData(): Observable<RecordRow[]> {
-    return of([
-      { id: 1, name: 'Alpha record', status: 'Active' },
-      { id: 2, name: 'Beta record', status: 'Pending' },
-      { id: 3, name: 'Gamma record', status: 'Archived' },
-    ]);
+  /** `parameters` says which block the grid wants: `startRow`, and `endRow` rows from there. */
+  public getData(parameters: IListParameters): Observable<DemoOrdersPage> {
+    return this.api.list(parameters);
   }
 }
 
-/** A grid fed by its own dataset. The grid needs a height from its parent. */
+/**
+ * A grid fed by its own dataset. It loads the next block as you scroll. The grid needs a height
+ * from its parent.
+ */
 @Component({
   selector: 'example-data-grid-basic',
   imports: [DataGridComponent],
-  providers: [{ provide: DataGridDataset, useClass: RecordsDataset }],
+  providers: [{ provide: DataGridDataset, useClass: OrdersDataset }],
   template: `
     <div class="p-4 max-w-5xl h-96">
       <lib-data-grid [disabled]="disabled()"></lib-data-grid>

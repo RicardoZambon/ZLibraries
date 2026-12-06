@@ -1,16 +1,7 @@
 import { Component, Injectable } from '@angular/core';
-import { DataGridComponent, DataGridDataset, IGridColumn } from '@zambon-dev/ui/library';
-import { Observable, of } from 'rxjs';
-
-interface OrderRow {
-  id: number;
-  customer: string;
-  total: number;
-  discount: number;
-  createdOn: string;
-  paid: boolean;
-  status: number;
-}
+import { DataGridComponent, DataGridDataset, IGridColumn, IListParameters } from '@zambon-dev/ui/library';
+import { Observable } from 'rxjs';
+import { DemoOrdersApi, DemoOrdersPage, ORDER_STATUS_INTENTS, ORDER_STATUS_TEXTS } from './demo-orders';
 
 /**
  * Each column names a `type`, and the grid formats the value in the application's language.
@@ -18,13 +9,16 @@ interface OrderRow {
  */
 @Injectable()
 class OrdersDataset extends DataGridDataset {
+  private readonly api: DemoOrdersApi = new DemoOrdersApi(500);
+
   public override columns: IGridColumn[] = [
     { field: 'id', headerName: 'Order', size: '5rem' },
-    { field: 'customer', headerName: 'Customer', size: 'minmax(10rem, 1fr)' },
+    { field: 'customer.name', headerName: 'Customer', size: 'minmax(10rem, 1fr)' },
+    { field: 'quantity', headerName: 'Qty', size: '4.5rem', type: 'number' },
     { field: 'total', headerName: 'Total', size: '9rem', type: 'currency', currency: 'BRL' },
     { field: 'discount', headerName: 'Discount', size: '6rem', type: 'percent' },
     // The API sends UTC without a zone marker; `utc` shows it in the user's time zone.
-    { field: 'createdOn', headerName: 'Created', size: '11rem', type: 'datetime', utc: true },
+    { field: 'orderedOn', headerName: 'Ordered', size: '11rem', type: 'datetime', utc: true },
     {
       field: 'paid',
       headerName: 'Paid',
@@ -38,8 +32,8 @@ class OrdersDataset extends DataGridDataset {
       headerName: 'Status',
       size: '8rem',
       type: 'badge',
-      enumValues: { 1: 'Example-Orders-Open', 2: 'Example-Orders-Shipped', 3: 'Example-Orders-Cancelled' },
-      badgeIntents: { 1: 'info', 2: 'success', 3: 'danger' },
+      enumValues: ORDER_STATUS_TEXTS,
+      badgeIntents: ORDER_STATUS_INTENTS,
     },
   ];
 
@@ -49,39 +43,8 @@ class OrdersDataset extends DataGridDataset {
   }
 
   /** Returns `{ items, totalRows }`, so the grid can show the total under the rows. */
-  public getData(): Observable<{ items: OrderRow[]; totalRows: number }> {
-    return of({
-      items: [
-        {
-          id: 1041,
-          customer: 'Acme Industries',
-          total: 1234.5,
-          discount: 0.1,
-          createdOn: '2026-12-01T13:05:00',
-          paid: true,
-          status: 2,
-        },
-        {
-          id: 1042,
-          customer: 'Globex',
-          total: 89.9,
-          discount: 0,
-          createdOn: '2026-12-03T18:40:00',
-          paid: false,
-          status: 1,
-        },
-        {
-          id: 1043,
-          customer: 'Initech',
-          total: 25780,
-          discount: 0.125,
-          createdOn: '2026-12-04T09:15:00',
-          paid: false,
-          status: 3,
-        },
-      ],
-      totalRows: 1248,
-    });
+  public getData(parameters: IListParameters): Observable<DemoOrdersPage> {
+    return this.api.list(parameters);
   }
 }
 

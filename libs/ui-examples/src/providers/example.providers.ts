@@ -79,8 +79,9 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     // Toast. The close label ships in the framework i18n; the example key is for the params example.
     'Toast-Close': 'Close notification',
     'Example-Toast-RecordsDeleted': '{{ count }} records deleted.',
-    // Data grid typed columns example.
+    // Data grid examples.
     'Example-Orders-Cancelled': 'Cancelled',
+    'Example-Orders-Delivered': 'Delivered',
     'Example-Orders-NotPaid': 'Not paid',
     'Example-Orders-Open': 'Open',
     'Example-Orders-Paid': 'Paid',
@@ -250,8 +251,9 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     // Toast. The close label ships in the framework i18n; the example key is for the params example.
     'Toast-Close': 'Fechar notificação',
     'Example-Toast-RecordsDeleted': '{{ count }} registros excluídos.',
-    // Data grid typed columns example.
+    // Data grid examples.
     'Example-Orders-Cancelled': 'Cancelado',
+    'Example-Orders-Delivered': 'Entregue',
     'Example-Orders-NotPaid': 'Não pago',
     'Example-Orders-Open': 'Aberto',
     'Example-Orders-Paid': 'Pago',

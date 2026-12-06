@@ -276,6 +276,29 @@ describe('DataGridDataset', () => {
 
       expect(dataset.isKeySelected(key)).toBe(false);
     });
+
+    it('removes the selected rows when given selectedRowKeys itself', () => {
+      dataset.configs.multiSelect = true;
+      const [first, second, third]: string[] = dataset.loadedKeys!;
+      dataset.selectRows([first, second]);
+
+      dataset.removeKeys(dataset.selectedRowKeys);
+
+      expect(dataset.loadedKeys).toEqual([third]);
+      expect(dataset.hasSelectedRows).toBe(false);
+    });
+
+    it('tells the rows that their selection ended', () => {
+      dataset.configs.multiSelect = true;
+      const key: string = dataset.loadedKeys![0];
+      dataset.selectRow(key);
+      const changes: jest.Mock = jest.fn();
+      dataset.selectedRowsChanged.subscribe(changes);
+
+      dataset.removeKeys([key]);
+
+      expect(changes).toHaveBeenCalledWith({ [key]: expect.objectContaining({ selected: false }) });
+    });
   });
 
   describe('selectRowID / deselectRowID', () => {

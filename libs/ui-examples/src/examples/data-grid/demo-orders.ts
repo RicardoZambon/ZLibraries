@@ -1,0 +1,203 @@
+import { BadgeIntent, IListParameters } from '@zambon-dev/ui/library';
+import { delay, Observable, of } from 'rxjs';
+
+/**
+ * Demo data shared by the data grid examples: a few hundred orders and a small fake API that
+ * answers the way a real one would, a block at a time and filtered. A real dataset calls your own
+ * service in `getData` instead.
+ */
+
+/** An order status, as the API sends it. */
+export enum OrderStatus {
+  Open = 1,
+  Shipped = 2,
+  Delivered = 3,
+  Cancelled = 4,
+}
+
+/** The status texts, as translation keys. A `badge` or `enum` column takes them in `enumValues`. */
+export const ORDER_STATUS_TEXTS: Record<OrderStatus, string> = {
+  [OrderStatus.Open]: 'Example-Orders-Open',
+  [OrderStatus.Shipped]: 'Example-Orders-Shipped',
+  [OrderStatus.Delivered]: 'Example-Orders-Delivered',
+  [OrderStatus.Cancelled]: 'Example-Orders-Cancelled',
+};
+
+/** The badge colour of each status, for a `badge` column's `badgeIntents`. */
+export const ORDER_STATUS_INTENTS: Record<OrderStatus, BadgeIntent> = {
+  [OrderStatus.Open]: 'info',
+  [OrderStatus.Shipped]: 'warning',
+  [OrderStatus.Delivered]: 'success',
+  [OrderStatus.Cancelled]: 'danger',
+};
+
+export interface DemoCustomer {
+  name: string;
+  city: string;
+  country: string;
+  email: string;
+}
+
+export interface DemoOrder {
+  id: number;
+  /** A nested object. Columns reach into it with a dot path, such as `customer.name`. */
+  customer: DemoCustomer | null;
+  product: string;
+  quantity: number;
+  total: number;
+  discount: number;
+  /** UTC, without a zone marker, as many APIs send it. */
+  orderedOn: string;
+  paid: boolean;
+  status: OrderStatus;
+}
+
+/** The filters the fake API understands. A real API defines its own. */
+export interface DemoOrderFilters {
+  /** Matches the customer's name, city or the product, ignoring case. */
+  search?: string;
+  /** One status, as its number. */
+  status?: string;
+}
+
+const CUSTOMERS: DemoCustomer[] = [
+  { name: 'Ana Souza', city: 'São Paulo', country: 'Brazil', email: 'ana.souza@example.com' },
+  { name: 'Bruno Lima', city: 'Recife', country: 'Brazil', email: 'bruno.lima@example.com' },
+  { name: 'Carla Dias', city: 'Curitiba', country: 'Brazil', email: 'carla.dias@example.com' },
+  { name: 'Diego Alves', city: 'Porto Alegre', country: 'Brazil', email: 'diego.alves@example.com' },
+  { name: 'Elisa Rocha', city: 'Lisbon', country: 'Portugal', email: 'elisa.rocha@example.com' },
+  { name: 'Fábio Nunes', city: 'Porto', country: 'Portugal', email: 'fabio.nunes@example.com' },
+  { name: 'Grace Hopper', city: 'New York', country: 'United States', email: 'grace.hopper@example.com' },
+  { name: 'Hiro Tanaka', city: 'Osaka', country: 'Japan', email: 'hiro.tanaka@example.com' },
+  { name: 'Inês Costa', city: 'Coimbra', country: 'Portugal', email: 'ines.costa@example.com' },
+  { name: 'João Pereira', city: 'Belo Horizonte', country: 'Brazil', email: 'joao.pereira@example.com' },
+  { name: 'Katarina Novak', city: 'Ljubljana', country: 'Slovenia', email: 'katarina.novak@example.com' },
+  { name: 'Lucas Martins', city: 'Salvador', country: 'Brazil', email: 'lucas.martins@example.com' },
+];
+
+const PRODUCTS: { name: string; price: number }[] = [
+  { name: 'Desk lamp', price: 89.9 },
+  { name: 'Office chair', price: 749 },
+  { name: 'Standing desk', price: 2190 },
+  { name: 'Monitor arm', price: 319.5 },
+  { name: 'Mechanical keyboard', price: 459 },
+  { name: 'Wireless mouse', price: 129.9 },
+  { name: 'Notebook stand', price: 159 },
+  { name: 'USB-C dock', price: 899 },
+  { name: 'Webcam', price: 389 },
+  { name: 'Noise-cancelling headset', price: 1299 },
+];
+
+/** The first order's number. */
+const FIRST_ORDER_ID = 1001;
+
+/**
+ * Builds `count` orders. The values follow from the index alone, so every page load, screenshot
+ * and test sees the same rows.
+ */
+export function createDemoOrders(count: number): DemoOrder[] {
+  return Array.from({ length: count }, (_: unknown, index: number): DemoOrder => {
+    const product: { name: string; price: number } = pick(PRODUCTS, index, 1);
+    const quantity: number = pick([1, 1, 1, 2, 2, 3, 4, 5], index, 2);
+    const discount: number = pick([0, 0, 0, 0.05, 0.1, 0.15], index, 3);
+    const status: OrderStatus = pick(
+      [
+        OrderStatus.Delivered,
+        OrderStatus.Delivered,
+        OrderStatus.Delivered,
+        OrderStatus.Shipped,
+        OrderStatus.Shipped,
+        OrderStatus.Open,
+        OrderStatus.Cancelled,
+      ],
+      index,
+      4,
+    );
+    // One order every 7 hours and 13 minutes, going back from the first days of December 2026.
+    const orderedOn: Date = new Date(Date.UTC(2026, 11, 5, 18, 0) - index * (7 * 60 + 13) * 60_000);
+
+    return {
+      id: FIRST_ORDER_ID + index,
+      customer: pick(CUSTOMERS, index, 5),
+      product: product.name,
+      quantity,
+      total: Math.round(product.price * quantity * (1 - discount) * 100) / 100,
+      discount,
+      orderedOn: orderedOn.toISOString().slice(0, 19),
+      paid: status !== OrderStatus.Open && status !== OrderStatus.Cancelled,
+      status,
+    };
+  });
+}
+
+/**
+ * Picks an item for one order and one field. The same index and salt always give the same item,
+ * but the fields do not move in step, so any customer can have any status.
+ */
+function pick<T>(items: readonly T[], index: number, salt: number): T {
+  // An integer hash: small changes to the input spread across the whole result.
+  let hash: number = Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(salt, 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+  hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+  return items[((hash ^ (hash >>> 16)) >>> 0) % items.length];
+}
+
+/** What a list endpoint returns: one block of rows and the total that matches the filters. */
+export interface DemoOrdersPage {
+  items: DemoOrder[];
+  totalRows: number;
+}
+
+/**
+ * A fake orders API held in memory. `list` answers like a paged endpoint: it filters, then returns
+ * the block from `startRow`, `endRow` rows long, after `latency` milliseconds.
+ */
+export class DemoOrdersApi {
+  /** The orders the API holds. Examples that add, change or remove orders edit this list. */
+  public readonly orders: DemoOrder[];
+
+  /** How long each answer takes, in milliseconds. Long enough to see the grid's loading text. */
+  public latency: number;
+
+  constructor(count: number, latency = 0) {
+    this.orders = createDemoOrders(count);
+    this.latency = latency;
+  }
+
+  public list(parameters: IListParameters): Observable<DemoOrdersPage> {
+    const matches: DemoOrder[] = this.filter(parameters.filters as DemoOrderFilters | undefined);
+    // `endRow` is the block size: how many rows to return from `startRow`.
+    const page: DemoOrdersPage = {
+      items: matches.slice(parameters.startRow, parameters.startRow + parameters.endRow).map(copyOrder),
+      totalRows: matches.length,
+    };
+    return this.latency > 0 ? of(page).pipe(delay(this.latency)) : of(page);
+  }
+
+  /** The next free order number. */
+  public nextId(): number {
+    return Math.max(FIRST_ORDER_ID - 1, ...this.orders.map((order: DemoOrder) => order.id)) + 1;
+  }
+
+  private filter(filters?: DemoOrderFilters): DemoOrder[] {
+    const search: string = (filters?.search ?? '').trim().toLocaleLowerCase();
+    const status: number | undefined = filters?.status ? Number(filters.status) : undefined;
+
+    return this.orders.filter(
+      (order: DemoOrder) =>
+        (status === undefined || order.status === status) &&
+        (!search ||
+          [order.customer?.name, order.customer?.city, order.product].some((text: string | undefined) =>
+            text?.toLocaleLowerCase().includes(search),
+          )),
+    );
+  }
+}
+
+/**
+ * A copy of the order, as a real API sends fresh objects. The grid writes its own row key onto
+ * each row it receives, and that must not leak into the API's list.
+ */
+function copyOrder(order: DemoOrder): DemoOrder {
+  return { ...order, customer: order.customer ? { ...order.customer } : null };
+}

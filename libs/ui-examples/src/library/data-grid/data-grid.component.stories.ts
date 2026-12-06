@@ -1,6 +1,12 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { DataGridComponent } from '@zambon-dev/ui/library';
 import { DataGridBasicExample } from '../../examples/data-grid/data-grid-basic.example';
+import { DataGridCustomCellsExample } from '../../examples/data-grid/data-grid-custom-cells.example';
+import { DataGridEditingRowsExample } from '../../examples/data-grid/data-grid-editing-rows.example';
+import { DataGridFilteringExample } from '../../examples/data-grid/data-grid-filtering.example';
+import { DataGridLargeDataExample } from '../../examples/data-grid/data-grid-large-data.example';
+import { DataGridLoadingAndEmptyExample } from '../../examples/data-grid/data-grid-loading-and-empty.example';
+import { DataGridOverviewExample } from '../../examples/data-grid/data-grid-overview.example';
 import { DataGridColumnSettingsExample } from '../../examples/data-grid/data-grid-column-settings.example';
 import { DataGridChildListExample } from '../../examples/data-grid/data-grid-child-list.example';
 import { DataGridDensityAndCopyExample } from '../../examples/data-grid/data-grid-density-and-copy.example';
@@ -17,6 +23,12 @@ const meta: Meta<DataGridComponent> = {
     moduleMetadata({
       imports: [
         DataGridBasicExample,
+        DataGridCustomCellsExample,
+        DataGridEditingRowsExample,
+        DataGridFilteringExample,
+        DataGridLargeDataExample,
+        DataGridLoadingAndEmptyExample,
+        DataGridOverviewExample,
         DataGridChildListExample,
         DataGridColumnSettingsExample,
         DataGridDensityAndCopyExample,
@@ -101,4 +113,51 @@ export const DensityAndCopy: Story = {
 
 export const Disabled: Story = {
   render: () => ({ template: `<example-data-grid-basic [disabled]="true"></example-data-grid-basic>` }),
+};
+
+/**
+ * Every feature at once: 500 orders a block at a time, search and a status filter in the
+ * toolbar, typed columns, row actions, multi-select, the column chooser and resizable columns.
+ */
+export const OrdersScreen: Story = {
+  render: () => ({ template: `<example-data-grid-overview></example-data-grid-overview>` }),
+};
+
+/**
+ * Search and a status filter call `setFilters`, which reloads from the first block. The total
+ * follows the filters, and a search with no match shows the empty message.
+ */
+export const Filtering: Story = {
+  render: () => ({ template: `<example-data-grid-filtering></example-data-grid-filtering>` }),
+};
+
+/**
+ * 10,000 orders behind an API that takes 400ms per block. The grid draws only the rows in view
+ * and loads the next block as the user scrolls.
+ */
+export const LargeData: Story = {
+  render: () => ({ template: `<example-data-grid-large-data></example-data-grid-large-data>` }),
+};
+
+/**
+ * Add, ship and remove orders in place with `addNewRow`, `updateRow` and `removeKeys`. Scroll
+ * afterwards: the next blocks still load.
+ */
+export const EditingRows: Story = {
+  render: () => ({ template: `<example-data-grid-editing-rows></example-data-grid-editing-rows>` }),
+};
+
+/**
+ * The loading text during a slow load, and the empty message when a load returns nothing.
+ */
+export const LoadingAndEmpty: Story = {
+  render: () => ({ template: `<example-data-grid-loading-and-empty></example-data-grid-loading-and-empty>` }),
+};
+
+/**
+ * Column templates: initials and a city for the customer, a bar for the quantity and a badge for
+ * the payment. `customClass` makes the total bold.
+ */
+export const CustomCells: Story = {
+  render: () => ({ template: `<example-data-grid-custom-cells></example-data-grid-custom-cells>` }),
 };
