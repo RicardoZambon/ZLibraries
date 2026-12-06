@@ -25,6 +25,12 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+### ⚠ Breaking Changes / Migration
+
+## [1.13.1] - 2026-12-06
+
+### Fixed
+
 - **Importing anything from `@zambon-dev/ui/shared` pulled unused components into an app.** The
   `externalContentRoutes` table looked like it had side effects, so bundlers kept it, and with it
   the external content page, the tab view, the ribbon and the data grid. A test app that imports
@@ -32,8 +38,6 @@ packages are listed under [Package history](#package-history) at the end.
   unchanged.
 - **Safari searched the data grid with a half-written word.** The Enter that ends an IME
   composition, as in Japanese or Chinese input, ran the quick search there. It no longer does.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.13.0] - 2026-12-06
 
@@ -2975,7 +2979,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.13.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.13.1...HEAD
+[1.13.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.1
 [1.13.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.0
 [1.12.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.12.2
 [1.12.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.12.0
