@@ -85,7 +85,8 @@
   margin-left: auto;
 }
 
-/* Holds the theme switch's place until it loads; see the @defer in the template. */
+/* Holds the theme switch's place until it loads; see the @defer in the template. Its size must
+   match the switch's icon button, 36px, or the header shifts when the switch arrives. */
 .theme-switch-placeholder {
   display: block;
   width: 2.25rem;
