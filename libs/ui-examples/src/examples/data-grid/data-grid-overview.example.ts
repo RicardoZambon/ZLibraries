@@ -98,7 +98,7 @@ class OrdersDataset extends DataGridDataset {
 
   /** Marks the ticked orders as paid, on the API and in the rows already shown. */
   public markSelectedAsPaid(): void {
-    const keys: string[] = [...this.selectedRowKeys];
+    const keys: string[] = this.selectedRowKeys;
     keys.forEach((key: string) => {
       const order: DemoOrder = this.getRowData(key);
       this.saveOrder({ ...order, paid: true });
@@ -110,7 +110,7 @@ class OrdersDataset extends DataGridDataset {
 
   /** Deletes the ticked orders. The rows leave the grid without a reload, and the total drops. */
   public deleteSelected(): void {
-    const keys: string[] = [...this.selectedRowKeys];
+    const keys: string[] = this.selectedRowKeys;
     const ids: number[] = keys.map((key: string) => this.getRowData(key).id);
     ids.forEach((id: number) =>
       this.api.orders.splice(

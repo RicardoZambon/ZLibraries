@@ -270,9 +270,8 @@ scroll position, and the next blocks still load as the user scrolls.
 | `removeKeys(keys, true)` | The same, after the API deleted them. The next block starts that many rows earlier.             |
 
 The keys are the grid's own row keys, as in `selectedRowKeys` or `getRowInternalKey(row)`, not the
-rows' `id`. `selectedRowKeys` is the dataset's own list, and removing the selected rows empties it.
-Copy it first when you still need the keys afterwards, for a count or a message. The total under
-the rows does not change by itself: set `totalRows` on the dataset.
+rows' `id`. `selectedRowKeys` gives a copy, so the keys you read stay as they were after the rows
+go. The total under the rows does not change by itself: set `totalRows` on the dataset.
 
 The flags tell the grid whether the API's own list changed, so the next block starts at the right
 row. A saved row moves the API's later rows down by one; a row not saved yet does not, and the

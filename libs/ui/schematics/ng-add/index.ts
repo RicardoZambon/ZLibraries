@@ -62,7 +62,8 @@ const THEME_SCRIPT = `  <script>
 const DOCS_URL = 'https://ricardozambon.github.io/ZLibraries/guides/getting-started';
 
 const NEXT_STEPS = `
-@zambon-dev/ui is set up. Library components such as lib-button render now.
+@zambon-dev/ui is set up. Once its packages are installed, library components such as lib-button
+render.
 
 The full application shell (MainLayoutComponent and the sign-in screen) needs values only your
 application knows, so add these to the application config yourself:
