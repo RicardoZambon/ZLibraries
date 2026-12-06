@@ -17,11 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `provideThemeDefault()` sets the theme for a user who has not chosen one. With `'system'`, the
-  application follows the operating system, including when it changes, until the user picks a
-  theme. Without it, and with nothing stored, the theme service reads the theme already on the
-  page as the user's choice, so it stops following the operating system. See the design tokens guide.
-
 ### Changed
 
 ### Deprecated
@@ -31,6 +26,15 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 ### ⚠ Breaking Changes / Migration
+
+## [1.14.0] - 2026-12-06
+
+### Added
+
+- `provideThemeDefault()` sets the theme for a user who has not chosen one. With `'system'`, the
+  application follows the operating system, including when it changes, until the user picks a
+  theme. Without it, and with nothing stored, the theme service reads the theme already on the
+  page as the user's choice, so it stops following the operating system. See the design tokens guide.
 
 ## [1.13.2] - 2026-12-06
 
@@ -3005,7 +3009,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.13.2...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.14.0...HEAD
+[1.14.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.14.0
 [1.13.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.2
 [1.13.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.1
 [1.13.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.0
