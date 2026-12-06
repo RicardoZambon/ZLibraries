@@ -91,5 +91,26 @@ describe('UtcDatePipe', () => {
     it('should not shift a string that declares its offset', () => {
       expect(pipe.transform('2026-06-15T23:30:00-03:00')?.toISOString()).toBe('2026-06-16T02:30:00.000Z');
     });
+
+    // A date with no time is a calendar day, not an instant. The `date` pipe after this one shows
+    // the local day, so the day must come back as local midnight of that same day.
+    it('should keep a date with no time on its calendar day', () => {
+      const result: Date | null = pipe.transform('2026-06-15');
+
+      expect([result?.getFullYear(), result?.getMonth(), result?.getDate()]).toEqual([2026, 5, 15]);
+      expect([result?.getHours(), result?.getMinutes()]).toEqual([0, 0]);
+    });
+
+    it('should keep a date with no time on its calendar day despite surrounding spaces', () => {
+      expect(pipe.transform(' 2026-01-01 ')?.getDate()).toBe(1);
+    });
+
+    it('should return null for a day the calendar does not have', () => {
+      expect(pipe.transform('2026-02-30')).toBeNull();
+    });
+
+    it('should keep a year below 100 as written', () => {
+      expect(pipe.transform('0050-01-01')?.getFullYear()).toBe(50);
+    });
   });
 });
