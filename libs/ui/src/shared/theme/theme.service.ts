@@ -107,8 +107,10 @@ export class ThemeService {
       // Unreadable storage is the same as no stored choice.
     }
 
-    if (this.defaultPreference) {
-      return this.defaultPreference;
+    // Checked like the stored value: a default cast from untyped config could be anything.
+    const fallback: unknown = this.defaultPreference;
+    if (fallback === 'light' || fallback === 'dark' || fallback === 'system') {
+      return fallback;
     }
 
     // Nothing stored and no default: honour whatever is already on <html> rather than assuming light. That

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideThemeDefault, THEME_STORAGE_KEY, ThemeService } from './theme.service';
+import { provideThemeDefault, THEME_STORAGE_KEY, ThemePreference, ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
   const attribute = () => document.documentElement.getAttribute('data-theme');
@@ -140,6 +140,17 @@ describe('ThemeService', () => {
 
       expect(theme.preference()).toBe('light');
       expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+    });
+
+    it('ignores a default that is not a theme preference', () => {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      TestBed.configureTestingModule({ providers: [provideThemeDefault('auto' as ThemePreference)] });
+
+      const theme = TestBed.inject(ThemeService);
+      TestBed.tick();
+
+      expect(theme.preference()).toBe('dark');
+      expect(attribute()).toBe('dark');
     });
 
     it('does not store the default, so changing it later reaches every user who never chose', () => {

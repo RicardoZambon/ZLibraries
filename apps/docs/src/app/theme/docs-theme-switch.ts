@@ -9,7 +9,8 @@ import { provideThemeDefault, ThemeService, ThemeSwitchComponent } from '@zambon
  * would pull the shared entry point into the first load: the site builds the package from source,
  * where importing one name from the barrel keeps all of its components. So the default and the
  * service are provided on this component, which only loads inside the shell's @defer block. The
- * switch is the site's only reader of ThemeService.
+ * live examples boot as their own applications, each with its own ThemeService, and get the same
+ * default in ExampleIsland.
  */
 @Component({
   selector: 'docs-theme-switch',

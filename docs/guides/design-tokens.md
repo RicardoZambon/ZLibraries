@@ -226,12 +226,14 @@ already uses the stored choice:
 `'zambon-theme'` must match `THEME_STORAGE_KEY`. Leaving the snippet out does not remove the dark
 theme. It only risks one frame of the wrong theme on load.
 
-When nothing is stored, `ThemeService` keeps whatever theme the attribute already holds, and falls
-back to `light`.
+When nothing is stored and no default is set, `ThemeService` keeps whatever theme the attribute
+already holds, and falls back to `light`.
 
 ### Following the operating system by default
 
-To follow the operating system until the user picks a theme, set the default in the app config:
+To follow the operating system until the user picks a theme, set the default in the app config.
+`ThemeService` belongs to the root injector, so the provider must be there too. In a lazy route's
+or a component's providers, it is ignored without an error.
 
 ```ts
 import { provideThemeDefault } from '@zambon-dev/ui/shared';
