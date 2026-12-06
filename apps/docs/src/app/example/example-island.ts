@@ -80,8 +80,8 @@ export class ExampleIsland {
   public readonly exampleId = input.required<string>();
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   protected readonly failed = signal(false);
-  // The docs application's root injector. This component sits on a lazy route, whose own
-  // injector would make the shared ThemeService depend on that route.
+  // The docs application's root injector, the same one the header's switch passes, so both always
+  // reach one ThemeService, whatever injector this component gets.
   private readonly rootInjector = inject(ApplicationRef).injector;
   private appRef?: ApplicationRef;
   private destroyed = false;

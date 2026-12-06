@@ -1,7 +1,9 @@
 import { createEnvironmentInjector, EnvironmentInjector, Provider } from '@angular/core';
 import { provideThemeDefault, ThemeService } from '@zambon-dev/ui/shared';
 
-let shared: ThemeService | undefined;
+// Keyed by the root injector, so each application gets its own, for example each route a
+// prerender renders in one process.
+const shared = new WeakMap<EnvironmentInjector, ThemeService>();
 
 /**
  * The site's one ThemeService, shared by the header's switch and every live example.
@@ -16,8 +18,12 @@ let shared: ThemeService | undefined;
  * out of the first load.
  */
 export function docsThemeService(root: EnvironmentInjector): ThemeService {
-  shared ??= createEnvironmentInjector([ThemeService, provideThemeDefault('system')], root).get(ThemeService);
-  return shared;
+  let service: ThemeService | undefined = shared.get(root);
+  if (!service) {
+    service = createEnvironmentInjector([ThemeService, provideThemeDefault('system')], root).get(ThemeService);
+    shared.set(root, service);
+  }
+  return service;
 }
 
 /** Provides the site's shared ThemeService in another application, such as a live example. */
