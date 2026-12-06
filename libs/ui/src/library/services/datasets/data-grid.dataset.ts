@@ -52,9 +52,13 @@ export abstract class DataGridDataset extends GridDataset {
   //#endregion
 
   //#region Properties
+  /**
+   * The keys of the selected rows, as a copy. Keep it as long as you need: later selection changes
+   * do not reach it, and changing it does not change the selection.
+   */
   public get selectedRowKeys(): string[] {
     this.tracked();
-    return this._selectedRowKeys;
+    return [...this._selectedRowKeys];
   }
   public set selectedRowKeys(value: string[]) {
     this._selectedRowKeys = value;
@@ -105,7 +109,8 @@ export abstract class DataGridDataset extends GridDataset {
   }
 
   public get hasSelectedRows(): boolean {
-    return this.selectedRowKeys.length > 0;
+    this.tracked();
+    return this._selectedRowKeys.length > 0;
   }
   //#endregion
 
@@ -349,7 +354,8 @@ export abstract class DataGridDataset extends GridDataset {
   }
 
   public isKeySelected(key: any): boolean {
-    return this.selectedRowKeys.indexOf(key) >= 0;
+    this.tracked();
+    return this._selectedRowKeys.indexOf(key) >= 0;
   }
 
   public override refresh(): void {
@@ -364,7 +370,7 @@ export abstract class DataGridDataset extends GridDataset {
       return;
     }
 
-    // A copy: the keys may be `selectedRowKeys` itself, which the deselection below empties.
+    // A copy, so a list the caller still holds is never changed under it.
     const keysToRemove: string[] = [...keys];
     const deselected: string[] = keysToRemove.filter((key: string) => this.isKeySelected(key));
 
@@ -392,7 +398,7 @@ export abstract class DataGridDataset extends GridDataset {
         return;
       }
       // Clear current selected row.
-      this.removeSelectedRow(this.selectedRowKeys[0]);
+      this.removeSelectedRow(this._selectedRowKeys[0]);
     }
 
     if (!this.isKeySelected(key)) {
@@ -493,7 +499,7 @@ export abstract class DataGridDataset extends GridDataset {
   }
 
   protected removeSelectedRow(key: string): void {
-    const index: number = this.selectedRowKeys.indexOf(key);
+    const index: number = this._selectedRowKeys.indexOf(key);
     if (index >= 0) {
       this._selectedRowKeys.splice(index, 1);
       this.touched();

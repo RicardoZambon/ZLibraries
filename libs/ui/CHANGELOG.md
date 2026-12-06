@@ -19,6 +19,11 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Changed
 
+- **`selectedRowKeys` on a data grid dataset gives a copy.** Before, it gave the dataset's own
+  list, so a list you kept changed with the next selection, and removing the selected rows emptied
+  it. Keep the copy as long as you need. To change the selection, use `selectRow`, `deselectRow`,
+  `selectRows` or `clearSelection`, as before.
+
 ### Deprecated
 
 ### Removed
@@ -29,6 +34,8 @@ packages are listed under [Package history](#package-history) at the end.
   calendar day, but the pipe shifted it by the time zone, so west of Greenwich, as in Brazil, it
   showed 4 December. It now comes back as the start of the same day in local time. A day the
   calendar does not have, such as `2026-02-30`, gives `null`.
+- **`ng add` said components render before the packages were installed.** Its closing message
+  now says they render once the package install that follows finishes.
 
 ### ⚠ Breaking Changes / Migration
 

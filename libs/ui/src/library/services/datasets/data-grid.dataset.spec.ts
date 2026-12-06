@@ -266,6 +266,31 @@ describe('DataGridDataset', () => {
     });
   });
 
+  describe('selectedRowKeys', () => {
+    it('gives a list that later selection changes leave alone', () => {
+      dataset.configs.multiSelect = true;
+      const [first, second]: string[] = dataset.loadedKeys!;
+      dataset.selectRow(first);
+      const kept: string[] = dataset.selectedRowKeys;
+
+      dataset.selectRow(second);
+      dataset.removeKeys([first]);
+
+      expect(kept).toEqual([first]);
+      expect(dataset.selectedRowKeys).toEqual([second]);
+    });
+
+    it('cannot change the selection through the list it gives', () => {
+      dataset.configs.multiSelect = true;
+      const key: string = dataset.loadedKeys![0];
+      dataset.selectRow(key);
+
+      dataset.selectedRowKeys.splice(0, 1);
+
+      expect(dataset.isKeySelected(key)).toBe(true);
+    });
+  });
+
   describe('removeKeys', () => {
     it('should also remove from selectedRowKeys', () => {
       dataset.configs.multiSelect = true;

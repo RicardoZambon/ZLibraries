@@ -109,7 +109,7 @@ export class DataGridEditingRowsExample {
 
   /** `updateRow` swaps the data of one row, keyed by the grid's row key. */
   protected ship(): void {
-    const keys: string[] = [...this.dataset.selectedRowKeys];
+    const keys: string[] = this.dataset.selectedRowKeys;
     keys.forEach((key: string) => {
       const order: DemoOrder = this.dataset.getRowData(key);
       const shipped: DemoOrder = { ...order, status: OrderStatus.Shipped };
@@ -125,7 +125,7 @@ export class DataGridEditingRowsExample {
    * starts that many rows earlier and skips none. The total is yours to update.
    */
   protected remove(): void {
-    const keys: string[] = [...this.dataset.selectedRowKeys];
+    const keys: string[] = this.dataset.selectedRowKeys;
     keys.forEach((key: string) => {
       const id: number = this.dataset.getRowData(key).id;
       this.dataset.api.orders.splice(
