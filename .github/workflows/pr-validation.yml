@@ -212,13 +212,15 @@ jobs:
                 continue 2
               fi
             done
+            # diff.mjs exits 1 when styles changed. The step runs under `bash -e`, so a bare call
+            # would end the step there and fail a report-only job; `|| rc=$?` keeps the code instead.
+            rc=0
             node head/tools/style-snapshot/diff.mjs \
               "$REPORT_DIR/style-base-$theme.json" "$REPORT_DIR/style-head-$theme.json" \
-              > "$REPORT_DIR/style-diff-$theme.txt"
-            rc=$?
+              > "$REPORT_DIR/style-diff-$theme.txt" || rc=$?
             node head/tools/style-snapshot/diff.mjs \
               "$REPORT_DIR/style-base-$theme.json" "$REPORT_DIR/style-head-$theme.json" --full \
-              > "$REPORT_DIR/style-diff-$theme-full.txt"
+              > "$REPORT_DIR/style-diff-$theme-full.txt" || true
             cat "$REPORT_DIR/style-diff-$theme.txt"
             if [ "$rc" -eq 1 ]; then
               echo "::warning title=Style snapshot::Computed styles changed in the $theme theme. See the job summary."
