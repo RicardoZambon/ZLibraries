@@ -122,14 +122,14 @@ stories, examples and docs nest one segment per route.
 ## Commands
 
 ```bash
-npx nx build ui                                   # package into dist/libs/ui
-npx nx test ui                                    # Jest, all three layers
-npx nx lint ui                                    # ESLint
-npx nx format:check                               # Prettier, as CI runs it
-npx nx storybook ui-examples                      # Storybook
-npx nx build-storybook ui-examples                # the only step that compiles stories
-node tools/check-packaged-styles.mjs              # after a build
-npx jest --config libs/ui/jest.config.ts --testPathPatterns="my-component"   # one spec
+pnpm exec nx build ui                                   # package into dist/libs/ui
+pnpm exec nx test ui                                    # Jest, all three layers
+pnpm exec nx lint ui                                    # ESLint
+pnpm exec nx format:check                               # Prettier, as CI runs it
+pnpm exec nx storybook ui-examples                      # Storybook
+pnpm exec nx build-storybook ui-examples                # the only step that compiles stories
+node tools/check-packaged-styles.mjs                    # after a build
+pnpm exec jest --config libs/ui/jest.config.ts --testPathPatterns="my-component"   # one spec
 ```
 
 PR validation runs, on affected projects: `format:check`, lint, test, production build,

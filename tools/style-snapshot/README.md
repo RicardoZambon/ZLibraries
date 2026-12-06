@@ -13,11 +13,10 @@ before a change, one after — diff into a list of exactly what moved.
 
 ## Running it
 
-The tool drives Chromium through Playwright. Playwright is not a direct dependency of the
-workspace; it arrives with `@storybook/test-runner`. Download its browser once:
+The tool drives Chromium through Playwright. Download its browser once:
 
 ```bash
-npx playwright install chromium
+pnpm exec playwright install chromium
 ```
 
 Or set `STYLE_SNAPSHOT_CHANNEL=msedge` (or `chrome`) to use an installed browser instead, for a
@@ -27,10 +26,10 @@ another taken the same way.
 Then build Storybook, capture, make the change, rebuild and capture again:
 
 ```bash
-npm run build-storybook -- --skip-nx-cache
+pnpm run build-storybook --skip-nx-cache
 node tools/style-snapshot/capture.mjs dist/storybook/ui-examples before.json
 # ...make the change...
-npm run build-storybook -- --skip-nx-cache
+pnpm run build-storybook --skip-nx-cache
 node tools/style-snapshot/capture.mjs dist/storybook/ui-examples after.json
 node tools/style-snapshot/diff.mjs before.json after.json
 ```
