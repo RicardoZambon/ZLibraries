@@ -19,16 +19,24 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.12.2] - 2026-12-06
+
+### Changed
+
 - **`selectedRowKeys` on a data grid dataset gives a copy.** Before, it gave the dataset's own
   list, so a list you kept changed with the next selection, and removing the selected rows emptied
   it. Keep the copy as long as you need. Setting `selectedRowKeys` keeps a copy of your list too.
   Code that kept the list to see the selection change, or changed the list to change the selection,
   must change. Read `selectedRowKeys` again when you need it, or listen to `selectedRowsChanged`.
   Change the selection with `selectRow`, `deselectRow`, `selectRows` or `clearSelection`.
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
@@ -38,8 +46,6 @@ packages are listed under [Package history](#package-history) at the end.
   calendar does not have, such as `2026-02-30`, gives `null`.
 - **`ng add` said components render before the packages were installed.** Its closing message
   now says they render once its packages are installed.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.12.0] - 2026-12-06
 
@@ -2935,7 +2941,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.12.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.12.2...HEAD
+[1.12.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.12.2
 [1.12.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.12.0
 [1.11.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.11.1
 [1.11.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.11.0
