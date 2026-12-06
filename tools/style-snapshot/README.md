@@ -74,12 +74,17 @@ parent and the host is not recorded, so wrapping a story's markup in an example 
 every path below it. Only the outermost `example-*` element is skipped. One nested inside an
 example, such as a helper component, is recorded like any other element.
 
-**Animated transforms are normalised.** A spinner is mid-rotation at an arbitrary angle, so its
-matrix differs between two runs of the same build. Whether an element animates is the signal, the
-angle is noise, so a rotation matrix on an animated element is recorded as `<animated>`.
+**Animations are held still.** A spinner caught mid-rotation, or the skeleton's pulse caught
+mid-fade, differs between two runs of the same build. So before the page settles, and again right
+before the capture, infinite animations are paused at their first frame, and finite animations and
+transitions jump to their end: the sidebar is captured at its expanded width, as the user sees it
+at rest. Each run reads the same values, and none is hidden: a ribbon button's spinner keeps the
+opacity that shows whether it is loading. The computed animation and transition properties stay as
+they are, so the motion columns still show a change to them. A rotation matrix on an animated
+element is still recorded as `<animated>`.
 
-**It waits for the page to stop moving.** Animations and transitions are forced to zero duration,
-but a story keeps working after the network goes quiet: the data grid debounces a ResizeObserver
+**It waits for the page to stop moving.** Animations are held, but a story keeps working after the
+network goes quiet: the data grid debounces a ResizeObserver
 for 150ms and then recalculates its viewport, a ribbon button's access check resolves and drops it
 to 60% opacity, a web font arrives and reflows everything by a fraction of a pixel. This used to
 wait a flat 350ms, which landed in the middle of that -- two runs against one Storybook build
