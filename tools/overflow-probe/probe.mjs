@@ -90,6 +90,7 @@ const server = createServer((req, res) => {
 const settle = async (page, { interval = 120, stableRounds = 3, timeout = 8000 } = {}) => {
   const fingerprint = () =>
     page.evaluate(() => {
+      window.__overflowProbeHoldAnimations?.();
       const root = document.querySelector('#storybook-root') ?? document.body;
       const parts = [];
       const walk = (el) => {
@@ -210,14 +211,24 @@ const run = async () => {
   const browser = await chromium.launch(channel ? { channel } : {});
   const page = await browser.newPage({ viewport: VIEWPORT });
 
-  // A transition mid-flight has an element somewhere it will not stay, and the settle loop would
-  // either wait it out or catch it. Zeroing them makes the measurement the resting layout.
+  /*
+   * A transition mid-flight has an element somewhere it will not stay, and the settle loop would
+   * either wait it out or catch it. Each fingerprint first jumps finite animations and transitions
+   * to their end, and pauses infinite ones, such as a spinner, at their start. The measurement is
+   * then the resting layout. Same hold as tools/style-snapshot/capture.mjs. A stylesheet that
+   * zeroes durations did nothing here: the init script runs before the page's document exists.
+   */
   await page.addInitScript(() => {
-    const style = document.createElement('style');
-    style.textContent =
-      '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;' +
-      'transition-duration:0s!important;transition-delay:0s!important;}';
-    document.documentElement.appendChild(style);
+    window.__overflowProbeHoldAnimations = () =>
+      document.getAnimations().forEach((animation) => {
+        if (animation.playState === 'finished') return;
+        if (animation.effect?.getComputedTiming().endTime === Infinity) {
+          animation.pause();
+          animation.currentTime = 0;
+        } else {
+          animation.finish();
+        }
+      });
   });
 
   /*
