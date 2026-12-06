@@ -160,13 +160,39 @@ dataset to reload, or `setFilters(filters)` to reload with new filters.
 
 ### Filtering
 
-The grid has no filter controls of its own. Put yours above it, or in its toolbar, and call
+The grid has no filter form of its own; for one free-text box, see the quick search below. Put
+your filters above the grid, or in its toolbar, and call
 `setFilters(filters)` on the dataset when they change. The grid clears its rows and selection and
 loads again from the first block, with the filters in `parameters.filters`. Your API applies them
 and returns the matching block and total. Leave out an empty filter, and wait for a pause in typing
 before searching.
 
 <!-- example: data-grid-filtering -->
+
+### Sorting and quick search
+
+Both are settings, and both are done by the API. The grid only says what the user asked for:
+
+- **`sortable: true`** makes each heading a button. A click sorts by the column ascending, a second
+  click descending, a third no longer. One column sorts at a time. `getData` receives
+  `sort: { [field]: 'asc' | 'desc' }`, and nothing while the grid is not sorted.
+- **`quickSearch: true`** adds a search box at the end of the toolbar. Once typing pauses, the grid
+  reloads and `getData` receives `search`, the trimmed text, and nothing when it is empty.
+
+Either change reloads from the first block, and keeps the filters. A column sorts by its `field`;
+set `sortField` when the API names the field differently, and `sortable: false` on a column the
+API cannot sort, such as one filled in after the query or one that shows text for a number. An
+`actions` column never sorts. The dataset holds the current `sort` and `search`, and
+`setSort(sort)` and `setSearch(text)` change them from code.
+
+ZWebAPI's list helpers apply both, so an application writes nothing for sorting and marks the
+searched properties of its list model with `[QuickSearch]`. See
+[List parameters](../guides/backend-contract.md#list-parameters).
+
+<!-- example: data-grid-sorting-and-search -->
+
+The sortable headings carry `aria-sort`, so screen readers say how the grid is sorted. The search
+box is named by `quickSearchText` and sits in a `search` landmark.
 
 ### Settings per grid
 
@@ -207,6 +233,9 @@ constructor() {
 | `resizableColumns`  | Adds a resize handle to each header cell. Default `false`.                       |
 | `resizeColumnText`  | Name of a resize handle, with a `{{ column }}` placeholder.                      |
 | `columnsStateKey`   | Saves hidden columns and widths in `localStorage` under this key.                |
+| `sortable`          | Makes the headings sort buttons. See [Sorting](#sorting-and-quick-search).       |
+| `quickSearch`       | Adds the quick search box. See [Sorting](#sorting-and-quick-search).             |
+| `quickSearchText`   | Name and placeholder of the search box. Default "Search".                        |
 
 The total shows only when `getData` returns `{ items, totalRows }`. A plain array has no total, so
 nothing shows. The count is formatted in the application's language. `totalRowsText` and

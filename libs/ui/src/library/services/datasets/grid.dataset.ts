@@ -2,6 +2,7 @@ import { EventEmitter, inject, Injectable } from '@angular/core';
 import { Observable, take } from 'rxjs';
 import { GuidHelper } from '../../helpers';
 import { GridConfigs } from '../../models/configs/grid-configs';
+import { IGridSort } from '../../models/data-grid-parameters';
 import { GridConfigsProvider } from '../configs-providers/grid-configs.provider';
 import { BaseDataset } from './base.dataset';
 
@@ -30,6 +31,8 @@ export abstract class GridDataset extends BaseDataset {
   private _loadedKeys?: string[];
   private _loadedRows?: any[];
   private queryFilters?: { [key: string]: string };
+  private _sort: IGridSort | null = null;
+  private _search = '';
   //#endregion
 
   //#region Properties
@@ -58,6 +61,18 @@ export abstract class GridDataset extends BaseDataset {
   public set totalRows(value: number | undefined) {
     this._totalRows = value;
     this.touched();
+  }
+
+  /** The sort the grid asks for, or `null` when it is not sorted. Change it with `setSort`. */
+  public get sort(): IGridSort | null {
+    this.tracked();
+    return this._sort;
+  }
+
+  /** The quick search text, trimmed, or `''`. Change it with `setSearch`. */
+  public get search(): string {
+    this.tracked();
+    return this._search;
   }
 
   public get filters(): { [key: string]: string } | undefined {
@@ -192,6 +207,13 @@ export abstract class GridDataset extends BaseDataset {
       filters: this.queryFilters,
       startRow: this.recordBlock,
     };
+    // Sent only when set, so an API that knows neither sees the same request as before.
+    if (this._sort) {
+      parameters.sort = { [this._sort.field]: this._sort.direction };
+    }
+    if (this._search) {
+      parameters.search = this._search;
+    }
 
     this.getData(parameters)
       .pipe(take(1))
@@ -263,6 +285,30 @@ export abstract class GridDataset extends BaseDataset {
         }
       }
     });
+  }
+
+  /**
+   * Sorts by one field, or clears the sort with `null`, and reloads from the first block. The API
+   * receives it as `sort: { [field]: direction }`.
+   */
+  public setSort(sort: IGridSort | null): void {
+    this._sort = sort ? { ...sort } : null;
+    this.touched();
+    this.refresh();
+  }
+
+  /**
+   * Sets the quick search text and reloads from the first block. The text is trimmed. The API
+   * receives it as `search`, and nothing when it is empty. The same text again does nothing.
+   */
+  public setSearch(text: string | null | undefined): void {
+    const search: string = (text ?? '').trim();
+    if (search === this._search) {
+      return;
+    }
+    this._search = search;
+    this.touched();
+    this.refresh();
   }
 
   public setFilters(filters?: { [key: string]: string }): void {

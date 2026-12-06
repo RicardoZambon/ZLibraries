@@ -30,7 +30,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { debounceTime, filter, fromEvent, Subject, takeUntil } from 'rxjs';
 import { formatGridCellValue, getGridColumnAlign, GridCellDisplay } from '../../helpers/grid-cell-format';
 import { formatLocaleNumber } from '../../helpers/locale-format';
-import { GridColumnAlign, IGridColumn } from '../../models';
+import { GridColumnAlign, GridSortDirection, IGridColumn, IGridSort } from '../../models';
 import { DataGridConfigs } from '../../models/configs';
 import { DataGridDataset, MIN_GRID_COLUMN_WIDTH } from '../../services';
 import { LocaleService } from '../../services/locale.service';
@@ -50,6 +50,9 @@ const DEFAULT_SELECT_ALL_TEXT = 'Select all rows';
 const DEFAULT_COLUMN_CHOOSER_TEXT = 'Choose columns';
 const DEFAULT_RESET_COLUMNS_TEXT = 'Reset columns';
 const DEFAULT_RESIZE_COLUMN_TEXT = 'Resize {{ column }}';
+const DEFAULT_QUICK_SEARCH_TEXT = 'Search';
+/** How long typing must pause, in milliseconds, before the quick search reloads the grid. */
+const QUICK_SEARCH_DELAY = 300;
 
 /** What the status region says after a copy, when the configs give no text. */
 const DEFAULT_COPIED_TEXT = 'Copied {{ count }} rows';
@@ -84,7 +87,7 @@ let nextColumnChooserId = 0;
   templateUrl: './data-grid.component.html',
   styleUrls: ['./data-grid.component.scss'],
   host: {
-    '[class.no-borders]': 'showButtons()',
+    '[class.no-borders]': 'showButtons() || showQuickSearch',
     '[class.hide-borders]': 'configs.hideBorders === true',
     '[class.has-column-chooser]': 'showColumnChooser && !isHideColumns',
     '[class.compact]': "configs.density === 'compact'",
@@ -136,6 +139,7 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
 
   private bodyResized$: Subject<void> = new Subject<void>();
   private copiedTimer?: ReturnType<typeof setTimeout>;
+  private quickSearchTimer?: ReturnType<typeof setTimeout>;
   /**
    * The key of a row the keyboard moved to that was not rendered yet. It gets the DOM focus after
    * the virtual scroll renders it; see focusPendingRow.
@@ -240,6 +244,15 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
 
   protected get resetColumnsText(): string {
     return this.configs.resetColumnsText ?? DEFAULT_RESET_COLUMNS_TEXT;
+  }
+
+  /** Whether the grid shows its quick search box, from the `quickSearch` setting. */
+  protected get showQuickSearch(): boolean {
+    return this.configs.quickSearch ?? false;
+  }
+
+  protected get quickSearchText(): string {
+    return this.configs.quickSearchText ?? DEFAULT_QUICK_SEARCH_TEXT;
   }
 
   protected get resizeColumnText(): string {
@@ -573,6 +586,7 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     this.columnChooserRef?.dispose();
     this.columnChooserRef = undefined;
     clearTimeout(this.copiedTimer);
+    clearTimeout(this.quickSearchTimer);
     super.ngOnDestroy();
   }
   //#endregion
@@ -798,6 +812,56 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   //#region Public methods
   protected alignOf(column: IGridColumn): GridColumnAlign {
     return getGridColumnAlign(column);
+  }
+
+  /**
+   * Whether the column's heading sorts: the grid's `sortable` setting is on, the column does not opt
+   * out, and it has a field to sort by. An `actions` column never sorts.
+   */
+  protected isSortable(column: IGridColumn): boolean {
+    return (
+      (this.configs.sortable ?? false) &&
+      column.type !== 'actions' &&
+      (column.sortable ?? true) &&
+      !!this.sortFieldOf(column)
+    );
+  }
+
+  /** The direction the grid is sorted by this column, or `null` when it is not. */
+  protected sortDirectionOf(column: IGridColumn): GridSortDirection | null {
+    const sort: IGridSort | null = this.dataGridDataset.sort;
+    return sort && sort.field === this.sortFieldOf(column) ? sort.direction : null;
+  }
+
+  /** The column header's `aria-sort`, or nothing for a column that does not sort. */
+  protected ariaSortOf(column: IGridColumn): 'ascending' | 'descending' | 'none' | null {
+    if (!this.isSortable(column)) {
+      return null;
+    }
+    const direction: GridSortDirection | null = this.sortDirectionOf(column);
+    return direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
+  }
+
+  /** A click on a sortable heading: ascending, then descending, then no sort. */
+  protected onSortClick(column: IGridColumn): void {
+    if (this.disabled() || !this.isSortable(column)) {
+      return;
+    }
+    const direction: GridSortDirection | null = this.sortDirectionOf(column);
+    const field: string = this.sortFieldOf(column);
+    this.dataGridDataset.setSort(
+      direction === null ? { field, direction: 'asc' } : direction === 'asc' ? { field, direction: 'desc' } : null,
+    );
+  }
+
+  /** Each keystroke in the quick search box. The grid reloads once typing pauses. */
+  protected onQuickSearchInput(text: string): void {
+    clearTimeout(this.quickSearchTimer);
+    this.quickSearchTimer = setTimeout(() => this.dataGridDataset.setSearch(text), QUICK_SEARCH_DELAY);
+  }
+
+  private sortFieldOf(column: IGridColumn): string {
+    return column.sortField || column.field;
   }
 
   /**

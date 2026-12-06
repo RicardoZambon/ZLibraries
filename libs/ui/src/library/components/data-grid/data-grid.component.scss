@@ -158,6 +158,47 @@ lib-data-grid-row,
       @apply grow min-w-0 overflow-hidden text-ellipsis;
     }
 
+    // A sortable heading (`sortable`): the whole heading is the button, so it reads as the text did.
+    // The icon is faint until the column sorts.
+    .sort-button {
+      @apply flex grow min-w-0 items-center gap-1.5 cursor-pointer;
+      font: inherit;
+      color: inherit;
+      text-align: inherit;
+      border-radius: var(--radius-field);
+
+      &:hover:not(:disabled) .sort-icon {
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        @apply outline-hidden ring-[length:var(--focus-ring-width)];
+        --tw-ring-color: var(--color-focus-ring);
+      }
+
+      &:disabled {
+        @apply cursor-default;
+      }
+
+      .sort-icon {
+        @apply flex-none text-xs;
+        opacity: 0.35;
+      }
+
+      &.sorted .sort-icon {
+        opacity: 1;
+        color: var(--color-accent);
+      }
+    }
+
+    &.align-end .sort-button {
+      @apply justify-end;
+    }
+
+    &.align-center .sort-button {
+      @apply justify-center;
+    }
+
     // Neither grows nor shrinks: the width comes from measuring the column in the body, and
     // anything else here undoes that. Shrinking is what compressed every heading once the
     // columns together were wider than the view, so each one sat a little further left than
@@ -369,6 +410,36 @@ lib-data-grid-row,
 }
 
 .buttons {
-  @apply flex p-1 border-t border-b;
+  @apply flex items-center gap-2 p-1 border-t border-b;
   border-color: var(--color-line);
+}
+
+/* The quick search box (`quickSearch`), at the end of the toolbar. */
+.quick-search {
+  @apply relative flex items-center ms-auto min-w-0;
+  width: min(18rem, 100%);
+
+  i {
+    @apply absolute pointer-events-none text-sm;
+    inset-inline-start: 0.625rem;
+    color: var(--color-content-secondary);
+  }
+
+  .quick-search-input {
+    @apply w-full border py-1.5 text-sm;
+    padding-inline: 2rem 0.625rem;
+    border-color: var(--color-line-strong);
+    border-radius: var(--radius-field);
+    background-color: var(--color-surface-solid);
+    color: var(--color-content-primary);
+
+    &:focus-visible {
+      @apply outline-hidden ring-[length:var(--focus-ring-width)];
+      --tw-ring-color: var(--color-focus-ring);
+    }
+
+    &:disabled {
+      background-color: var(--color-surface-inset);
+    }
+  }
 }

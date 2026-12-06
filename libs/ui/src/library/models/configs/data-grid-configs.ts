@@ -110,4 +110,20 @@ export type DataGridConfigs = GridConfigs & {
    * to the grid. No default: without it nothing is saved.
    */
   columnsStateKey?: string;
+  /**
+   * Makes the column headings sort buttons. A click sorts by the column, ascending, then descending,
+   * then no longer. The dataset sends the sort to `getData` as `sort: { [field]: 'asc' | 'desc' }`,
+   * and the API sorts. See `IGridColumn.sortable` and `sortField`. Defaults to `false`.
+   */
+  sortable?: boolean;
+  /**
+   * Shows a search box above the grid. What the user types reaches `getData` as `search` once
+   * typing pauses, and the API matches it. Defaults to `false`.
+   */
+  quickSearch?: boolean;
+  /**
+   * The search box's accessible name and placeholder, as a translation key or plain text. Defaults
+   * to `Search`.
+   */
+  quickSearchText?: string;
 };

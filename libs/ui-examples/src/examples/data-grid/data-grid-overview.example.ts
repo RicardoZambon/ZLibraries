@@ -7,10 +7,9 @@ import {
   IGridColumn,
   IListParameters,
 } from '@zambon-dev/ui/library';
-import { debounceTime, Observable, Subject } from 'rxjs';
+import { Observable } from 'rxjs';
 import {
   DemoOrder,
-  DemoOrderFilters,
   DemoOrdersApi,
   DemoOrdersPage,
   ORDER_STATUS_INTENTS,
@@ -19,8 +18,9 @@ import {
 } from './demo-orders';
 
 /**
- * Every feature at once: 500 orders loaded a block at a time, filters, typed columns, row actions,
- * multi-select, the column chooser, resizable columns and the total under the rows.
+ * Every feature at once: 500 orders loaded a block at a time, sorting by the headings, the quick
+ * search, a filter, typed columns, row actions, multi-select, the column chooser, resizable columns
+ * and the total under the rows.
  */
 @Injectable()
 class OrdersDataset extends DataGridDataset {
@@ -89,6 +89,9 @@ class OrdersDataset extends DataGridDataset {
       columnChooser: true,
       resizableColumns: true,
       columnsStateKey: 'example-orders-overview',
+      sortable: true,
+      quickSearch: true,
+      quickSearchText: 'Search orders',
     };
   }
 
@@ -139,7 +142,8 @@ class OrdersDataset extends DataGridDataset {
 }
 
 /**
- * An orders screen. Search and the status filter reload the grid through `setFilters`. Scroll to
+ * An orders screen. Click a heading to sort, and type in the search box at the end of the toolbar:
+ * the grid sends both to the API. The status filter reloads the grid through `setFilters`. Scroll to
  * load the next block. Tick rows to mark them as paid or delete them; the toolbar buttons follow
  * the selection.
  */
@@ -151,17 +155,8 @@ class OrdersDataset extends DataGridDataset {
     <div class="p-4">
       <div class="h-[28rem]">
         <lib-data-grid [showButtons]="true">
-          <div buttons class="flex flex-wrap items-end gap-2">
-            <label class="flex flex-col text-sm">
-              Search
-              <input
-                type="text"
-                class="form-input field"
-                placeholder="Customer, city or product"
-                (input)="search$.next($any($event.target).value)"
-              />
-            </label>
-            <label class="flex flex-col text-sm">
+          <div buttons class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-2 text-sm">
               Status
               <select class="form-input field select" (change)="setStatus($any($event.target).value)">
                 <option value="">All</option>
@@ -170,7 +165,6 @@ class OrdersDataset extends DataGridDataset {
                 }
               </select>
             </label>
-            <span class="grow"></span>
             <lib-button icon="fa-solid fa-check" [disabled]="!selectedCount()" (click)="dataset.markSelectedAsPaid()">
               Mark as paid
             </lib-button>
@@ -195,13 +189,12 @@ class OrdersDataset extends DataGridDataset {
     </div>
   `,
   styles: `
-    /* The package styles a field's border and focus ring. A plain input or select here also takes
-       the surface and text colours, so it follows the dark theme. */
+    /* The package styles a field's border and focus ring. A plain select here also takes the surface
+       and text colours, so it follows the dark theme. */
     .field {
-      margin-top: 0.25rem;
       border-width: 1px;
       border-radius: var(--radius-field);
-      padding: 0.5rem 0.75rem;
+      padding: 0.375rem 0.75rem;
       background-color: var(--color-surface-solid);
       color: var(--color-content-primary);
     }
@@ -214,9 +207,6 @@ class OrdersDataset extends DataGridDataset {
 export class DataGridOverviewExample {
   protected readonly dataset: OrdersDataset = inject(DataGridDataset) as OrdersDataset;
 
-  /** The search text as it is typed. The grid reloads once typing pauses. */
-  protected readonly search$: Subject<string> = new Subject<string>();
-
   protected readonly statuses: { value: OrderStatus; text: string }[] = [
     { value: OrderStatus.Open, text: 'Open' },
     { value: OrderStatus.Shipped, text: 'Shipped' },
@@ -226,14 +216,9 @@ export class DataGridOverviewExample {
 
   protected readonly selectedCount: WritableSignal<number> = signal(0);
 
-  private filters: DemoOrderFilters = {};
-
   constructor() {
     const destroyRef: DestroyRef = inject(DestroyRef);
 
-    this.search$.pipe(debounceTime(300), takeUntilDestroyed(destroyRef)).subscribe((search: string) => {
-      this.applyFilters({ ...this.filters, search: search || undefined });
-    });
     this.dataset.selectedRowsChanged
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe(() => this.selectedCount.set(this.dataset.selectedRowKeys.length));
@@ -242,16 +227,8 @@ export class DataGridOverviewExample {
       .subscribe((order: DemoOrder) => this.dataset.lastEvent.set(`Opened order ${order.id}`));
   }
 
+  /** The status filter. An empty status is left out, as a query string would. */
   protected setStatus(status: string): void {
-    this.applyFilters({ ...this.filters, status: status || undefined });
-  }
-
-  private applyFilters(filters: DemoOrderFilters): void {
-    this.filters = filters;
-    // Leave empty filters out, as a query string would.
-    const active: Record<string, string> = Object.fromEntries(
-      Object.entries(filters).filter((entry: [string, string | undefined]) => !!entry[1]),
-    ) as Record<string, string>;
-    this.dataset.setFilters(active);
+    this.dataset.setFilters(status ? { status } : {});
   }
 }

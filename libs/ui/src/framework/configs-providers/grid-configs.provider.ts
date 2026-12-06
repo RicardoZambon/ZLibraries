@@ -33,6 +33,7 @@ export class FrameworkGridConfigsProvider extends DataGridConfigsProvider {
       resizeColumnText: 'Grid-ResizeColumn',
       copiedText: 'Grid-Copied',
       copiedRowText: 'Grid-CopiedRow',
+      quickSearchText: 'Grid-Search',
     } as DataGridConfigs);
   }
   //#endregion

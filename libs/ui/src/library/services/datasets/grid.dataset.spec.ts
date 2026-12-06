@@ -374,6 +374,78 @@ describe('GridDataset', () => {
     });
   });
 
+  describe('sort and quick search', () => {
+    it('sends no sort and no search by default', () => {
+      dataset.loadRows();
+
+      const parameters: Record<string, unknown> = dataset.getDataMock.mock.calls[0][0];
+      expect('sort' in parameters).toBe(false);
+      expect('search' in parameters).toBe(false);
+    });
+
+    it('reloads from the first row with the sort it is given', () => {
+      dataset.loadRows();
+      dataset.getDataMock.mockClear();
+
+      dataset.setSort({ field: 'name', direction: 'desc' });
+
+      expect(dataset.sort).toEqual({ field: 'name', direction: 'desc' });
+      expect(dataset.getDataMock).toHaveBeenCalledWith(
+        expect.objectContaining({ startRow: 0, sort: { name: 'desc' } }),
+      );
+    });
+
+    it('stops sending a sort once it is cleared', () => {
+      dataset.setSort({ field: 'name', direction: 'asc' });
+      dataset.getDataMock.mockClear();
+
+      dataset.setSort(null);
+
+      expect(dataset.sort).toBeNull();
+      expect('sort' in dataset.getDataMock.mock.calls[0][0]).toBe(false);
+    });
+
+    it('reloads from the first row with the trimmed search text', () => {
+      dataset.loadRows();
+      dataset.getDataMock.mockClear();
+
+      dataset.setSearch('  ana silva ');
+
+      expect(dataset.search).toBe('ana silva');
+      expect(dataset.getDataMock).toHaveBeenCalledWith(expect.objectContaining({ startRow: 0, search: 'ana silva' }));
+    });
+
+    it('does not reload for a search that did not change', () => {
+      dataset.setSearch('ana');
+      dataset.getDataMock.mockClear();
+
+      dataset.setSearch(' ana ');
+
+      expect(dataset.getDataMock).not.toHaveBeenCalled();
+    });
+
+    it('stops sending a search that was emptied', () => {
+      dataset.setSearch('ana');
+      dataset.getDataMock.mockClear();
+
+      dataset.setSearch('   ');
+
+      expect('search' in dataset.getDataMock.mock.calls[0][0]).toBe(false);
+    });
+
+    it('keeps the sort and the search together with the filters', () => {
+      dataset.setSort({ field: 'name', direction: 'asc' });
+      dataset.setSearch('ana');
+      dataset.getDataMock.mockClear();
+
+      dataset.setFilters({ city: 'Lisbon' });
+
+      expect(dataset.getDataMock).toHaveBeenCalledWith(
+        expect.objectContaining({ filters: { city: 'Lisbon' }, sort: { name: 'asc' }, search: 'ana' }),
+      );
+    });
+  });
+
   describe('setFilters', () => {
     it('should store filters and emit filtersChanged', () => {
       let emittedFilters: any = null;

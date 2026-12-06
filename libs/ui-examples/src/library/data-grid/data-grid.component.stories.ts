@@ -7,6 +7,7 @@ import { DataGridFilteringExample } from '../../examples/data-grid/data-grid-fil
 import { DataGridLargeDataExample } from '../../examples/data-grid/data-grid-large-data.example';
 import { DataGridLoadingAndEmptyExample } from '../../examples/data-grid/data-grid-loading-and-empty.example';
 import { DataGridOverviewExample } from '../../examples/data-grid/data-grid-overview.example';
+import { DataGridSortingAndSearchExample } from '../../examples/data-grid/data-grid-sorting-and-search.example';
 import { DataGridColumnSettingsExample } from '../../examples/data-grid/data-grid-column-settings.example';
 import { DataGridChildListExample } from '../../examples/data-grid/data-grid-child-list.example';
 import { DataGridDensityAndCopyExample } from '../../examples/data-grid/data-grid-density-and-copy.example';
@@ -29,6 +30,7 @@ const meta: Meta<DataGridComponent> = {
         DataGridLargeDataExample,
         DataGridLoadingAndEmptyExample,
         DataGridOverviewExample,
+        DataGridSortingAndSearchExample,
         DataGridChildListExample,
         DataGridColumnSettingsExample,
         DataGridDensityAndCopyExample,
@@ -160,4 +162,12 @@ export const LoadingAndEmpty: Story = {
  */
 export const CustomCells: Story = {
   render: () => ({ template: `<example-data-grid-custom-cells></example-data-grid-custom-cells>` }),
+};
+
+/**
+ * Sortable headings and the quick search box. Both reach `getData`: `sort` as `{ [field]: direction }`
+ * and `search` as the trimmed text. The line under the grid shows the last request.
+ */
+export const SortingAndSearch: Story = {
+  render: () => ({ template: `<example-data-grid-sorting-and-search></example-data-grid-sorting-and-search>` }),
 };

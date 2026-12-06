@@ -148,6 +148,16 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     files: [file('data-grid/data-grid-density-and-copy.example.ts')],
   },
   {
+    id: 'data-grid-sorting-and-search',
+    title: 'Sorting and quick search',
+    description: 'Click a heading to sort and type in the search box; the grid sends both to the API.',
+    load: () =>
+      import('./examples/data-grid/data-grid-sorting-and-search.example').then(
+        (m) => m.DataGridSortingAndSearchExample,
+      ),
+    files: [file('data-grid/data-grid-sorting-and-search.example.ts')],
+  },
+  {
     id: 'data-grid-filtering',
     title: 'Filtering',
     description: 'Search and a status filter reload the grid through setFilters. The total follows the filters.',
