@@ -48,6 +48,7 @@
   "Format-Date": "MM/dd/yyyy",
   "Format-DateTime": "MM/dd/yyyy hh:mm a",
   "Format-Number": "1.0",
+  "Grid-Actions": "Actions",
   "Grid-Columns": "Choose columns",
   "Grid-Copied": "Copied {{ count }} rows",
   "Grid-CopiedRow": "Copied 1 row",

@@ -48,6 +48,7 @@
         <lib-number-input
           [decimals]="numberDigits().maxFractionDigits"
           [formControlName]="controlName()"
+          [inputId]="inputId()"
           [invalid]="invalid()"
           [minDecimals]="numberDigits().minFractionDigits"
           [min]="min()"
@@ -66,6 +67,7 @@
         <lib-date-input
           mode="date"
           [formControlName]="controlName()"
+          [inputId]="inputId()"
           [invalid]="invalid()"
           [readOnly]="readOnly()"
           (blurred)="onBlur()"
@@ -81,6 +83,7 @@
         <lib-date-input
           mode="datetime"
           [formControlName]="controlName()"
+          [inputId]="inputId()"
           [invalid]="invalid()"
           [readOnly]="readOnly()"
           (blurred)="onBlur()"

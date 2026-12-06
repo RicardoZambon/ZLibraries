@@ -144,7 +144,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
     it('starts with a column that says hidden left out of the header, the rows and the template', async () => {
       const rendered: OnPushRender<DataGridComponent> = await render();
 
-      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', '']);
+      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', 'Actions']);
       expect(firstRowCells(rendered)).toEqual(['Ada', 'London', '1', '']);
       expect(dataset().columnsSize).toBe('minmax(8rem,1fr) 10rem 9rem min-content');
     });
@@ -167,7 +167,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
 
       await toggle(rendered, 'City');
 
-      expect(headers(rendered)).toEqual(['Name', 'Phone', '']);
+      expect(headers(rendered)).toEqual(['Name', 'Phone', 'Actions']);
       expect(firstRowCells(rendered)).toEqual(['Ada', '1', '']);
       expect(dataset().columnsSize).toBe('minmax(8rem,1fr) 9rem min-content');
       expect(chooserOption('City').checked).toBe(false);
@@ -179,7 +179,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
 
       await toggle(rendered, 'Notes');
 
-      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', 'Notes', '']);
+      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', 'Notes', 'Actions']);
       expect(firstRowCells(rendered)).toEqual(['Ada', 'London', '1', 'n1', '']);
       expect(dataset().columnsSize).toBe('minmax(8rem,1fr) 10rem 9rem minmax(0,1fr) min-content');
     });
@@ -198,7 +198,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
 
       dataset().setColumnHidden('name', true);
       await rendered.fixture.whenStable();
-      expect(headers(rendered)).toEqual(['Name', '']);
+      expect(headers(rendered)).toEqual(['Name', 'Actions']);
     });
 
     it('resets every column and width', async () => {
@@ -211,7 +211,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
       overlayElement.querySelector<HTMLButtonElement>('.column-chooser-reset')!.click();
       await rendered.fixture.whenStable();
 
-      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', '']);
+      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', 'Actions']);
       expect(dataset().columnsSize).toBe('minmax(8rem,1fr) 10rem 9rem min-content');
       expect(chooserOption('Phone').checked).toBe(true);
       expect(chooserOption('Notes').checked).toBe(false);
@@ -415,7 +415,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
 
       const rendered: OnPushRender<DataGridComponent> = await render();
 
-      expect(headers(rendered)).toEqual(['Name', 'City', 'Notes', '']);
+      expect(headers(rendered)).toEqual(['Name', 'City', 'Notes', 'Actions']);
       expect(dataset().columnsSize).toBe('minmax(8rem,1fr) 220px minmax(0,1fr) min-content');
     });
 
@@ -427,7 +427,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
 
       const rendered: OnPushRender<DataGridComponent> = await render();
 
-      expect(headers(rendered)).toEqual(['Name', 'Phone', 'Notes', '']);
+      expect(headers(rendered)).toEqual(['Name', 'Phone', 'Notes', 'Actions']);
       // Too narrow a width comes back as the minimum.
       expect(dataset().columnsSize).toBe('minmax(8rem,1fr) 9rem minmax(0,1fr) min-content');
       expect(dataset().getColumnWidth('phone')).toBeUndefined();
@@ -439,7 +439,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
 
       const rendered: OnPushRender<DataGridComponent> = await render();
 
-      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', '']);
+      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', 'Actions']);
       expect(dataset().columnsSize).toBe('minmax(8rem,1fr) 10rem 9rem min-content');
     });
 
@@ -452,7 +452,7 @@ describe(`${DataGridComponent.name} column settings`, () => {
       await rendered.fixture.whenStable();
 
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
-      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', '']);
+      expect(headers(rendered)).toEqual(['Name', 'City', 'Phone', 'Actions']);
     });
 
     it('saves nothing without a key', async () => {

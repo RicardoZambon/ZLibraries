@@ -54,7 +54,8 @@
   .hint {
     @apply flex flex-wrap justify-center gap-x-3 break-words;
     font-size: var(--text-caption);
-    color: var(--color-content-subtle);
+    /* Secondary, not subtle: the hint is text to read, and subtle fails the 4.5:1 contrast for it. */
+    color: var(--color-content-secondary);
   }
 }
 

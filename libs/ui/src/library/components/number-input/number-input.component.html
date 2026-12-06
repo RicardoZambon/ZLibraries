@@ -13,6 +13,7 @@
     autocomplete="off"
     [attr.aria-invalid]="isFieldInvalid() ? 'true' : null"
     [attr.aria-label]="ariaLabel() ?? null"
+    [attr.id]="inputId() ?? null"
     [attr.inputmode]="inputMode()"
     [disabled]="isDisabled()"
     [readOnly]="readOnly()"

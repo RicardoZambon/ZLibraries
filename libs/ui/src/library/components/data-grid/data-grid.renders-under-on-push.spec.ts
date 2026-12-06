@@ -564,6 +564,16 @@ describe(`${DataGridComponent.name} row interaction under an OnPush ancestor`, (
       expect(selectAll(render).getAttribute('aria-label')).toBe('Selecionar todas as linhas');
       expect(rowCheckboxes(render)[0].getAttribute('aria-label')).toBe('Selecionar linha');
     });
+
+    it('names an actions column without a heading for screen readers only', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+      const headers: HTMLElement[] = Array.from(render.element.querySelectorAll<HTMLElement>('[role="columnheader"]'));
+      const actions: HTMLElement = headers[headers.length - 1];
+
+      expect(actions.querySelector('.visually-hidden')?.textContent?.trim()).toBe('Actions');
+      expect(actions.querySelector('.header-text')).toBeNull();
+      expect(headers[1].querySelector('.visually-hidden')).toBeNull();
+    });
   });
 
   describe('row actions', () => {

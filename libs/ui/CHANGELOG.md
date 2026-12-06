@@ -19,6 +19,11 @@ packages are listed under [Package history](#package-history) at the end.
 
 - **`inputId` on `lib-form-input` and `lib-form-input-group`.** It sets the `id` of the native
   input. The group generates one when you leave it out, and its label points at it.
+- **`inputId` on `lib-number-input` and `lib-date-input`.** It sets the `id` of the text field.
+  `lib-form-input` passes its own, so a group's label names a number or date field too.
+- **`actionsColumnText` in the data grid configs.** It names an `actions` column whose
+  `headerName` is empty. The library default is `Actions`; the framework's provider uses the new
+  `Grid-Actions` key.
 
 ### Changed
 
@@ -46,6 +51,14 @@ packages are listed under [Package history](#package-history) at the end.
   reader announces how many entries a level holds. The loading error is a list item too.
 - **The catalog select's clear button no longer shows up as an unnamed button.** It is a pointer
   shortcut, outside the Tab order, and is now hidden from assistive technology.
+- **The modal's close button has a name.** The × in the header now takes the text of the footer's
+  close button, such as "Close". Before, screen readers announced an unnamed button.
+- **A number or date field in a form group is named by its label.** The label pointed at no field,
+  so screen readers announced the field without a name.
+- **The data grid names an actions column without a heading.** Its header cell was empty, so
+  screen readers had no name for the column. It now holds hidden text, `Actions` by default.
+- **The file upload hint is readable.** Its text used `--color-content-subtle`, at 2.6:1 on white.
+  It now uses `--color-content-secondary`, which meets the 4.5:1 contrast for text.
 
 ### ⚠ Breaking Changes / Migration
 
