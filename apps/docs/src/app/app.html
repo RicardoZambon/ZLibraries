@@ -50,7 +50,16 @@
     >
       <i class="fa-brands fa-github" aria-hidden="true"></i>
     </a>
-    <shared-theme-switch />
+    <!-- Deferred so the first load stays small. The live examples load lazily and need most of the
+    package, so the bundler puts the package's shared code in a chunk both they and the shell use.
+    A theme switch in the first render pulled that whole chunk, about 425 kB, into the first load.
+    The inline script in index.html already applies the stored theme before the first paint. The
+    placeholder holds the switch's 36px square, so the header does not move when it arrives. -->
+    @defer (on idle) {
+      <shared-theme-switch />
+    } @placeholder {
+      <span class="theme-switch-placeholder" aria-hidden="true"></span>
+    }
   </div>
 </header>
 
