@@ -80,6 +80,9 @@ export class ExampleIsland {
   public readonly exampleId = input.required<string>();
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   protected readonly failed = signal(false);
+  // The docs application's root injector. This component sits on a lazy route, whose own
+  // injector would make the shared ThemeService depend on that route.
+  private readonly rootInjector = inject(ApplicationRef).injector;
   private appRef?: ApplicationRef;
   private destroyed = false;
 
@@ -96,15 +99,15 @@ export class ExampleIsland {
       const { EXAMPLES, exampleProviders } = await import('@zambon-dev/ui-examples');
       // Loaded here, not at the top: a static import would pull the shared entry point into the
       // site's first load. See DocsThemeSwitch.
-      const { provideThemeDefault } = await import('@zambon-dev/ui/shared');
+      const { provideDocsThemeService } = await import('../theme/docs-theme');
       const entry = EXAMPLES.find((e) => e.id === this.exampleId());
       if (!entry) throw new Error(`Unknown example "${this.exampleId()}"`);
       const component = await entry.load();
       const appRef = await createApplication({
         providers: [
           ...exampleProviders,
-          // Each example has its own ThemeService. Same default as the header's, so they agree.
-          provideThemeDefault('system'),
+          // The site's one ThemeService, so a theme picked in an example is the header's too.
+          provideDocsThemeService(this.rootInjector),
           provideZonelessChangeDetection(),
           provideRouter([], withDisabledInitialNavigation()),
           // A factory, not `useClass`: the class has no @Injectable, so `useClass` would fall back to
