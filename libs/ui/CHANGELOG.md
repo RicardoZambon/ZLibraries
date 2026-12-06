@@ -17,6 +17,11 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `provideThemeDefault()` sets the theme for a user who has not chosen one. With `'system'`, the
+  application follows the operating system, including when it changes, until the user picks a
+  theme. Without it, and with nothing stored, the theme service reads the theme already on the
+  page as the user's choice, so it stops following the operating system. See the design tokens guide.
+
 ### Changed
 
 ### Deprecated

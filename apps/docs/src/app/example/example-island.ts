@@ -94,12 +94,17 @@ export class ExampleIsland {
   private async boot(): Promise<void> {
     try {
       const { EXAMPLES, exampleProviders } = await import('@zambon-dev/ui-examples');
+      // Loaded here, not at the top: a static import would pull the shared entry point into the
+      // site's first load. See DocsThemeSwitch.
+      const { provideThemeDefault } = await import('@zambon-dev/ui/shared');
       const entry = EXAMPLES.find((e) => e.id === this.exampleId());
       if (!entry) throw new Error(`Unknown example "${this.exampleId()}"`);
       const component = await entry.load();
       const appRef = await createApplication({
         providers: [
           ...exampleProviders,
+          // Each example has its own ThemeService. Same default as the header's, so they agree.
+          provideThemeDefault('system'),
           provideZonelessChangeDetection(),
           provideRouter([], withDisabledInitialNavigation()),
           // A factory, not `useClass`: the class has no @Injectable, so `useClass` would fall back to
