@@ -17,6 +17,9 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `GridDataset.searchRequests` counts every `setSearch` call, including calls that leave the text
+  as it was.
+
 ### Changed
 
 ### Deprecated
@@ -24,6 +27,11 @@ packages are listed under [Package history](#package-history) at the end.
 ### Removed
 
 ### Fixed
+
+- Clearing a grid's quick search from code now also clears text the user is still typing. Before,
+  when the search was already empty, the box kept the text and searched it a moment later.
+- An application that does not use the translation loaders or the sidebar menu no longer bundles
+  their resource lists or the menu open-mode table.
 
 ### ⚠ Breaking Changes / Migration
 

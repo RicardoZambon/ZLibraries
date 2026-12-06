@@ -9,6 +9,7 @@ import {
   afterNextRender,
   AfterViewInit,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
@@ -146,10 +147,15 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
    * it, such as a "Clear filters" button calling `setSearch('')`. When the change is only the
    * trimmed form of what is in the box, the box keeps its text: writing the trimmed text back would
    * eat a space the user just typed between two words.
+   *
+   * It follows each `setSearch` call, not only a change of text: clearing a search that is still
+   * empty must also clear what the user typed, or the pending search would send it moments later.
    */
-  protected readonly quickSearchValue: WritableSignal<string> = linkedSignal<string, string>({
-    source: () => this.dataGridDataset.search,
-    computation: (search: string, previous?: { source: string; value: string }) =>
+  protected readonly quickSearchValue: WritableSignal<string> = linkedSignal<{ search: string }, string>({
+    source: computed(() => ({ search: this.dataGridDataset.search, requests: this.dataGridDataset.searchRequests }), {
+      equal: (a: { requests: number }, b: { requests: number }) => a.requests === b.requests,
+    }),
+    computation: ({ search }: { search: string }, previous?: { source: { search: string }; value: string }) =>
       previous && previous.value.trim() === search ? previous.value : search,
   });
   /**

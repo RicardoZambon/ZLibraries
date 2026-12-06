@@ -13,14 +13,16 @@ export const ZAMBON_SHARED_I18N_ASSET: AngularAssetPattern = {
   output: ZAMBON_SHARED_I18N_ASSET_PATH,
 };
 
-export const ZAMBON_SHARED_I18N_RESOURCES: TranslationResource[] = [
+// Built in a call marked pure. A template literal looks like a side effect to a bundler, which then
+// kept this list in every application that imported anything from this entry point.
+export const ZAMBON_SHARED_I18N_RESOURCES: TranslationResource[] = /* @__PURE__ */ (() => [
   { prefix: `/${ZAMBON_SHARED_I18N_ASSET_PATH}/external-content/`, suffix: '.json' },
   { prefix: `/${ZAMBON_SHARED_I18N_ASSET_PATH}/language-selector/`, suffix: '.json' },
   { prefix: `/${ZAMBON_SHARED_I18N_ASSET_PATH}/login/`, suffix: '.json' },
   { prefix: `/${ZAMBON_SHARED_I18N_ASSET_PATH}/operations-history/`, suffix: '.json' },
   { prefix: `/${ZAMBON_SHARED_I18N_ASSET_PATH}/services-history/`, suffix: '.json' },
   { prefix: `/${ZAMBON_SHARED_I18N_ASSET_PATH}/top-bar/`, suffix: '.json' },
-];
+])();
 
 export interface ZambonSharedTranslateConfig {
   defaultLanguage?: string;

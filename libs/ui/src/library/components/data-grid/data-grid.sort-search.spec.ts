@@ -261,6 +261,21 @@ describe(`${DataGridComponent.name} sorting and quick search`, () => {
       expect('search' in lastParameters()).toBe(false);
     });
 
+    it('drops text still waiting to be searched when the application clears the search', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
+      await type(rendered, 'ada');
+      const calls: number = SortDataset.getDataMock.mock.calls.length;
+
+      // The search is still empty, so this clear changes nothing in the dataset.
+      TestBed.inject(DataGridDataset).setSearch('');
+      await rendered.fixture.whenStable();
+      await afterTypingPauses();
+      await rendered.fixture.whenStable();
+
+      expect(searchBox(rendered)!.value).toBe('');
+      expect(SortDataset.getDataMock.mock.calls.length).toBe(calls);
+    });
+
     it('searches at once on Enter', async () => {
       const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
 

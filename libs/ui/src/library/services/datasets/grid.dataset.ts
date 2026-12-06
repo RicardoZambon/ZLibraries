@@ -33,6 +33,7 @@ export abstract class GridDataset extends BaseDataset {
   private queryFilters?: { [key: string]: string };
   private _sort: IGridSort | null = null;
   private _search = '';
+  private _searchRequests = 0;
   /** The load in flight, so a refresh can drop it and its answer never lands. */
   private loadSubscription?: Subscription;
   /** Whether any load was asked for yet. A lazy grid has none until something loads it. */
@@ -77,6 +78,15 @@ export abstract class GridDataset extends BaseDataset {
   public get search(): string {
     this.tracked();
     return this._search;
+  }
+
+  /**
+   * How many times `setSearch` was called, including calls that left the text as it was. A search
+   * box follows it, so clearing an already empty search still clears text the user typed.
+   */
+  public get searchRequests(): number {
+    this.tracked();
+    return this._searchRequests;
   }
 
   public get filters(): { [key: string]: string } | undefined {
@@ -314,7 +324,9 @@ export abstract class GridDataset extends BaseDataset {
    */
   public setSearch(text: string | null | undefined): void {
     const search: string = (text ?? '').trim();
+    this._searchRequests++;
     if (search === this._search) {
+      this.touched();
       return;
     }
     this._search = search;

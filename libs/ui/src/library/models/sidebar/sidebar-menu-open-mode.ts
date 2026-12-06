@@ -16,12 +16,16 @@ export enum SidebarMenuOpenMode {
   ExternalEmbedded = 'externalEmbedded',
 }
 
-/** Ordinals matching the mode column stored by the backend, for a numeric payload. */
-const ORDINAL_MODES: SidebarMenuOpenMode[] = [
+/**
+ * Ordinals matching the mode column stored by the backend, for a numeric payload. Built in a call
+ * marked pure: an enum read looks like a side effect to a bundler, which then kept this table, and
+ * the enum, in every application that imported anything from this entry point.
+ */
+const ORDINAL_MODES: SidebarMenuOpenMode[] = /* @__PURE__ */ (() => [
   SidebarMenuOpenMode.Internal,
   SidebarMenuOpenMode.ExternalNewTab,
   SidebarMenuOpenMode.ExternalEmbedded,
-];
+])();
 
 /**
  * Parses the wire value of `SidebarMenu.openMode`.
