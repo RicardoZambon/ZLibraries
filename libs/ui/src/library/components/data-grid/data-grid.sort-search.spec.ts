@@ -277,7 +277,9 @@ describe(`${DataGridComponent.name} sorting and quick search`, () => {
       const calls: number = SortDataset.getDataMock.mock.calls.length;
 
       // Chrome sets isComposing; Safari may only report the IME key code, 229.
-      searchBox(rendered)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+      searchBox(rendered)!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }),
+      );
       searchBox(rendered)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true }));
       await rendered.fixture.whenStable();
 
