@@ -271,6 +271,19 @@ describe(`${DataGridComponent.name} sorting and quick search`, () => {
       expect(lastParameters().search).toBe('ada');
     });
 
+    it('does not search on the Enter that ends a composed word', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
+      await type(rendered, 'ada');
+      const calls: number = SortDataset.getDataMock.mock.calls.length;
+
+      // Chrome sets isComposing; Safari may only report the IME key code, 229.
+      searchBox(rendered)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+      searchBox(rendered)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true }));
+      await rendered.fixture.whenStable();
+
+      expect(SortDataset.getDataMock.mock.calls.length).toBe(calls);
+    });
+
     it('does not search while the grid is disabled', async () => {
       const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
       await type(rendered, 'ada');

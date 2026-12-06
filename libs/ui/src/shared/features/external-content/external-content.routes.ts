@@ -25,8 +25,13 @@ import { ExternalContentComponent } from './external-content.component';
  * - `FRAMEWORK_VIEW_TYPE` must be present. `TabsComponent` re-creates the tab after a page refresh
  *   by looking for a `Details` or `List` view in the activated route tree, and navigates to `/`
  *   when it finds neither — the embedded tab would vanish on F5.
+ *
+ * The table is built in a call marked pure. Its computed `data` key and the enum it reads look like
+ * side effects to a bundler, which then kept the table, and with it this page, the tab view, the
+ * ribbon and the router, in every application that imported anything from this entry point. Marked
+ * pure, the table is dropped where nothing uses it.
  */
-export const externalContentRoutes: Routes = [
+export const externalContentRoutes: Routes = /* @__PURE__ */ (() => [
   {
     path: EXTERNAL_CONTENT_ROUTE_PATH,
     children: [
@@ -38,4 +43,4 @@ export const externalContentRoutes: Routes = [
       },
     ],
   },
-];
+])();

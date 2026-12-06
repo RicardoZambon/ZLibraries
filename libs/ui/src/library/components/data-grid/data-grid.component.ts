@@ -876,7 +876,9 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   /** Enter in the quick search box searches at once, without waiting for the pause. */
   protected onQuickSearchEnter(event: Event): void {
     // Enter that ends a word being composed, as in Japanese or Chinese input, is not a search.
-    if ((event as KeyboardEvent).isComposing) {
+    // Safari can report that Enter with isComposing false, but with the IME key code, 229.
+    const key: KeyboardEvent = event as KeyboardEvent;
+    if (key.isComposing || key.keyCode === 229) {
       return;
     }
     event.preventDefault();
