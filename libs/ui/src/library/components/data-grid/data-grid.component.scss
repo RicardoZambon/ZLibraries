@@ -32,6 +32,13 @@
     }
   }
 
+  /* A pinned cell is opaque, the solid surface under the row's tint, so the cells scrolling under it
+     stay hidden. Without the grid's own surface, as with a toolbar, the rows would show whatever is
+     behind the grid, and the pinned column would stand out from them. */
+  &.no-borders.pin-first-column .grid {
+    background-color: var(--color-surface-solid);
+  }
+
   &.no-borders {
     .header {
       .header-row {
@@ -287,6 +294,13 @@ lib-data-grid-row,
 
   cdk-virtual-scroll-viewport {
     @apply absolute inset-0;
+
+    /* Only a disabled grid makes the viewport a Tab stop. Its ring is drawn inside, where the
+       grid's own outline and the toolbar cannot cover it. */
+    &:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+    }
 
     ::ng-deep .cdk-virtual-scroll-content-wrapper {
       @apply grid;

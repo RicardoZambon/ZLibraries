@@ -127,8 +127,13 @@ and their keydown bubbles up to it. -->
       </div>
     </div>
 
-    <div #body class="body" role="rowgroup" [style.min-height.px]="bodyMinHeight">
+    <div #body class="body" [style.min-height.px]="bodyMinHeight">
+      <!-- The viewport is the rowgroup. A disabled grid takes its rows out of the Tab order, and the
+      viewport then takes the Tab stop, so a keyboard user can still scroll the rows with the arrow
+      keys. A focusable element inside a grid needs a grid role, which is why the role sits here. -->
       <cdk-virtual-scroll-viewport
+        role="rowgroup"
+        [attr.tabindex]="disabled() ? 0 : null"
         [itemSize]="rowHeight"
         [style.--grid-pin-offset]="pinOffset"
         [style.grid-template-columns]="gridColumns"

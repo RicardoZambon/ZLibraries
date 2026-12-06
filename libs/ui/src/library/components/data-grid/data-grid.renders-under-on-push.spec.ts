@@ -877,6 +877,18 @@ describe(`${DataGridComponent.name} keyboard and accessibility under an OnPush a
       expect(grid(render).getAttribute('aria-disabled')).toBe('true');
     });
 
+    it('makes the scroll area the Tab stop while the grid is disabled, so the keyboard can scroll it', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded(fewRows, { disabled: true });
+
+      expect(render.element.querySelector('cdk-virtual-scroll-viewport')!.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('leaves the scroll area out of the Tab order while the rows hold the Tab stop', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded();
+
+      expect(render.element.querySelector('cdk-virtual-scroll-viewport')!.hasAttribute('tabindex')).toBe(false);
+    });
+
     it('falls back to the first row after a refresh drops the focused row, without moving the focus', async () => {
       const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
       const render: OnPushRender<DataGridComponent> = await renderLoaded();
