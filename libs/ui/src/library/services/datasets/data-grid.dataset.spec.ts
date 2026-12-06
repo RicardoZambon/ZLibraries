@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Injectable } from '@angular/core';
+import { computed, Injectable, Signal } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { DataGridDataset } from './data-grid.dataset';
 import { GridConfigsProvider } from '../configs-providers/grid-configs.provider';
@@ -278,6 +278,31 @@ describe('DataGridDataset', () => {
 
       expect(kept).toEqual([first]);
       expect(dataset.selectedRowKeys).toEqual([second]);
+    });
+
+    it('keeps its own copy of a list it is given', () => {
+      dataset.configs.multiSelect = true;
+      const [first, second]: string[] = dataset.loadedKeys!;
+      const given: string[] = [first];
+      dataset.selectedRowKeys = given;
+
+      dataset.selectRow(second);
+      given.length = 0;
+
+      expect(given).toEqual([]);
+      expect(dataset.selectedRowKeys).toEqual([first, second]);
+    });
+
+    it('lets signal readers follow the selection', () => {
+      dataset.configs.multiSelect = true;
+      const key: string = dataset.loadedKeys![0];
+      const selected: Signal<boolean> = computed(() => dataset.isKeySelected(key));
+      const anySelected: Signal<boolean> = computed(() => dataset.hasSelectedRows);
+      expect([selected(), anySelected()]).toEqual([false, false]);
+
+      dataset.selectRow(key);
+
+      expect([selected(), anySelected()]).toEqual([true, true]);
     });
 
     it('cannot change the selection through the list it gives', () => {

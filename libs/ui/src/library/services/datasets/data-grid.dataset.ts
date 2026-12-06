@@ -54,14 +54,14 @@ export abstract class DataGridDataset extends GridDataset {
   //#region Properties
   /**
    * The keys of the selected rows, as a copy. Keep it as long as you need: later selection changes
-   * do not reach it, and changing it does not change the selection.
+   * do not reach it, and changing it does not change the selection. Setting it keeps a copy too.
    */
   public get selectedRowKeys(): string[] {
     this.tracked();
     return [...this._selectedRowKeys];
   }
   public set selectedRowKeys(value: string[]) {
-    this._selectedRowKeys = value;
+    this._selectedRowKeys = [...value];
     this.touched();
   }
 
