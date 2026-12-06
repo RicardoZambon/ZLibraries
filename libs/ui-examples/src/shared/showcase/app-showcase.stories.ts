@@ -1,3 +1,4 @@
+import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Component, inject, Injectable, Input, OnInit } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -1505,7 +1506,7 @@ const showcaseRoutes: Routes = [
       },
     ],
   },
-  // Storybook bootstraps the app at /iframe.html, which matches nothing above.
+  // Any route the table does not know goes to the dashboard.
   // Keep this LAST — Angular matches routes in order.
   { path: '**', redirectTo: 'dashboard' },
 ];
@@ -1534,6 +1535,10 @@ const meta: Meta<MainLayoutComponent> = {
         // Adds the showcase routes to the router configured globally in
         // the example providers (which registers an empty route table).
         { provide: ROUTES, multi: true, useValue: showcaseRoutes },
+        // The routes live in the hash. With paths, the showcase moved the frame to /general/... and
+        // every chunk loaded after that, such as the accessibility check's, resolved against it and
+        // failed to load. A reload of the frame also landed on a page that does not exist.
+        { provide: LocationStrategy, useClass: HashLocationStrategy },
         TabService,
         { provide: RouteReuseStrategy, useClass: CustomReuseStrategy },
         { provide: SidebarService, useClass: ShowcaseSidebarService },

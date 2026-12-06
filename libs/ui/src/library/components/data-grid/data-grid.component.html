@@ -96,7 +96,12 @@ and their keydown bubbles up to it. -->
               'width.px': width,
             }"
           >
-            <span class="header-text">{{ column.headerName | translate }}</span>
+            @if (column.type === 'actions' && !column.headerName) {
+              <!-- An empty column header leaves the column unnamed for screen readers. -->
+              <span class="visually-hidden">{{ actionsColumnText | translate }}</span>
+            } @else {
+              <span class="header-text">{{ column.headerName | translate }}</span>
+            }
             <!-- The width sets the column's track in the rows' template. The header then copies the
              cell measured in the first row, as for any column. ArrowLeft and ArrowRight change the
              width; a double click gives the column its declared size back. -->

@@ -11,7 +11,14 @@ body.modal-active {
   @apply fixed w-full h-full top-0 left-0 z-50;
 
   &:not(.show) {
-    @apply opacity-0 pointer-events-none delay-150 transition-opacity;
+    @apply opacity-0 pointer-events-none;
+    /* Hidden, not only transparent: a closed modal must leave the accessibility tree and the Tab
+       order. The display animation below did that only once it had run, so a check that came
+       first found the closed modal's content. Visibility flips after the fade-out ends. */
+    visibility: hidden;
+    transition:
+      opacity 150ms ease 150ms,
+      visibility 0s linear 300ms;
 
     .modal-overlay {
       @apply opacity-0 delay-150;

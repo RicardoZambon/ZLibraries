@@ -43,6 +43,13 @@ subpath to avoid the ambiguity.
 **Templates use built-in control flow.** `@if`, `@for`, `@switch`. No template uses `*ngIf`,
 `*ngFor` or `ngSwitch`; do not add one. `*ngTemplateOutlet` is still used and fine.
 
+**The `ng add` schematic lives in `schematics/`, outside `src/`.** ng-packagr does not build it.
+`nx build ui` runs ng-packagr (`build-package`) and then `schematics/build.mjs`, which compiles it to
+CommonJS in `dist/libs/ui/schematics`. Its root providers are listed once, in
+`schematics/ng-add/providers.ts`. Every package it imports at run time must be in this
+`package.json`'s `dependencies` and in `allowedNonPeerDependencies`. The workspace root resolves a
+missing one in-repo, so only a consumer's install shows the break.
+
 ## Reactivity
 
 The contract lives in [docs/guides/reactivity.md](../../docs/guides/reactivity.md). Do not restate
@@ -126,7 +133,7 @@ npx jest --config libs/ui/jest.config.ts --testPathPatterns="my-component"   # o
 ```
 
 PR validation runs, on affected projects: `format:check`, lint, test, production build,
-`check-packaged-styles`, and `build-storybook`. It also fails when `src/` changed and
+`check-packaged-styles`, and `build-storybook`, then an axe check of every story (see CONTRIBUTING). It also fails when `src/` changed and
 `CHANGELOG.md` did not. A green local run of tests and build does not cover
 the stories: a public API rename passes them and then fails `build-storybook`.
 

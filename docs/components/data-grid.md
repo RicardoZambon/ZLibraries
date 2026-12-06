@@ -388,6 +388,10 @@ A click on an action runs only its handler. It does not focus, select or open th
 grid disables every action. The column is as wide as its buttons and sits at the end of the row,
 unless you set `size` or `align`. `field` and `headerName` may be empty.
 
+With an empty `headerName`, the header cell holds hidden text that names the column for screen
+readers. It is `actionsColumnText`, a translation key or plain text. The library default is
+`Actions`; the framework's provider uses the `Grid-Actions` key.
+
 ## Opening a record
 
 A double click on a row, or Enter on the focused row, emits `rowActivated` on the dataset, with

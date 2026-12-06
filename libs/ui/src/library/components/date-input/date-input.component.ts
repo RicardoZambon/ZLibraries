@@ -94,6 +94,8 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
   public readonly invalid: InputSignal<boolean> = input(false);
   /** Accessible name of the date text field, when no visible label names it. Defaults to none. */
   public readonly ariaLabel: InputSignal<string | undefined> = input<string>();
+  /** `id` of the text field, so a `<label for>` can name it. `lib-form-input` sets it for its group's label. No `id` by default. */
+  public readonly inputId: InputSignal<string | undefined> = input<string>();
 
   /** Emits when a text field of the input loses focus. */
   public readonly blurred: OutputEmitterRef<void> = output<void>();

@@ -17,6 +17,7 @@
     [attr.aria-expanded]="isOpen()"
     [attr.aria-invalid]="isFieldInvalid() ? 'true' : null"
     [attr.aria-label]="ariaLabel() ?? null"
+    [attr.id]="inputId() ?? null"
     [attr.placeholder]="datePlaceholder()"
     [disabled]="isDisabled()"
     [readOnly]="readOnly()"

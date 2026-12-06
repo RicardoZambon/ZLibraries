@@ -5,8 +5,10 @@
     @if (title()) {
       <div class="modal-header">
         <p class="text-2xl font-bold">{{ title() }}</p>
-        <button type="button" class="modal-close" (click)="toggleModal()">
+        <!-- Named by the footer button's text: both close the modal. -->
+        <button type="button" class="modal-close" [attr.aria-label]="closeButtonText()" (click)="toggleModal()">
           <svg
+            aria-hidden="true"
             class="fill-current text-black"
             xmlns="http://www.w3.org/2000/svg"
             width="18"

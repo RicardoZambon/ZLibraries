@@ -60,6 +60,30 @@ class FormInputGroupHostComponent {
 })
 class CatalogSelectHostComponent extends FormInputGroupHostComponent {}
 
+/** The same field as a number, which `lib-form-input` draws with `lib-number-input`. */
+@Component({
+  imports: [FormInputGroupComponent, ReactiveFormsModule],
+  providers: [FormService],
+  template: `
+    <form [formGroup]="form">
+      <lib-form-input-group controlName="username" label="Amount" type="number"></lib-form-input-group>
+    </form>
+  `,
+})
+class NumberFieldHostComponent extends FormInputGroupHostComponent {}
+
+/** The same field as a date, which `lib-form-input` draws with `lib-date-input`. */
+@Component({
+  imports: [FormInputGroupComponent, ReactiveFormsModule],
+  providers: [FormService],
+  template: `
+    <form [formGroup]="form">
+      <lib-form-input-group controlName="username" label="Due" type="date"></lib-form-input-group>
+    </form>
+  `,
+})
+class DateFieldHostComponent extends FormInputGroupHostComponent {}
+
 describe(`${FormInputGroupComponent.name} under an OnPush ancestor`, () => {
   function messages(render: OnPushRender<unknown>): string[] {
     return Array.from(render.element.querySelectorAll<HTMLElement>('.validations span')).map(
@@ -99,6 +123,22 @@ describe(`${FormInputGroupComponent.name} under an OnPush ancestor`, () => {
         },
       ],
     });
+  });
+
+  it('names its input with its label', async () => {
+    for (const type of [
+      FormInputGroupHostComponent,
+      CatalogSelectHostComponent,
+      NumberFieldHostComponent,
+      DateFieldHostComponent,
+    ]) {
+      const render: OnPushRender<FormInputGroupHostComponent> = await renderHost(type);
+      const label: HTMLLabelElement = render.element.querySelector('label')!;
+      const input: HTMLInputElement = render.element.querySelector('input')!;
+
+      expect(label.htmlFor).toBeTruthy();
+      expect(input.id).toBe(label.htmlFor);
+    }
   });
 
   it('shows the message the server sends back for a field', async () => {
