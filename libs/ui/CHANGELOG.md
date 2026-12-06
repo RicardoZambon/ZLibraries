@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.11.1] - 2026-12-06
+
+### Added
+
 - **`inputId` on `lib-form-input` and `lib-form-input-group`.** It sets the `id` of the native
   input. The group generates one when you leave it out, and its label points at it.
 - **`inputId` on `lib-number-input` and `lib-date-input`.** It sets the `id` of the text field.
@@ -34,10 +48,6 @@ packages are listed under [Package history](#package-history) at the end.
 - **The form group title is an `<h6>`.** It was an `<h3>`, which jumped above the accordion it sits
   in, so the outline skipped a level at the next section. If your styles target
   `lib-form-group h3`, change them to `h6` or use the `.title` class.
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
@@ -62,8 +72,6 @@ packages are listed under [Package history](#package-history) at the end.
   screen readers had no name for the column. It now holds hidden text, `Actions` by default.
 - **The file upload hint is readable.** Its text used `--color-content-subtle`, at 2.6:1 on white.
   It now uses `--color-content-secondary`, which meets the 4.5:1 contrast for text.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.11.0] - 2026-12-06
 
@@ -2884,7 +2892,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.11.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.11.1...HEAD
+[1.11.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.11.1
 [1.11.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.11.0
 [1.10.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.10.0
 [1.9.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.9.0
