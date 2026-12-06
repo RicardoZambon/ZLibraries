@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.12.0] - 2026-12-06
+
+### Added
+
 - **`removeKeys(keys, true)` on grid datasets.** Pass `true` when the API has already deleted the
   rows. The next block then starts that many rows earlier, so scrolling on after a delete no longer
   skips rows. Without it, the rows only leave the grid, as before.
@@ -24,12 +38,6 @@ packages are listed under [Package history](#package-history) at the end.
   such as one still to be saved. The next block then starts where it did, so no row is skipped.
   Without it, the row counts as one the API now holds, as before. The multi-editor's new rows use
   `false`.
-
-### Changed
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
@@ -47,8 +55,6 @@ packages are listed under [Package history](#package-history) at the end.
   has no surface of its own, so its rows showed the colour behind it while the pinned cells stayed
   on the solid surface. A grid with `pinFirstColumn` and a toolbar now keeps the solid surface
   under its header and rows.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.11.1] - 2026-12-06
 
@@ -2915,7 +2921,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.11.1...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.12.0...HEAD
+[1.12.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.12.0
 [1.11.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.11.1
 [1.11.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.11.0
 [1.10.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.10.0
