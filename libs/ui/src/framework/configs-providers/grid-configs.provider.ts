@@ -17,6 +17,7 @@ export class FrameworkGridConfigsProvider extends DataGridConfigsProvider {
     super();
 
     Object.assign(this.configs, {
+      actionsColumnText: 'Grid-Actions',
       loadingDisplayText: 'Grid-Loading',
       messageOnEmpty: 'Grid-Message-Empty',
       messageOnFailed: 'Grid-Message-Failed',

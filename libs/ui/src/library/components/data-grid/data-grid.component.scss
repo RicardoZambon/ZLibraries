@@ -104,6 +104,11 @@
   @apply sr-only;
 }
 
+/* The name of an actions column without a heading. */
+.visually-hidden {
+  @apply sr-only;
+}
+
 .header-row,
 lib-data-grid-row,
 .loading,

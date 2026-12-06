@@ -43,6 +43,7 @@ const DEFAULT_TOTAL_ROWS_TEXT = '{{ count }} records';
 const DEFAULT_TOTAL_ROW_TEXT = '{{ count }} record';
 
 /** The select-all checkbox's accessible name when the configs give none. */
+const DEFAULT_ACTIONS_COLUMN_TEXT = 'Actions';
 const DEFAULT_SELECT_ALL_TEXT = 'Select all rows';
 
 /** The column chooser's texts and the resize handle's name when the configs give none. */
@@ -300,6 +301,11 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   protected get someRowsSelected(): boolean {
     const loadedKeys: string[] = this.dataGridDataset.loadedKeys ?? [];
     return !this.allRowsSelected && loadedKeys.some((key: string) => this.dataGridDataset.isKeySelected(key));
+  }
+
+  /** Names an `actions` column that has no heading of its own, for screen readers only. */
+  protected get actionsColumnText(): string {
+    return this.configs.actionsColumnText ?? DEFAULT_ACTIONS_COLUMN_TEXT;
   }
 
   protected get selectAllText(): string {

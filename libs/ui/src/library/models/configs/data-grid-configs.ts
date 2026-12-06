@@ -5,6 +5,11 @@ export type DataGridDensity = 'comfortable' | 'compact';
 
 export type DataGridConfigs = GridConfigs & {
   /**
+   * Hidden header text for an `actions` column whose `headerName` is empty, so screen readers can
+   * name the column. A translation key or plain text. Defaults to `Actions`.
+   */
+  actionsColumnText?: string;
+  /**
    * How tightly the grid sets its rows. `compact` uses 32px rows and tighter cell padding, for
    * dense screens. A `rowHeight` other than the default 41.6px still wins, in either density.
    * Defaults to `comfortable`.

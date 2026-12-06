@@ -17,13 +17,51 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- **`inputId` on `lib-form-input` and `lib-form-input-group`.** It sets the `id` of the native
+  input. The group generates one when you leave it out, and its label points at it.
+- **`inputId` on `lib-number-input` and `lib-date-input`.** It sets the `id` of the text field.
+  `lib-form-input` passes its own, so a group's label names a number or date field too.
+- **`actionsColumnText` in the data grid configs.** It names an `actions` column whose
+  `headerName` is empty. The library default is `Actions`; the framework's provider uses the new
+  `Grid-Actions` key.
+
 ### Changed
+
+- **The group accordion title is an `<h5>` with a button inside it.** It was an `<h6>` with
+  `role="button"`, which removed it from the page's list of headings. The new level follows the
+  `<h4>` of `lib-group-container`. If your styles target `lib-group-accordion h6`, change them to
+  `h5`.
+- **The form group title is an `<h6>`.** It was an `<h3>`, which jumped above the accordion it sits
+  in, so the outline skipped a level at the next section. If your styles target
+  `lib-form-group h3`, change them to `h6` or use the `.title` class.
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- **Form labels name their field.** The label of `lib-form-input-group` and `lib-catalog-select`
+  pointed at an `id` no input had. A click on the label now focuses the field, and screen readers
+  announce it.
+- **The tab strip contains only tabs.** The close buttons are hidden from assistive technology, and
+  each tab announces Delete as its shortcut. Before, screen readers found buttons inside the
+  tablist, which the tabs pattern does not allow.
+- **The sidebar is a valid list.** Each menu entry is now a list item of its menu, so a screen
+  reader announces how many entries a level holds. The loading error is a list item too.
+- **The catalog select's clear button no longer shows up as an unnamed button.** It is a pointer
+  shortcut, outside the Tab order, and is now hidden from assistive technology.
+- **The modal's close button has a name.** The × in the header now takes the text of the footer's
+  close button, such as "Close". Before, screen readers announced an unnamed button.
+- **A closed modal is hidden from assistive technology.** It was transparent, and left the page
+  only through an animation. Until that ran, screen readers and the Tab key could reach its
+  content. It now uses `visibility: hidden` once the fade-out ends.
+- **A number or date field in a form group is named by its label.** The label pointed at no field,
+  so screen readers announced the field without a name.
+- **The data grid names an actions column without a heading.** Its header cell was empty, so
+  screen readers had no name for the column. It now holds hidden text, `Actions` by default.
+- **The file upload hint is readable.** Its text used `--color-content-subtle`, at 2.6:1 on white.
+  It now uses `--color-content-secondary`, which meets the 4.5:1 contrast for text.
 
 ### ⚠ Breaking Changes / Migration
 

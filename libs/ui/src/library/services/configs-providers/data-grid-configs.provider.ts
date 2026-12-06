@@ -19,6 +19,7 @@ export class DataGridConfigsProvider extends GridConfigsProvider<DataGridConfigs
 
     this._configs = {
       ...this._configs,
+      actionsColumnText: 'Actions',
       multiSelect: false,
       multiSelectSize: 'min-content',
       openOnDoubleClick: true,

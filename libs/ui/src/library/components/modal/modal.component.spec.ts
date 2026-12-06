@@ -67,3 +67,22 @@ describe(ModalComponent.name, () => {
     expect(submitEvent?.defaultPrevented).toBe(true);
   });
 });
+
+@Component({
+  imports: [ModalComponent],
+  template: `<lib-modal closeButtonText="Fechar" title="Details"></lib-modal>`,
+})
+class TitledModalHostComponent {}
+
+describe(`${ModalComponent.name} header`, () => {
+  it('names its close button with the close button text', async () => {
+    await TestBed.configureTestingModule({ imports: [TitledModalHostComponent] }).compileComponents();
+    const fixture: ComponentFixture<TitledModalHostComponent> = TestBed.createComponent(TitledModalHostComponent);
+    await fixture.whenStable();
+
+    const close: HTMLButtonElement | null = document.body.querySelector('lib-modal .modal-close');
+
+    expect(close?.getAttribute('aria-label')).toBe('Fechar');
+    fixture.destroy();
+  });
+});
