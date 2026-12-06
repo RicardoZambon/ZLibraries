@@ -4,7 +4,7 @@
     <!-- The quick search reaches the dataset once typing pauses; see onQuickSearchInput. It is a
     search landmark of its own, so screen reader users can jump to it. -->
     @if (showQuickSearch) {
-      <div class="quick-search" role="search">
+      <div class="quick-search" role="search" [attr.aria-label]="gridLabel ?? quickSearchText | translate">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <input
           class="quick-search-input"
@@ -12,8 +12,9 @@
           [attr.aria-label]="quickSearchText | translate"
           [attr.disabled]="disabled() ? true : null"
           [placeholder]="quickSearchText | translate"
-          [value]="dataGridDataset.search"
+          [value]="quickSearchValue()"
           (input)="onQuickSearchInput($any($event.target).value)"
+          (keydown.enter)="onQuickSearchEnter($event)"
         />
       </div>
     }

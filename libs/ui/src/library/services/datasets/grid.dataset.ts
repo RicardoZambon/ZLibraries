@@ -1,5 +1,5 @@
 import { EventEmitter, inject, Injectable } from '@angular/core';
-import { Observable, take } from 'rxjs';
+import { Observable, Subscription, take } from 'rxjs';
 import { GuidHelper } from '../../helpers';
 import { GridConfigs } from '../../models/configs/grid-configs';
 import { IGridSort } from '../../models/data-grid-parameters';
@@ -33,6 +33,8 @@ export abstract class GridDataset extends BaseDataset {
   private queryFilters?: { [key: string]: string };
   private _sort: IGridSort | null = null;
   private _search = '';
+  /** The load in flight, so a refresh can drop it and its answer never lands. */
+  private loadSubscription?: Subscription;
   //#endregion
 
   //#region Properties
@@ -215,7 +217,7 @@ export abstract class GridDataset extends BaseDataset {
       parameters.search = this._search;
     }
 
-    this.getData(parameters)
+    this.loadSubscription = this.getData(parameters)
       .pipe(take(1))
       .subscribe({
         next: (response: any[] | { items: any[]; totalRows: number }) => {
@@ -249,6 +251,12 @@ export abstract class GridDataset extends BaseDataset {
   public refresh(): void {
     if (this.focusedRow) {
       this.clearFocusedRow();
+    }
+    // A load still in flight asked for the old rows: drop it, so its answer cannot land after the
+    // new one, and so the new load is not skipped as already running.
+    if (this._isLoading) {
+      this.loadSubscription?.unsubscribe();
+      this.isLoading = false;
     }
     this.clearLoadedRows();
     this.loadRows();
@@ -294,7 +302,7 @@ export abstract class GridDataset extends BaseDataset {
   public setSort(sort: IGridSort | null): void {
     this._sort = sort ? { ...sort } : null;
     this.touched();
-    this.refresh();
+    this.refreshIfStarted();
   }
 
   /**
@@ -308,7 +316,7 @@ export abstract class GridDataset extends BaseDataset {
     }
     this._search = search;
     this.touched();
-    this.refresh();
+    this.refreshIfStarted();
   }
 
   public setFilters(filters?: { [key: string]: string }): void {
@@ -341,6 +349,16 @@ export abstract class GridDataset extends BaseDataset {
   //#endregion
 
   //#region Private methods
+  /**
+   * Reloads a grid that has loaded or is loading. A lazy grid still waiting for its first load keeps
+   * the change for that load instead, as `parentEntityId` does.
+   */
+  private refreshIfStarted(): void {
+    if (this._hasBeenLoaded || this._isLoading) {
+      this.refresh();
+    }
+  }
+
   protected clearLoadedRows(): void {
     this._hasBeenLoaded = false;
     this.touched();

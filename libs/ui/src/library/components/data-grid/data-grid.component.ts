@@ -141,6 +141,11 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   private copiedTimer?: ReturnType<typeof setTimeout>;
   private quickSearchTimer?: ReturnType<typeof setTimeout>;
   /**
+   * What the search box holds, exactly as typed. The dataset trims the text it sends; writing that
+   * back into the box would eat a space the user just typed between two words.
+   */
+  protected readonly quickSearchValue: WritableSignal<string> = signal(this.dataGridDataset?.search ?? '');
+  /**
    * The key of a row the keyboard moved to that was not rendered yet. It gets the DOM focus after
    * the virtual scroll renders it; see focusPendingRow.
    */
@@ -856,12 +861,31 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
 
   /** Each keystroke in the quick search box. The grid reloads once typing pauses. */
   protected onQuickSearchInput(text: string): void {
+    this.quickSearchValue.set(text);
     clearTimeout(this.quickSearchTimer);
-    this.quickSearchTimer = setTimeout(() => this.dataGridDataset.setSearch(text), QUICK_SEARCH_DELAY);
+    this.quickSearchTimer = setTimeout(() => this.runQuickSearch(), QUICK_SEARCH_DELAY);
   }
 
+  /** Enter in the quick search box searches at once, without waiting for the pause. */
+  protected onQuickSearchEnter(event: Event): void {
+    event.preventDefault();
+    clearTimeout(this.quickSearchTimer);
+    this.runQuickSearch();
+  }
+
+  private runQuickSearch(): void {
+    // A grid disabled while the text waited does not search.
+    if (!this.disabled()) {
+      this.dataGridDataset.setSearch(this.quickSearchValue());
+    }
+  }
+
+  /**
+   * The name the API sorts by: `sortField`, or `field` with its dot path flattened, so
+   * `customer.name` sorts by `customerName`, the name a flattened list model gives it.
+   */
   private sortFieldOf(column: IGridColumn): string {
-    return column.sortField || column.field;
+    return column.sortField || column.field.replace(/\.(\w)/g, (_: string, letter: string) => letter.toUpperCase());
   }
 
   /**

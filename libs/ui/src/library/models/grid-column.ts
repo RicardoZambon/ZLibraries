@@ -110,8 +110,9 @@ export interface IGridColumn {
    */
   sortable?: boolean;
   /**
-   * The field name the API sorts by when the user sorts by this column. Defaults to `field`. Set it
-   * when the API names the field differently, such as `customerName` for a `customer.name` column.
+   * The field name the API sorts by when the user sorts by this column. Defaults to `field` with its
+   * dot path flattened, as a flattened list model names it: `customer.name` sorts by `customerName`.
+   * Set it when the API names the field otherwise.
    */
   sortField?: string;
 }

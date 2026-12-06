@@ -20,15 +20,18 @@ packages are listed under [Package history](#package-history) at the end.
 - **Sorting and quick search in the data grid.** Two settings, both done by your API:
   - `sortable: true` makes each heading a button that sorts by the column, ascending, then
     descending, then not at all. `getData` receives `sort: { [field]: 'asc' | 'desc' }`. A column
-    sorts by its `field`, or by the new `sortField`; `sortable: false` on a column opts it out.
-    The headings carry `aria-sort`.
-  - `quickSearch: true` adds a search box to the toolbar. Once typing pauses, `getData` receives
-    `search`, the trimmed text. `quickSearchText` names it; the framework's provider uses the new
-    `Grid-Search` key.
+    sorts by its `field` with the dot path flattened, so `customer.name` sorts by `customerName`,
+    or by the new `sortField`; `sortable: false` on a column opts it out. The headings carry
+    `aria-sort`.
+  - `quickSearch: true` adds a search box to the toolbar. Once typing pauses, or on Enter,
+    `getData` receives `search`, the trimmed text. `quickSearchText` names it; the framework's
+    provider uses the new `Grid-Search` key.
   - The dataset holds the current `sort` and `search`, and `setSort` and `setSearch` change them
-    from code. Each change reloads from the first block and keeps the filters.
-  - ZWebAPI's list helpers apply both. Without either setting, the grid sends the same request as
-    before.
+    from code. Each change reloads from the first block and keeps the filters, and drops a request
+    still in flight. A grid that waits for its first load keeps them for that load.
+  - ZWebAPI's list helpers apply both from the release that adds them,
+    [RicardoZambon/ZWebAPI#35](https://github.com/RicardoZambon/ZWebAPI/pull/35). Without either
+    setting, the grid sends the same request as before.
 
 ### Changed
 

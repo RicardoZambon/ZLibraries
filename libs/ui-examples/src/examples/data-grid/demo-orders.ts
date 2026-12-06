@@ -198,9 +198,12 @@ export class DemoOrdersApi {
   }
 }
 
-/** The text the quick search looks in, as `[QuickSearch]` marks it on a ZWebAPI list model. */
+/**
+ * The text the quick search looks in, as `[QuickSearch]` marks it on a ZWebAPI list model. Only
+ * text counts there, so the order number is not searched.
+ */
 function searchableTexts(order: DemoOrder): (string | undefined)[] {
-  return [String(order.id), order.customer?.name, order.customer?.city, order.product];
+  return [order.customer?.name, order.customer?.city, order.product];
 }
 
 /**
@@ -229,29 +232,44 @@ function fold(text: string): string {
 }
 
 /**
- * The sort: `{ [field]: 'asc' | 'desc' }`, with dot paths such as `customer.name`. Orders with the
- * same value keep their order by number, so blocks never repeat or skip an order.
+ * The fields the API sorts by, by the flat names a ZWebAPI list model gives them. A nested value has
+ * its path flattened: the grid sends `customerName` for a `customer.name` column. Any other name,
+ * a dot path included, is ignored, as ZWebAPI ignores it.
+ */
+const SORT_FIELDS: Record<string, (order: DemoOrder) => unknown> = {
+  id: (order: DemoOrder) => order.id,
+  customerName: (order: DemoOrder) => order.customer?.name,
+  customerCity: (order: DemoOrder) => order.customer?.city,
+  customerCountry: (order: DemoOrder) => order.customer?.country,
+  product: (order: DemoOrder) => order.product,
+  quantity: (order: DemoOrder) => order.quantity,
+  total: (order: DemoOrder) => order.total,
+  discount: (order: DemoOrder) => order.discount,
+  orderedOn: (order: DemoOrder) => order.orderedOn,
+  paid: (order: DemoOrder) => order.paid,
+  status: (order: DemoOrder) => order.status,
+};
+
+/**
+ * The sort: `{ [field]: 'asc' | 'desc' }`, by the names in `SORT_FIELDS`. Orders with the same value
+ * keep their order by number, so blocks never repeat or skip an order.
  */
 function sortOrders(orders: DemoOrder[], sort?: { [key: string]: string }): DemoOrder[] {
-  const fields: [string, string][] = Object.entries(sort ?? {});
+  const fields: [(order: DemoOrder) => unknown, string][] = Object.entries(sort ?? {})
+    .filter(([field]: [string, string]) => field in SORT_FIELDS)
+    .map(([field, direction]: [string, string]) => [SORT_FIELDS[field], direction]);
   if (!fields.length) {
     return orders;
   }
   return [...orders].sort((a: DemoOrder, b: DemoOrder) => {
-    for (const [field, direction] of fields) {
-      const result: number = compareValues(readPath(a, field), readPath(b, field));
+    for (const [read, direction] of fields) {
+      const result: number = compareValues(read(a), read(b));
       if (result !== 0) {
         return direction === 'desc' ? -result : result;
       }
     }
     return a.id - b.id;
   });
-}
-
-function readPath(order: DemoOrder, path: string): unknown {
-  return path
-    .split('.')
-    .reduce((value: unknown, key: string) => (value as Record<string, unknown> | null | undefined)?.[key], order);
 }
 
 function compareValues(a: unknown, b: unknown): number {

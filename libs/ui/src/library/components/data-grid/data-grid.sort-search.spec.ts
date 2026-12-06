@@ -14,6 +14,8 @@ import { DataGridComponent } from './data-grid.component';
 class SortDataset extends DataGridDataset {
   public static extraConfigs: Partial<DataGridConfigs> = {};
   public static getDataMock: jest.Mock;
+  /** Replaces the columns below for one test. */
+  public static columnsOverride: IGridColumn[] | null = null;
 
   public override columns: IGridColumn[] = [
     { field: 'name', headerName: 'Name' },
@@ -30,6 +32,9 @@ class SortDataset extends DataGridDataset {
   constructor() {
     super();
     this.configs = { ...this.configs, ...SortDataset.extraConfigs };
+    if (SortDataset.columnsOverride) {
+      this.columns = SortDataset.columnsOverride;
+    }
   }
 
   public getData(parameters: IListParameters): Observable<unknown[]> {
@@ -95,6 +100,7 @@ describe(`${DataGridComponent.name} sorting and quick search`, () => {
     } as unknown as typeof ResizeObserver;
 
     SortDataset.extraConfigs = {};
+    SortDataset.columnsOverride = null;
     SortDataset.getDataMock = jest.fn(() => of(ROWS));
 
     TestBed.configureTestingModule({
@@ -170,6 +176,16 @@ describe(`${DataGridComponent.name} sorting and quick search`, () => {
       expect(lastParameters().sort).toEqual({ customerName: 'asc' });
     });
 
+    it('sorts a dot path by its flattened name when the column sets no sortField', async () => {
+      SortDataset.columnsOverride = [{ field: 'customer.city', headerName: 'City' }];
+      const rendered: OnPushRender<DataGridComponent> = await render({ sortable: true });
+
+      sortButton(rendered, 0)!.click();
+      await rendered.fixture.whenStable();
+
+      expect(lastParameters().sort).toEqual({ customerCity: 'asc' });
+    });
+
     it('does not sort while the grid is disabled', async () => {
       const rendered: OnPushRender<DataGridComponent> = await render({ sortable: true }, { disabled: true });
       const calls: number = SortDataset.getDataMock.mock.calls.length;
@@ -219,6 +235,46 @@ describe(`${DataGridComponent.name} sorting and quick search`, () => {
 
       expect(SortDataset.getDataMock.mock.calls.length).toBe(calls + 1);
       expect(lastParameters()).toEqual(expect.objectContaining({ startRow: 0, search: 'ada' }));
+    });
+
+    it('keeps the text as typed in the box, spaces included, while it sends it trimmed', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
+
+      await type(rendered, 'joao ');
+      await afterTypingPauses();
+      await rendered.fixture.whenStable();
+
+      expect(lastParameters().search).toBe('joao');
+      expect(searchBox(rendered)!.value).toBe('joao ');
+    });
+
+    it('searches at once on Enter', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
+
+      await type(rendered, 'ada');
+      searchBox(rendered)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await rendered.fixture.whenStable();
+
+      expect(lastParameters().search).toBe('ada');
+    });
+
+    it('does not search while the grid is disabled', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
+      await type(rendered, 'ada');
+      rendered.setInput('disabled', true);
+      await rendered.fixture.whenStable();
+      const calls: number = SortDataset.getDataMock.mock.calls.length;
+
+      await afterTypingPauses();
+      await rendered.fixture.whenStable();
+
+      expect(SortDataset.getDataMock.mock.calls.length).toBe(calls);
+    });
+
+    it('names its search landmark after the grid', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true, gridLabel: 'Orders' });
+
+      expect(rendered.element.querySelector('[role="search"]')?.getAttribute('aria-label')).toBe('Orders');
     });
 
     it('sends the search and the sort together', async () => {
