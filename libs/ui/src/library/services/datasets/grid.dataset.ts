@@ -1,7 +1,8 @@
 import { EventEmitter, inject, Injectable } from '@angular/core';
-import { Observable, take } from 'rxjs';
+import { Observable, Subscription, take } from 'rxjs';
 import { GuidHelper } from '../../helpers';
 import { GridConfigs } from '../../models/configs/grid-configs';
+import { IGridSort } from '../../models/data-grid-parameters';
 import { GridConfigsProvider } from '../configs-providers/grid-configs.provider';
 import { BaseDataset } from './base.dataset';
 
@@ -30,6 +31,12 @@ export abstract class GridDataset extends BaseDataset {
   private _loadedKeys?: string[];
   private _loadedRows?: any[];
   private queryFilters?: { [key: string]: string };
+  private _sort: IGridSort | null = null;
+  private _search = '';
+  /** The load in flight, so a refresh can drop it and its answer never lands. */
+  private loadSubscription?: Subscription;
+  /** Whether any load was asked for yet. A lazy grid has none until something loads it. */
+  private loadRequested = false;
   //#endregion
 
   //#region Properties
@@ -58,6 +65,18 @@ export abstract class GridDataset extends BaseDataset {
   public set totalRows(value: number | undefined) {
     this._totalRows = value;
     this.touched();
+  }
+
+  /** The sort the grid asks for, or `null` when it is not sorted. Change it with `setSort`. */
+  public get sort(): IGridSort | null {
+    this.tracked();
+    return this._sort;
+  }
+
+  /** The quick search text, trimmed, or `''`. Change it with `setSearch`. */
+  public get search(): string {
+    this.tracked();
+    return this._search;
   }
 
   public get filters(): { [key: string]: string } | undefined {
@@ -185,6 +204,7 @@ export abstract class GridDataset extends BaseDataset {
     }
 
     this.isLoading = true;
+    this.loadRequested = true;
     this.loadStarted.emit();
 
     const parameters: any = {
@@ -192,8 +212,15 @@ export abstract class GridDataset extends BaseDataset {
       filters: this.queryFilters,
       startRow: this.recordBlock,
     };
+    // Sent only when set, so an API that knows neither sees the same request as before.
+    if (this._sort) {
+      parameters.sort = { [this._sort.field]: this._sort.direction };
+    }
+    if (this._search) {
+      parameters.search = this._search;
+    }
 
-    this.getData(parameters)
+    this.loadSubscription = this.getData(parameters)
       .pipe(take(1))
       .subscribe({
         next: (response: any[] | { items: any[]; totalRows: number }) => {
@@ -227,6 +254,12 @@ export abstract class GridDataset extends BaseDataset {
   public refresh(): void {
     if (this.focusedRow) {
       this.clearFocusedRow();
+    }
+    // A load still in flight asked for the old rows: drop it, so its answer cannot land after the
+    // new one, and so the new load is not skipped as already running.
+    if (this._isLoading) {
+      this.loadSubscription?.unsubscribe();
+      this.isLoading = false;
     }
     this.clearLoadedRows();
     this.loadRows();
@@ -265,6 +298,30 @@ export abstract class GridDataset extends BaseDataset {
     });
   }
 
+  /**
+   * Sorts by one field, or clears the sort with `null`, and reloads from the first block. The API
+   * receives it as `sort: { [field]: direction }`.
+   */
+  public setSort(sort: IGridSort | null): void {
+    this._sort = sort ? { ...sort } : null;
+    this.touched();
+    this.refreshIfStarted();
+  }
+
+  /**
+   * Sets the quick search text and reloads from the first block. The text is trimmed. The API
+   * receives it as `search`, and nothing when it is empty. The same text again does nothing.
+   */
+  public setSearch(text: string | null | undefined): void {
+    const search: string = (text ?? '').trim();
+    if (search === this._search) {
+      return;
+    }
+    this._search = search;
+    this.touched();
+    this.refreshIfStarted();
+  }
+
   public setFilters(filters?: { [key: string]: string }): void {
     this.queryFilters = filters;
     this.filtersChanged.emit(filters);
@@ -295,6 +352,18 @@ export abstract class GridDataset extends BaseDataset {
   //#endregion
 
   //#region Private methods
+  /**
+   * Reloads a grid that has loaded or is loading. A lazy grid still waiting for its first load keeps
+   * the change for that load instead, as `parentEntityId` does.
+   */
+  private refreshIfStarted(): void {
+    // Asked for, not succeeded: after a failed load the grid shows its error, and a new sort or
+    // search must still be able to bring the rows back.
+    if (this.loadRequested) {
+      this.refresh();
+    }
+  }
+
   protected clearLoadedRows(): void {
     this._hasBeenLoaded = false;
     this.touched();

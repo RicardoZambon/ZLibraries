@@ -1,6 +1,23 @@
-@if (showButtons()) {
+@if (showButtons() || showQuickSearch) {
   <div class="buttons">
     <ng-content select="[buttons]"></ng-content>
+    <!-- The quick search reaches the dataset once typing pauses; see onQuickSearchInput. It is a
+    search landmark of its own, so screen reader users can jump to it. -->
+    @if (showQuickSearch) {
+      <div class="quick-search" role="search" [attr.aria-label]="gridLabel ?? quickSearchText | translate">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input
+          class="quick-search-input"
+          type="search"
+          [attr.aria-label]="quickSearchText | translate"
+          [attr.disabled]="disabled() ? true : null"
+          [placeholder]="quickSearchText | translate"
+          [value]="quickSearchValue()"
+          (input)="onQuickSearchInput($any($event.target).value)"
+          (keydown.enter)="onQuickSearchEnter($event)"
+        />
+      </div>
+    }
   </div>
 }
 
@@ -87,6 +104,7 @@ and their keydown bubbles up to it. -->
           <div
             class="header-cell"
             role="columnheader"
+            [attr.aria-sort]="ariaSortOf(column)"
             [class.pinned]="pinFirstColumn && first"
             [style.transform]="first ? pinnedHeaderTransform() : null"
             [class.align-center]="alignOf(column) === 'center'"
@@ -99,6 +117,26 @@ and their keydown bubbles up to it. -->
             @if (column.type === 'actions' && !column.headerName) {
               <!-- An empty column header leaves the column unnamed for screen readers. -->
               <span class="visually-hidden">{{ actionsColumnText | translate }}</span>
+            } @else if (isSortable(column)) {
+              <!-- A sortable heading is a button. The header's aria-sort says the current order;
+              the icon only shows it. -->
+              @let direction = sortDirectionOf(column);
+              <button
+                class="sort-button"
+                type="button"
+                [attr.disabled]="disabled() ? true : null"
+                [class.sorted]="direction !== null"
+                (click)="onSortClick(column)"
+              >
+                <span class="header-text">{{ column.headerName | translate }}</span>
+                <i
+                  class="sort-icon fa-solid"
+                  aria-hidden="true"
+                  [class.fa-arrow-down-short-wide]="direction === 'desc'"
+                  [class.fa-arrow-up-short-wide]="direction === 'asc'"
+                  [class.fa-sort]="direction === null"
+                ></i>
+              </button>
             } @else {
               <span class="header-text">{{ column.headerName | translate }}</span>
             }

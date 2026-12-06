@@ -3,7 +3,7 @@ export { ICatalogEntry } from './catalog-entry';
 export { ICatalogResult } from './catalog-result';
 export { AngularAssetPattern } from './angular-asset-pattern';
 export * from './configs';
-export { IListParameters, ISummaryParameters } from './data-grid-parameters';
+export { GridSortDirection, IGridSort, IListParameters, ISummaryParameters } from './data-grid-parameters';
 export { GridColumnAlign, GridColumnType, IGridColumn, IGridColumnsState, IGridRowAction } from './grid-column';
 export { IListResult } from './list-result';
 export { IModal, ModalSize } from './modal.interface';

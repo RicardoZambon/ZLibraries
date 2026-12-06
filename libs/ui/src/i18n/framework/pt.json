@@ -59,6 +59,7 @@
   "Grid-No": "Não",
   "Grid-ResetColumns": "Restaurar colunas",
   "Grid-ResizeColumn": "Redimensionar {{ column }}",
+  "Grid-Search": "Pesquisar",
   "Grid-SelectAll": "Selecionar todas as linhas",
   "Grid-SelectRow": "Selecionar linha",
   "Grid-TotalRow": "{{ count }} registro",

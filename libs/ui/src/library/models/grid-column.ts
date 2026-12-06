@@ -103,6 +103,18 @@ export interface IGridColumn {
    * must always see, such as the record's name. Defaults to `true`, and to `false` for `actions`.
    */
   hideable?: boolean;
+  /**
+   * Whether a click on the heading sorts by the column, in a grid whose `sortable` setting is on.
+   * Set `false` for a column the API cannot sort, such as one filled in after the query. Defaults
+   * to `true`, and to `false` for `actions`.
+   */
+  sortable?: boolean;
+  /**
+   * The field name the API sorts by when the user sorts by this column. Defaults to `field` with its
+   * dot path flattened, as a flattened list model names it: `customer.name` sorts by `customerName`.
+   * Set it when the API names the field otherwise.
+   */
+  sortField?: string;
 }
 
 /**

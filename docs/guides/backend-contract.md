@@ -209,12 +209,13 @@ shapes from them.
 A grid's `DataGridDataset.getData(parameters)` receives `IListParameters`. Send it to your list
 endpoint.
 
-| Field      | Type                        | What the grid sends                                                         |
-| ---------- | --------------------------- | --------------------------------------------------------------------------- |
-| `startRow` | `number`                    | How many rows are already loaded: `0`, then `100`, `200`...                 |
-| `endRow`   | `number`                    | The block size, `recordBlockSize` (default 100). A row count, not an index. |
-| `filters`  | `{ [key: string]: string }` | The filter form's values by control name, or absent.                        |
-| `sort`     | `{ [key: string]: string }` | Declared, but the grid does not send it.                                    |
+| Field      | Type                        | What the grid sends                                                             |
+| ---------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `startRow` | `number`                    | How many rows are already loaded: `0`, then `100`, `200`...                     |
+| `endRow`   | `number`                    | The block size, `recordBlockSize` (default 100). A row count, not an index.     |
+| `filters`  | `{ [key: string]: string }` | The filter form's values by control name, or absent.                            |
+| `sort`     | `{ [key: string]: string }` | With `sortable`, one flat field name and `asc` or `desc`. Absent when unsorted. |
+| `search`   | `string`                    | With `quickSearch`, the trimmed search text. Absent when empty.                 |
 
 Filter values are the filter form's raw values, so a checkbox arrives as a boolean and an empty
 field as `null`, despite the declared type. `ISummaryParameters` is the `filters` part alone, for
