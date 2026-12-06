@@ -17,14 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `ng add @zambon-dev/ui` sets the package up in a standalone application. It installs the peer
-  dependencies, Tailwind CSS 4 and Font Awesome, and creates `.postcssrc.json`. It adds the global
-  stylesheets and the translation assets to `angular.json`, and the dark-theme script to
-  `index.html`. It also adds the HTTP client, translations, startup language and grid providers to
-  the application config. Running it twice changes nothing. An NgModule application is refused, and
-  nothing is changed. The shell providers that need your own values (API URL, JWT options, sidebar
-  service, routes) are printed as next steps.
-
 ### Changed
 
 ### Deprecated
@@ -34,6 +26,18 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 ### ⚠ Breaking Changes / Migration
+
+## [1.11.0] - 2026-12-06
+
+### Added
+
+- `ng add @zambon-dev/ui` sets the package up in a standalone application. It installs the peer
+  dependencies, Tailwind CSS 4 and Font Awesome, and creates `.postcssrc.json`. It adds the global
+  stylesheets and the translation assets to `angular.json`, and the dark-theme script to
+  `index.html`. It also adds the HTTP client, translations, startup language and grid providers to
+  the application config. Running it twice changes nothing. An NgModule application is refused, and
+  nothing is changed. The shell providers that need your own values (API URL, JWT options, sidebar
+  service, routes) are printed as next steps.
 
 ## [1.10.0] - 2026-12-05
 
@@ -2842,7 +2846,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.10.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.11.0...HEAD
+[1.11.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.11.0
 [1.10.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.10.0
 [1.9.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.9.0
 [1.8.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.8.0
