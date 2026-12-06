@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Injectable } from '@angular/core';
+import { computed, Injectable, Signal } from '@angular/core';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { GridDataset } from './grid.dataset';
 import { GridConfigsProvider } from '../configs-providers/grid-configs.provider';
@@ -463,6 +463,24 @@ describe('GridDataset', () => {
       dataset.setSearch(' ana ');
 
       expect(dataset.getDataMock).not.toHaveBeenCalled();
+    });
+
+    it('counts a search that did not change, without notifying the other readers', () => {
+      dataset.setSearch('ana');
+      let runs = 0;
+      const loading: Signal<boolean> = computed(() => {
+        runs++;
+        return dataset.isLoading;
+      });
+      loading();
+      const requests: number = dataset.searchRequests;
+
+      dataset.setSearch('ana');
+      loading();
+
+      expect(dataset.searchRequests).toBe(requests + 1);
+      // An application effect that reads the dataset and sets the same search would otherwise loop.
+      expect(runs).toBe(1);
     });
 
     it('stops sending a search that was emptied', () => {

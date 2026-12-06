@@ -276,6 +276,18 @@ describe(`${DataGridComponent.name} sorting and quick search`, () => {
       expect(SortDataset.getDataMock.mock.calls.length).toBe(calls);
     });
 
+    it('keeps typed text when the dataset changes for another reason', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
+      await type(rendered, 'ada');
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+
+      dataset.setSort({ field: 'name', direction: 'asc' });
+      dataset.refresh();
+      await rendered.fixture.whenStable();
+
+      expect(searchBox(rendered)!.value).toBe('ada');
+    });
+
     it('searches at once on Enter', async () => {
       const rendered: OnPushRender<DataGridComponent> = await render({ quickSearch: true });
 

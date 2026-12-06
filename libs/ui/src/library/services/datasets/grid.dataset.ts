@@ -1,4 +1,4 @@
-import { EventEmitter, inject, Injectable } from '@angular/core';
+import { EventEmitter, inject, Injectable, signal, WritableSignal } from '@angular/core';
 import { Observable, Subscription, take } from 'rxjs';
 import { GuidHelper } from '../../helpers';
 import { GridConfigs } from '../../models/configs/grid-configs';
@@ -33,7 +33,8 @@ export abstract class GridDataset extends BaseDataset {
   private queryFilters?: { [key: string]: string };
   private _sort: IGridSort | null = null;
   private _search = '';
-  private _searchRequests = 0;
+  /** Its own signal, so a call that changes nothing notifies only the readers of this count. */
+  private readonly searchRequestsState: WritableSignal<number> = signal(0);
   /** The load in flight, so a refresh can drop it and its answer never lands. */
   private loadSubscription?: Subscription;
   /** Whether any load was asked for yet. A lazy grid has none until something loads it. */
@@ -85,8 +86,7 @@ export abstract class GridDataset extends BaseDataset {
    * box follows it, so clearing an already empty search still clears text the user typed.
    */
   public get searchRequests(): number {
-    this.tracked();
-    return this._searchRequests;
+    return this.searchRequestsState();
   }
 
   public get filters(): { [key: string]: string } | undefined {
@@ -324,9 +324,8 @@ export abstract class GridDataset extends BaseDataset {
    */
   public setSearch(text: string | null | undefined): void {
     const search: string = (text ?? '').trim();
-    this._searchRequests++;
+    this.searchRequestsState.update((count: number) => count + 1);
     if (search === this._search) {
-      this.touched();
       return;
     }
     this._search = search;

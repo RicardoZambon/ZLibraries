@@ -150,6 +150,8 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
    *
    * It follows each `setSearch` call, not only a change of text: clearing a search that is still
    * empty must also clear what the user typed, or the pending search would send it moments later.
+   * The source compares only that count. Any other dataset change, such as a sort or a finished
+   * load, would otherwise reset the box while the user types.
    */
   protected readonly quickSearchValue: WritableSignal<string> = linkedSignal<{ search: string }, string>({
     source: computed(() => ({ search: this.dataGridDataset.search, requests: this.dataGridDataset.searchRequests }), {
