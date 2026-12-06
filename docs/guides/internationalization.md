@@ -128,18 +128,51 @@ Your content still needs keys: sidebar menu labels, column headers, field labels
 
 The framework files carry format strings per language. Use them with Angular's pipes so that dates and numbers follow the chosen language.
 
-| Key                | `en`                 | `pt`               | Used by the package                   |
-| ------------------ | -------------------- | ------------------ | ------------------------------------- |
-| `Format-Date`      | `MM/dd/yyyy`         | `dd/MM/yyyy`       | No.                                   |
-| `Format-DateTime`  | `MM/dd/yyyy hh:mm a` | `dd/MM/yyyy HH:mm` | Yes: dates in the audit history list. |
-| `MonthYear-Format` | `MM/yyyy`            | `MM/yyyy`          | No.                                   |
-| `Format-Number`    | `1.0`                | `1.0`              | No.                                   |
-| `Format-Currency`  | `1.2`                | `1.2`              | No.                                   |
-| `locale`           | `en-US`              | `pt-BR`            | No.                                   |
+| Key                | `en`                 | `pt`               | Used by the package                    |
+| ------------------ | -------------------- | ------------------ | -------------------------------------- |
+| `Format-Date`      | `MM/dd/yyyy`         | `dd/MM/yyyy`       | No.                                    |
+| `Format-DateTime`  | `MM/dd/yyyy hh:mm a` | `dd/MM/yyyy HH:mm` | Yes: dates in the audit history list.  |
+| `MonthYear-Format` | `MM/yyyy`            | `MM/yyyy`          | No.                                    |
+| `Format-Number`    | `1.0`                | `1.0`              | No.                                    |
+| `Format-Currency`  | `1.2`                | `1.2`              | No.                                    |
+| `locale`           | `en-US`              | `pt-BR`            | Yes: dates and numbers in form fields. |
 
 ```html
 {{ order.createdOn | date: ('Format-Date' | translate) }}
 ```
+
+## Dates and numbers
+
+The date and number fields follow the language the application shows, not the browser's or the
+operating system's. This covers [date input](../components/date-input.md),
+[number input](../components/number-input.md), the calendar, and `lib-form-input` fields of type
+`date`, `datetime-local` and `number`, in edit and read-only mode.
+
+`LocaleService` picks the locale, in this order:
+
+1. The `locale` key of the current language. The framework files ship `en-US` and `pt-BR`.
+2. The current language code, such as `es`, when it is a valid locale tag.
+3. Angular's `LOCALE_ID`.
+
+When `TranslateService.use` switches the language, every field shows the same value in the new
+format. The values in your forms do not change: dates stay `yyyy-MM-dd` strings and numbers stay
+numbers.
+
+The formats come from the browser's `Intl` data, so you do not need to register Angular locale
+data for them. To use another locale for a language, set its `locale` key in your own files. For
+example, `"locale": "pt-PT"` in your `pt.json` shows Portuguese dates and numbers the way Portugal
+writes them.
+
+You can read the locale yourself, for your own formatting:
+
+```ts
+import { LocaleService } from '@zambon-dev/ui/library';
+
+const locale: string = inject(LocaleService).locale(); // a signal, such as 'pt-BR'
+```
+
+`Format-Date` and the other format keys above do not affect the fields. A field's `format` input
+does, in read-only mode: see [form input](../components/form-input.md#read-only-display).
 
 ## Add your own translation files
 
@@ -164,6 +197,7 @@ To add a language beyond `en` and `pt`:
 
 1. Translate each shipped `en.json` into a `<code>.json`. Serve each one next to its English original in your build output, for example `assets/i18n/zambon-dev/framework/es.json` and `assets/i18n/zambon-dev/shared/login/es.json`. The helpers then load them like the shipped files.
 2. Add a `Language-<code>` key to your files with the language's name, as the selector shows it.
+   Set the `locale` key too, such as `es-ES`, so dates and numbers follow that country's format.
 3. Add the code to `addLangs`.
 
 The selector has flag images for `en` and `pt` only. Other languages show without a flag.

@@ -4,93 +4,234 @@
   </div>
 }
 
-<div class="header" [class.hide]="isHideColumns" [style.padding-right.px]="headerRightMargin()">
-  <!-- Translated by however far the body is scrolled sideways. The rows scroll inside the CDK
+<!-- The WAI-ARIA grid pattern at row level: the header and the rows are the grid. The toolbar
+above and the footer below are not rows, so they stay outside it. The keys are handled here, for
+the row that has the focus; see onKeydown. The grid element itself takes no focus: its rows do,
+and their keydown bubbles up to it. -->
+<div class="grid-frame">
+  <!-- The column chooser button sits over the end of the header. It is not part of the grid: a
+  row may hold only cells, so a control between them would break the grid's role tree. It comes
+  before the grid in the Tab order, a Tab stop of its own as the select-all checkbox is. -->
+  @if (showColumnChooser && !isHideColumns) {
+    <div class="column-chooser-slot">
+      <button
+        #columnChooserButton
+        class="column-chooser-button"
+        aria-haspopup="dialog"
+        type="button"
+        [attr.aria-controls]="columnChooserOpen() ? columnChooserId : null"
+        [attr.aria-expanded]="columnChooserOpen()"
+        [attr.aria-label]="columnChooserText | translate"
+        [libTooltip]="columnChooserOpen() ? null : columnChooserText"
+        (click)="onToggleColumnChooser()"
+      >
+        <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+      </button>
+    </div>
+  }
+
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+  <div
+    class="grid"
+    role="grid"
+    [attr.aria-disabled]="disabled() ? true : null"
+    [attr.aria-label]="gridLabel ? (gridLabel | translate) : null"
+    [attr.aria-multiselectable]="isShowMultiSelect ? true : null"
+    [attr.aria-rowcount]="ariaRowCount"
+    (keydown)="onKeydown($event)"
+  >
+    <div class="header" role="rowgroup" [class.hide]="isHideColumns" [style.padding-right.px]="headerRightMargin()">
+      <!-- Translated by however far the body is scrolled sideways. The rows scroll inside the CDK
        viewport and the header sits outside it, so without this the headings simply stay put
        while the cells move away from them. -->
-  <div class="header-row" [style.transform]="headerScrollLeft() ? 'translateX(-' + headerScrollLeft() + 'px)' : null">
-    @if (isShowMultiSelect) {
       <div
-        class="header-cell selection"
-        [ngStyle]="{
-          width: selectionColWidth ? selectionColWidth : null,
-        }"
+        class="header-row"
+        aria-rowindex="1"
+        role="row"
+        [style.transform]="headerScrollLeft() ? 'translateX(-' + headerScrollLeft() + 'px)' : null"
       >
-        &nbsp;
-      </div>
-    }
+        @if (isShowMultiSelect) {
+          <div
+            class="header-cell selection"
+            role="columnheader"
+            [class.pinned]="pinFirstColumn"
+            [style.transform]="pinnedHeaderTransform()"
+            [ngStyle]="{
+              width: selectionColWidth ? selectionColWidth : null,
+            }"
+          >
+            <!-- Selects or clears every loaded row. Rows a paged grid has not loaded yet are not part
+        of it. A native checkbox, so it is focusable and toggles with Space. -->
+            <input
+              class="form-input"
+              type="checkbox"
+              [attr.aria-label]="selectAllText | translate"
+              [attr.disabled]="disabled() || !hasLoadedRows ? true : null"
+              [checked]="allRowsSelected"
+              [indeterminate]="someRowsSelected"
+              (change)="onToggleSelectAll()"
+            />
+          </div>
+        }
 
-    <!-- A measured zero is a width, not the absence of one: it is a 1fr column that collapsed,
+        <!-- A measured zero is a width, not the absence of one: it is a 1fr column that collapsed,
          and its heading has to collapse too.
 
          Such a heading is removed rather than merely made zero wide, because a flex item still
          takes a gap on each side while the body grid allows the collapsed track only one, and
          that spare gap pushed every heading to its right out by 16px. -->
-    @for (column of columns; track column) {
-      <div
-        class="header-cell"
-        [ngStyle]="{
-          display: column.realSize === 0 ? 'none' : null,
-          'width.px': column.realSize ?? null,
-        }"
-      >
-        <span>{{ column.headerName | translate }}</span>
+        <!-- With pinFirstColumn, the first heading, and the select-all heading before it, move back by
+         as much as the header row moves, so they stay in place over their pinned cells. -->
+        @for (column of columns; track column; let first = $first) {
+          @let width = headerWidth(column);
+          <div
+            class="header-cell"
+            role="columnheader"
+            [class.pinned]="pinFirstColumn && first"
+            [style.transform]="first ? pinnedHeaderTransform() : null"
+            [class.align-center]="alignOf(column) === 'center'"
+            [class.align-end]="alignOf(column) === 'end'"
+            [ngStyle]="{
+              display: width === 0 ? 'none' : null,
+              'width.px': width,
+            }"
+          >
+            <span class="header-text">{{ column.headerName | translate }}</span>
+            <!-- The width sets the column's track in the rows' template. The header then copies the
+             cell measured in the first row, as for any column. ArrowLeft and ArrowRight change the
+             width; a double click gives the column its declared size back. -->
+            @if (isResizable(column)) {
+              @let columnName = column.headerName | translate;
+              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
+              <div
+                class="resize-handle"
+                aria-orientation="vertical"
+                role="separator"
+                tabindex="0"
+                [attr.aria-label]="fillColumn(resizeColumnText | translate: { column: columnName }, columnName)"
+                [attr.aria-valuemin]="minColumnWidth"
+                [attr.aria-valuenow]="resizeValue(column)"
+                (click)="$event.stopPropagation()"
+                (dblclick)="onResizeReset($event, column)"
+                (keydown)="onResizeKeydown($event, column)"
+                (pointerdown)="onResizeStart($event, column)"
+              ></div>
+            }
+          </div>
+        }
       </div>
-    }
+    </div>
+
+    <div #body class="body" role="rowgroup" [style.min-height.px]="bodyMinHeight">
+      <cdk-virtual-scroll-viewport
+        [itemSize]="rowHeight"
+        [style.--grid-pin-offset]="pinOffset"
+        [style.grid-template-columns]="gridColumns"
+      >
+        @let tabbableKey = tabbableRowKey;
+        <lib-data-grid-row
+          #row
+          *cdkVirtualFor="let row of dataGridDataset.loadedRows; index as i; trackBy: trackByFn"
+          [disabled]="disabled()"
+          [isFirstRow]="isFirstVisibleRow(i)"
+          [rowData]="row"
+          [rowIndex]="i"
+          [style.height.px]="rowHeight"
+          [tabbable]="dataGridDataset.getRowInternalKey(row) === tabbableKey"
+          (selectionResized)="onSelectionResized($event)"
+        >
+        </lib-data-grid-row>
+
+        <!-- The messages below are not rows, so assistive technology does not see them here: the
+    status region after the grid announces the same text. -->
+        @if (loading()) {
+          <div class="loading" aria-hidden="true" [style.height.px]="rowHeight">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
+            <span>
+              {{ dataGridDataset.configs.loadingDisplayText ?? '' | translate }}
+            </span>
+          </div>
+        }
+        @if (!loading() && !hasBeenLoaded && !hasFailed() && lazyLoadRows()) {
+          <div class="message" aria-hidden="true" [style.height.px]="rowHeight">
+            <span>
+              {{ messageToDisplayWhenLazyLoad | translate }}
+            </span>
+          </div>
+        }
+        <!-- A failed load shows its message even when no load has succeeded yet: the first one failing
+    used to leave the grid blank. -->
+        @if (!loading() && (hasFailed() || (hasBeenLoaded && !hasLoadedRows))) {
+          @if (!hasFailed() && !hasLoadedRows && hasMessageToDisplayWhenEmpty && shouldDisplayMessageWhenEmpty) {
+            <div class="message" aria-hidden="true" [style.height.px]="rowHeight">
+              <span>
+                {{ messageToDisplayWhenEmpty | translate }}
+              </span>
+            </div>
+          }
+          @if (hasFailed()) {
+            <div class="message" aria-hidden="true" [style.height.px]="rowHeight">
+              <span>
+                <i class="fas fa-exclamation-triangle mr-2 text-yellow-600"></i
+                >{{ messageToDisplayWhenFailed | translate }}
+              </span>
+            </div>
+          }
+        }
+      </cdk-virtual-scroll-viewport>
+    </div>
   </div>
 </div>
 
-<div #body class="body" [style.min-height.px]="bodyMinHeight">
-  <cdk-virtual-scroll-viewport [itemSize]="configs.rowHeight" [style.grid-template-columns]="gridColumns">
-    <lib-data-grid-row
-      #row
-      *cdkVirtualFor="let row of dataGridDataset.loadedRows; index as i; trackBy: trackByFn"
-      [disabled]="disabled()"
-      [isFirstRow]="isFirstVisibleRow(i)"
-      [rowData]="row"
-      [rowIndex]="i"
-      [style.height.px]="configs.rowHeight"
-      (selectionResized)="onSelectionResized($event)"
-    >
-    </lib-data-grid-row>
-
-    @if (loading()) {
-      <div class="loading" [style.height.px]="configs.rowHeight">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path
-            class="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          ></path>
-        </svg>
-        <span>
-          {{ dataGridDataset.configs.loadingDisplayText ?? '' | translate }}
-        </span>
-      </div>
-    }
-    @if (!loading() && !hasBeenLoaded && lazyLoadRows()) {
-      <div class="message" [style.height.px]="configs.rowHeight">
-        <span>
-          {{ messageToDisplayWhenLazyLoad | translate }}
-        </span>
-      </div>
-    }
-    @if (!loading() && hasBeenLoaded && (!hasLoadedRows || hasFailed())) {
-      @if (!hasFailed() && !hasLoadedRows && hasMessageToDisplayWhenEmpty && shouldDisplayMessageWhenEmpty) {
-        <div class="message" [style.height.px]="configs.rowHeight">
-          <span>
-            {{ messageToDisplayWhenEmpty | translate }}
-          </span>
-        </div>
-      }
-      @if (hasFailed()) {
-        <div class="message" [style.height.px]="configs.rowHeight">
-          <span>
-            <i class="fas fa-exclamation-triangle mr-2 text-yellow-600"></i>{{ messageToDisplayWhenFailed | translate }}
-          </span>
-        </div>
-      }
-    }
-  </cdk-virtual-scroll-viewport>
+<!-- Polite: screen readers hear the loading, lazy-load, empty and failure messages, and how many rows
+a copy took, without losing their place. Always in the page, so a change of text is announced. -->
+<div class="status" role="status">
+  {{ fillCopiedCount(statusText | translate: { count: formattedCopiedCount }) }}
 </div>
+
+@if (shouldShowTotalRows) {
+  <div class="footer">
+    {{ fillCount(totalRowsText | translate: { count: formattedTotalRows }) }}
+  </div>
+}
+
+<!-- The column chooser, opened in a CDK overlay under its button. The focus is trapped inside;
+Escape and a click outside close it and give the focus back to the button. -->
+<ng-template #columnChooserTemplate>
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+  <div
+    class="column-chooser"
+    cdkTrapFocus
+    role="dialog"
+    [attr.aria-label]="columnChooserText | translate"
+    [attr.id]="columnChooserId"
+    (keydown)="onColumnChooserKeydown($event)"
+  >
+    <ul class="column-chooser-list">
+      @for (column of hideableColumns; track column) {
+        <li>
+          <label class="column-chooser-option">
+            <input
+              class="form-input"
+              type="checkbox"
+              [checked]="!dataGridDataset.isColumnHidden(column)"
+              [disabled]="!dataGridDataset.isColumnHidden(column) && !dataGridDataset.canHideColumn(column)"
+              (change)="onToggleColumn(column, $event)"
+            />
+            <span>{{ column.headerName || column.field | translate }}</span>
+          </label>
+        </li>
+      }
+    </ul>
+    <button class="column-chooser-reset" type="button" (click)="onResetColumns()">
+      {{ resetColumnsText | translate }}
+    </button>
+  </div>
+</ng-template>

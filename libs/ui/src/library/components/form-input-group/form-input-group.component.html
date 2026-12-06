@@ -4,9 +4,7 @@
 
 <div class="field" [class.col-span-2]="!showLabel()" [ngStyle]="{ 'align-content': alignContent() }">
   @if (loadingField() || (formService.loading && formService.model === null)) {
-    <div class="loading">
-      <div></div>
-    </div>
+    <lib-skeleton class="loading"></lib-skeleton>
   } @else {
     <ng-container *ngTemplateOutlet="template() ?? defaultTemplate"> </ng-container>
     @if (isTouched()) {

@@ -1,0 +1,10 @@
+<i class="toast-icon" [class]="iconClass()" aria-hidden="true"></i>
+<div class="toast-body">
+  @if (toast().title; as title) {
+    <p class="toast-title">{{ title | translate: toast().params }}</p>
+  }
+  <p class="toast-message">{{ toast().message | translate: toast().params }}</p>
+</div>
+<button type="button" class="toast-close" [attr.aria-label]="'Toast-Close' | translate" (click)="closed.emit()">
+  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+</button>

@@ -21,6 +21,23 @@ export class DataGridConfigsProvider extends GridConfigsProvider<DataGridConfigs
       ...this._configs,
       multiSelect: false,
       multiSelectSize: 'min-content',
+      openOnDoubleClick: true,
+      selectAllText: 'Select all rows',
+      selectRowText: 'Select row',
+      showTotalRows: false,
+      totalRowsText: '{{ count }} records',
+      totalRowText: '{{ count }} record',
+      booleanTrueText: 'Yes',
+      booleanFalseText: 'No',
+      columnChooser: false,
+      columnChooserText: 'Choose columns',
+      resetColumnsText: 'Reset columns',
+      resizableColumns: false,
+      resizeColumnText: 'Resize {{ column }}',
+      density: 'comfortable',
+      pinFirstColumn: false,
+      copiedText: 'Copied {{ count }} rows',
+      copiedRowText: 'Copied 1 row',
     } as DataGridConfigs;
   }
   //#endregion

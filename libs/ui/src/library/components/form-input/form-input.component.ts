@@ -5,6 +5,7 @@ import {
   inject,
   input,
   InputSignal,
+  LOCALE_ID,
   model,
   ModelSignal,
   OnInit,
@@ -24,8 +25,18 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntil } from 'rxjs';
+import {
+  formatDateText,
+  formatLocaleNumber,
+  formatTimeText,
+  parseDigitsInfo,
+  parseIsoValue,
+} from '../../helpers/locale-format';
 import { FormService } from '../../services';
+import { LocaleService } from '../../services/locale.service';
 import { BaseComponent } from '../base.component';
+import { DateInputComponent } from '../date-input/date-input.component';
+import { NumberInputComponent } from '../number-input/number-input.component';
 
 /**
  * A single form field without a label. It edits a control of the surrounding `[formGroup]` named by
@@ -36,7 +47,7 @@ import { BaseComponent } from '../base.component';
   selector: 'lib-form-input',
   templateUrl: './form-input.component.html',
   styleUrls: ['./form-input.component.scss'],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, DateInputComponent, FormsModule, NumberInputComponent, ReactiveFormsModule],
   viewProviders: [{ provide: ControlContainer, useExisting: FormGroupDirective }],
   host: {
     '[class.full-height]': 'isFullHeight()',
@@ -79,17 +90,22 @@ export class FormInputComponent extends BaseComponent implements OnInit {
   /**
    * Kind of field: `textarea`, `checkbox` (shown as a switch), or any native input type such as
    * `text`, `number`, `date` or `datetime-local`. Defaults to `text`.
+   *
+   * `date` and `datetime-local` render `lib-date-input`, and `number` renders `lib-number-input`, so
+   * dates and numbers show and are typed in the application's language. The control's value keeps
+   * the native shape: `yyyy-MM-dd`, `yyyy-MM-ddTHH:mm` or a number.
    */
   public readonly type: InputSignal<string> = input('text');
 
   // Both are written by this component as well as bound by a parent, so they are models rather
-  // than inputs: `fixedValue` is two-way bound through ngModel, and `format` gets a default for
-  // date types when the consumer supplies none.
+  // than inputs: `fixedValue` is two-way bound through ngModel, and `format` is part of the public
+  // two-way contract.
   /** Value shown and edited when there is no `controlName`. Supports two-way binding. */
   public readonly fixedValue: ModelSignal<any> = model<any>();
   /**
    * Display format for the read-only value: a `DatePipe` pattern for date types, or a
-   * `DecimalPipe` digits string for `number`. A `date` field defaults to `yyyy-MM-dd`.
+   * `DecimalPipe` digits string for `number`, such as `1.2-2`. Without it, dates show in the
+   * application's language (`05/12/2026` in Portuguese) and numbers with up to three decimals.
    */
   public readonly format: ModelSignal<string | undefined> = model<string>();
 
@@ -115,6 +131,8 @@ export class FormInputComponent extends BaseComponent implements OnInit {
   protected readonly formGroupDirective: FormGroupDirective = inject(FormGroupDirective);
   protected readonly formGroupName: FormGroupName = inject(FormGroupName, { optional: true })!;
   protected readonly formService: FormService = inject(FormService);
+  private readonly angularLocale: string = inject(LOCALE_ID);
+  private readonly localeService: LocaleService = inject(LocaleService);
 
   /**
    * Bumped on every event the form emits -- a status change, a value change, a reset.
@@ -149,6 +167,17 @@ export class FormInputComponent extends BaseComponent implements OnInit {
       this.fixedValue() ?? this.formGroupDirective.form?.get(this.disabledControlName() ?? this.controlName())?.value
     );
   });
+
+  /** The read-only face's text, in the application's language. */
+  protected readonly shownText: Signal<string> = computed(() => this.toDisplayText(this.shownValue()));
+
+  /** The text of the disabled input that shows `fixedValue`, in the application's language. */
+  protected readonly fixedText: Signal<string> = computed(() => this.toDisplayText(this.fixedValue()));
+
+  /** Fraction digits for a number field, read from `format`. */
+  protected readonly numberDigits: Signal<{ minFractionDigits: number; maxFractionDigits: number }> = computed(
+    () => parseDigitsInfo(this.format()) ?? { minFractionDigits: 0, maxFractionDigits: 3 },
+  );
 
   protected get formControl(): FormControl<any> | null {
     return this.controlName() ? <FormControl>this.formGroup.get(this.controlName()) : null;
@@ -211,10 +240,6 @@ export class FormInputComponent extends BaseComponent implements OnInit {
         break;
 
       case 'date':
-        if (this.format() === undefined) {
-          this.format.set('yyyy-MM-dd');
-        }
-
         if (this.formControl) {
           this.formControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value: any) => {
             if (value !== null) {
@@ -260,5 +285,38 @@ export class FormInputComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Private methods
+  /**
+   * Formats a value for the read-only face. Dates and numbers follow the application's language
+   * (`LocaleService`). An explicit `format` on a date field is still a `DatePipe` pattern; on a
+   * number field it is a `DecimalPipe` digits string, applied in the application's language.
+   */
+  private toDisplayText(value: any): string {
+    if (value === null || value === undefined || value === '') {
+      return '';
+    }
+    const locale: string = this.localeService.locale();
+    const format: string | undefined = this.format();
+
+    switch (this.type()) {
+      case 'date':
+      case 'datetime-local': {
+        const date: Date | null = parseIsoValue(value);
+        if (!date) {
+          return String(value);
+        }
+        if (format) {
+          return formatDate(date, format, this.angularLocale);
+        }
+        const day: string = formatDateText(date, locale);
+        return this.type() === 'date' ? day : `${day} ${formatTimeText(date, locale)}`;
+      }
+      case 'number': {
+        const number: number = typeof value === 'number' ? value : Number(value);
+        return Number.isFinite(number) ? formatLocaleNumber(number, locale, this.numberDigits()) : String(value);
+      }
+      default:
+        return String(value);
+    }
+  }
   //#endregion
 }

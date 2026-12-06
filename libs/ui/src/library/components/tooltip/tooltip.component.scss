@@ -1,0 +1,31 @@
+@reference '../../../styles/theme.css';
+
+/*
+ * The colours are the content and surface roles swapped: dark text colour as the fill, page
+ * colour as the text. That keeps strong contrast against whatever sits behind it, and it turns
+ * over by itself in the dark theme.
+ */
+:host {
+  @apply block px-2 py-1 break-words;
+  max-width: min(20rem, calc(100vw - 1rem));
+  border-radius: var(--radius-field);
+  background-color: var(--color-content-primary);
+  color: var(--color-surface-solid);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-ui);
+  line-height: 1.4;
+  animation: lib-tooltip-in var(--duration-instant) var(--ease-standard);
+}
+
+@keyframes lib-tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}

@@ -61,7 +61,12 @@ value or status next changes, or when you call `FormService.setFieldValue(name, 
 ### Your own field
 
 Pass a `TemplateRef` to `template` to render your own control in place of `lib-form-input`. The
-label, messages and notes stay. `lib-catalog-select` is built this way.
+label, messages and notes stay. `lib-catalog-select` is built this way. Use it to place a
+[date input](./date-input.md) or a [number input](./number-input.md) with `min`, `max`, a currency
+or a unit, and list their error keys in `validations`.
+
+`type="date"`, `datetime-local` and `number` already use those components, so dates and numbers
+show in the application's language. See [form input](./form-input.md#field-types).
 
 Set `showLabel` to `false` to drop the label column and let the field span both columns.
 
@@ -77,5 +82,5 @@ matters.
 ## Theming
 
 The group has no component tokens. The label uses `--color-content-secondary` and
-`--text-caption`, messages use `--color-danger`, and the loading bar uses `--color-surface-inset`.
-See [Theming](../guides/design-tokens.md).
+`--text-caption`, messages use `--color-danger`, and the loading bar is a
+[skeleton](./skeleton.md), with its colours. See [Theming](../guides/design-tokens.md).

@@ -145,6 +145,25 @@ describe(`${FormInputGroupComponent.name} under an OnPush ancestor`, () => {
     expect(isMessageShown(render)).toBe(true);
   });
 
+  it('shows a hidden skeleton in place of the input while the form loads, and the input after', async () => {
+    const render: OnPushRender<FormInputGroupHostComponent> = await renderHost(FormInputGroupHostComponent);
+    expect(render.element.querySelector('lib-skeleton')).toBeNull();
+
+    render.component.formService.loading = true;
+    await render.fixture.whenStable();
+
+    const skeleton: HTMLElement | null = render.element.querySelector('lib-skeleton.loading');
+    expect(skeleton).not.toBeNull();
+    expect(skeleton?.getAttribute('aria-hidden')).toBe('true');
+    expect(render.element.querySelector('lib-form-input')).toBeNull();
+
+    render.component.formService.loading = false;
+    await render.fixture.whenStable();
+
+    expect(render.element.querySelector('lib-skeleton')).toBeNull();
+    expect(render.element.querySelector('lib-form-input')).not.toBeNull();
+  });
+
   it('shows the server message and marks the input invalid for a catalog select', async () => {
     const render: OnPushRender<CatalogSelectHostComponent> = await renderHost(CatalogSelectHostComponent);
     expect(messages(render)).toEqual([]);

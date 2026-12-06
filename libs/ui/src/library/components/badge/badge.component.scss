@@ -1,0 +1,63 @@
+@reference '../../../styles/theme.css';
+
+/*
+ * One recipe for every coloured intent: a faint wash of the role colour as the fill, and the role
+ * colour pulled towards the primary text colour as the ink. The primary text colour is dark in the
+ * light theme and light in the dark theme, so the same mix darkens the ink on a pale fill and
+ * lightens it on a dark one. Measured against the card surfaces, every intent clears 4.5:1 in both
+ * themes; the role colour on its own does not (yellow-600 on white is under 3:1).
+ *
+ * `--lib-badge-role` is internal plumbing, not a published token.
+ */
+:host {
+  @apply inline-flex items-center gap-1 max-w-full px-2 py-0.5 align-middle whitespace-nowrap;
+  @apply rounded-full border;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-ui);
+  line-height: 1rem;
+  background-color: color-mix(in srgb, var(--lib-badge-role) 14%, transparent);
+  border-color: color-mix(in srgb, var(--lib-badge-role) 30%, transparent);
+  color: color-mix(in srgb, var(--lib-badge-role) 60%, var(--color-content-primary));
+}
+
+/* There is no neutral role colour. The badge borrows the secondary button's quiet look instead. */
+:host(.intent-neutral) {
+  background-color: var(--color-surface-inset);
+  border-color: var(--color-line);
+  color: var(--color-content-secondary);
+}
+
+:host(.intent-success) {
+  --lib-badge-role: var(--color-success);
+}
+
+:host(.intent-warning) {
+  --lib-badge-role: var(--color-warning);
+}
+
+:host(.intent-danger) {
+  --lib-badge-role: var(--color-danger);
+}
+
+:host(.intent-info) {
+  --lib-badge-role: var(--color-info);
+}
+
+:host(.intent-accent) {
+  --lib-badge-role: var(--color-accent);
+}
+
+.lib-badge-label {
+  @apply overflow-hidden text-ellipsis;
+}
+
+/* The dot is the role colour at full strength, so it reads as the status at a glance. */
+.lib-badge-dot {
+  @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full;
+  background-color: var(--lib-badge-role, var(--color-content-subtle));
+}
+
+.lib-badge-icon {
+  @apply shrink-0;
+  font-size: 0.875em;
+}
