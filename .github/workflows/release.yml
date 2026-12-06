@@ -62,7 +62,8 @@ jobs:
         working-directory: libs/ui
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm exec semantic-release -e semantic-release-monorepo
+        # By path: libs/ui has its own package.json, so `pnpm exec` would look for the binary there.
+        run: ../../node_modules/.bin/semantic-release -e semantic-release-monorepo
 
       - name: Find the released tag
         id: released

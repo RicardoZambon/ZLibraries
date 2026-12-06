@@ -118,7 +118,8 @@ jobs:
         working-directory: libs/ui
         env:
           SEMANTIC_RELEASE_VALIDATION: 'true'
-        run: pnpm exec semantic-release --dry-run --no-ci -e semantic-release-monorepo
+        # By path: libs/ui has its own package.json, so `pnpm exec` would look for the binary there.
+        run: ../../node_modules/.bin/semantic-release --dry-run --no-ci -e semantic-release-monorepo
 
   # Runs the two visual tools from tools/ on every PR. Report only for now: findings land in the job
   # summary and in the "visual-regression" artifact, and the job stays green.

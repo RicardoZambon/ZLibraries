@@ -40,11 +40,11 @@ translate loader uses. Ship it with a migration note in the changelog.
 
 ## Overrides
 
-`smol-toml` is overridden to `^1.9.0`, in `pnpm-workspace.yaml`. Nx depends on an older version that carries a
-high-severity denial-of-service advisory
-([GHSA-7w5x-hrqm-74c2](https://github.com/advisories/GHSA-7w5x-hrqm-74c2)). `npm audit fix` (now `pnpm audit --fix`)
-proposes downgrading Nx instead, which is the wrong direction. The override stays within the same
-major. Remove it when Nx depends on 1.9.0 or newer itself.
+`smol-toml` is overridden to `^1.9.0`, in `pnpm-workspace.yaml`. Nx depends on an older
+version that carries a high-severity denial-of-service advisory
+([GHSA-7w5x-hrqm-74c2](https://github.com/advisories/GHSA-7w5x-hrqm-74c2)). Under npm,
+`npm audit fix` proposed downgrading Nx instead, which is the wrong direction. The override stays
+within the same major. Remove it when Nx depends on 1.9.0 or newer itself.
 
 ## Moved together
 

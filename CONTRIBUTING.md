@@ -13,7 +13,8 @@ privately, as the [security policy](.github/SECURITY.md) explains.
 ## Setup
 
 You need Node.js 24 (see `.nvmrc`) and pnpm. The version is pinned in `package.json` under
-`packageManager`. With Corepack enabled (`corepack enable`), that version runs on its own.
+`packageManager`. With Corepack enabled (`corepack enable`), that version runs on its own. A
+pnpm installed globally comes first on the path and may be older; remove it, or install pnpm 11.
 
 ```bash
 pnpm install

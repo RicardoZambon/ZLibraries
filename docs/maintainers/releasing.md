@@ -7,14 +7,15 @@ the last release call for one, it publishes `@zambon-dev/ui` to npm. Nobody type
 
 ## What the workflow does
 
-1. Installs dependencies and the release tooling (semantic-release, semantic-release-monorepo
-   and its plugins).
+1. Installs dependencies with pnpm. The release tooling (semantic-release,
+   semantic-release-monorepo and its plugins) is pinned in the root `devDependencies`.
+   semantic-release stays on 25: version 26 needs Node 26, and the workflows run Node 24.
 2. Builds the package in production mode into `dist/libs/ui`.
 3. Checks the packaged styles. A package that fails this check never reaches npm.
 4. Runs semantic-release from `libs/ui`, with semantic-release-monorepo:
    - analyses the commits since the last `ui-v*` tag and picks the version;
    - stamps the changelog inside `dist/libs/ui`, so the published package shows the version;
-   - publishes `dist/libs/ui` to npm;
+   - publishes `dist/libs/ui` to npm, with the npm CLI that ships with the runner's Node;
    - pushes the tag `ui-vX.Y.Z`.
 5. Stamps `libs/ui/CHANGELOG.md` in the repository and pushes that commit back to `main`. The
    commit message ends in `[skip ci]`, so it does not start another release.
