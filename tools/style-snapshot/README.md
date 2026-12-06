@@ -74,9 +74,11 @@ parent and the host is not recorded, so wrapping a story's markup in an example 
 every path below it. Only the outermost `example-*` element is skipped. One nested inside an
 example, such as a helper component, is recorded like any other element.
 
-**Animated transforms are normalised.** A spinner is mid-rotation at an arbitrary angle, so its
-matrix differs between two runs of the same build. Whether an element animates is the signal, the
-angle is noise, so a rotation matrix on an animated element is recorded as `<animated>`.
+**Animated transforms and opacity are normalised.** A spinner is mid-rotation at an arbitrary
+angle, so its matrix differs between two runs of the same build. A pulse, such as the skeleton's,
+is caught at a slightly different opacity each time. Whether an element animates is the signal,
+the frame is noise, so a rotation matrix and the opacity of an animated element are recorded as
+`<animated>`.
 
 **It waits for the page to stop moving.** Animations and transitions are forced to zero duration,
 but a story keeps working after the network goes quiet: the data grid debounces a ResizeObserver

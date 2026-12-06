@@ -231,6 +231,11 @@ const run = async () => {
         if (styles['animation-name'] !== 'none' && styles.transform.startsWith('matrix')) {
           styles.transform = '<animated>';
         }
+        // The same for a fade, such as the skeleton's pulse: the zero duration set above does not stop
+        // an infinite one, and every run caught it at a slightly different opacity.
+        if (styles['animation-name'] !== 'none' && 'opacity' in styles) {
+          styles.opacity = '<animated>';
+        }
         out.push({ path, tag: el.tagName.toLowerCase(), styles });
         keyedChildren(el, insideExample).forEach(([child, inside], i) => walk(child, `${path}/${i}`, inside));
       };
