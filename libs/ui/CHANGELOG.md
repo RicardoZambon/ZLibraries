@@ -25,6 +25,14 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- **Importing anything from `@zambon-dev/ui/shared` pulled unused components into an app.** The
+  `externalContentRoutes` table looked like it had side effects, so bundlers kept it, and with it
+  the external content page, the tab view, the ribbon and the data grid. A test app that imports
+  only `ThemeSwitchComponent` went from 396 kB to 230 kB before compression. The table itself is
+  unchanged.
+- **Safari searched the data grid with a half-written word.** The Enter that ends an IME
+  composition, as in Japanese or Chinese input, ran the quick search there. It no longer does.
+
 ### ⚠ Breaking Changes / Migration
 
 ## [1.13.0] - 2026-12-06

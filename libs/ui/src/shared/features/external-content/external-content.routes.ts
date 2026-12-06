@@ -26,7 +26,10 @@ import { ExternalContentComponent } from './external-content.component';
  *   by looking for a `Details` or `List` view in the activated route tree, and navigates to `/`
  *   when it finds neither — the embedded tab would vanish on F5.
  */
-export const externalContentRoutes: Routes = [
+// Built in a call marked pure. The computed `data` key and the enum read look like side effects to a
+// bundler, which then kept the table, and with it this page, the tab view and the ribbon, in every
+// application that imported anything from this entry point. Marked pure, it is dropped where unused.
+export const externalContentRoutes: Routes = /* @__PURE__ */ (() => [
   {
     path: EXTERNAL_CONTENT_ROUTE_PATH,
     children: [
@@ -38,4 +41,4 @@ export const externalContentRoutes: Routes = [
       },
     ],
   },
-];
+])();
