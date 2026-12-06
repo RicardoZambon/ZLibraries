@@ -877,8 +877,8 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
   protected onQuickSearchEnter(event: Event): void {
     // Enter that ends a word being composed, as in Japanese or Chinese input, is not a search.
     // Safari can report that Enter with isComposing false, but with the IME key code, 229.
-    const key: KeyboardEvent = event as KeyboardEvent;
-    if (key.isComposing || key.keyCode === 229) {
+    const keyboardEvent: KeyboardEvent = event as KeyboardEvent;
+    if (keyboardEvent.isComposing || keyboardEvent.keyCode === 229) {
       return;
     }
     event.preventDefault();
