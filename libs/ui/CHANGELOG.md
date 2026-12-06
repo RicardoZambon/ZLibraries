@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.13.2] - 2026-12-06
+
+### Added
+
 - `GridDataset.searchRequests` counts every `setSearch` call, including calls that leave the text
   as it was.
 
@@ -24,10 +38,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 - Calling `setSearch` on a grid dataset with the text it already has now puts that text back in the
   quick search box, replacing what the user was typing. It still does not reload.
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
@@ -37,8 +47,6 @@ packages are listed under [Package history](#package-history) at the end.
   when the search was already empty, the box kept the text and searched it a moment later.
 - An application that does not use the translation loaders or the sidebar menu no longer bundles
   their resource lists or the menu open-mode table.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.13.1] - 2026-12-06
 
@@ -2992,7 +3000,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.13.1...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.13.2...HEAD
+[1.13.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.2
 [1.13.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.1
 [1.13.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.0
 [1.12.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.12.2
