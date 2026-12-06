@@ -108,5 +108,9 @@ describe('UtcDatePipe', () => {
     it('should return null for a day the calendar does not have', () => {
       expect(pipe.transform('2026-02-30')).toBeNull();
     });
+
+    it('should keep a year below 100 as written', () => {
+      expect(pipe.transform('0050-01-01')?.getFullYear()).toBe(50);
+    });
   });
 });

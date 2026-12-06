@@ -27,8 +27,8 @@ packages are listed under [Package history](#package-history) at the end.
 
 - **`utcDate` showed a date with no time as the day before.** A value such as `2026-12-05` is a
   calendar day, but the pipe shifted it by the time zone, so west of Greenwich, as in Brazil, it
-  showed 4 December. It now comes back as local midnight of the same day. A day the calendar does
-  not have, such as `2026-02-30`, gives `null`.
+  showed 4 December. It now comes back as the start of the same day in local time. A day the
+  calendar does not have, such as `2026-02-30`, gives `null`.
 
 ### ⚠ Breaking Changes / Migration
 
