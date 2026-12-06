@@ -156,7 +156,8 @@ export class MultiEditorComponent extends ModalComponent implements OnInit {
 
       this.multiEditorDataset.storeFakeIDGenerated(fakeNewID);
 
-      this.dataGridDataset.addNewRow(newModel);
+      // `false`: the row is not saved yet, so the API's next block still starts where it did.
+      this.dataGridDataset.addNewRow(newModel, false);
 
       const newKey: string = this.dataGridDataset.loadedKeys![this.dataGridDataset.loadedKeys!.length - 1];
 

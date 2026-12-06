@@ -114,8 +114,20 @@ export abstract class GridDataset extends BaseDataset {
   //#endregion
 
   //#region Public methods
-  public addNewRow(row: any): void {
+  /**
+   * Adds a row after the loaded ones, without a reload.
+   *
+   * @param addedToSource Leave it `true` when the API already holds the row among the rows the grid
+   *   has loaded, such as a saved order an API lists newest first. The next block then starts one
+   *   row later, so the row is not loaded twice. Pass `false` for a row only the grid holds, such as
+   *   a new row still to be saved, so no row is skipped.
+   */
+  public addNewRow(row: any, addedToSource = true): void {
     this.updateLoadedRows([row]);
+
+    if (!addedToSource) {
+      this.recordBlock = Math.max(0, this.recordBlock - 1);
+    }
   }
 
   /** The key of the currently focused row, or null. Read by DataGridRowComponent's host binding. */

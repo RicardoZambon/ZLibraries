@@ -883,6 +883,23 @@ describe(`${DataGridComponent.name} keyboard and accessibility under an OnPush a
       expect(render.element.querySelector('cdk-virtual-scroll-viewport')!.getAttribute('tabindex')).toBe('0');
     });
 
+    it('names the scroll area of a disabled grid like the grid', async () => {
+      const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
+      dataset.configs.gridLabel = 'Customers';
+      const render: OnPushRender<DataGridComponent> = await renderLoaded(fewRows, { disabled: true });
+
+      expect(render.element.querySelector('cdk-virtual-scroll-viewport')!.getAttribute('aria-label')).toBe('Customers');
+    });
+
+    it('gives no Tab stop to the scroll area of a disabled grid with no rows', async () => {
+      const render: OnPushRender<DataGridComponent> = await renderLoaded(
+        { items: [], totalRows: 0 },
+        { disabled: true },
+      );
+
+      expect(render.element.querySelector('cdk-virtual-scroll-viewport')!.hasAttribute('tabindex')).toBe(false);
+    });
+
     it('leaves the scroll area out of the Tab order while the rows hold the Tab stop', async () => {
       const render: OnPushRender<DataGridComponent> = await renderLoaded();
 

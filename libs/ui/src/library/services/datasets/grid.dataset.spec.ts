@@ -305,6 +305,25 @@ describe('GridDataset', () => {
       expect(dataset.loadedLastRow).toBe(false);
     });
 
+    it('asks for the next block one row later after a row the API now holds is added', () => {
+      dataset.addNewRow({ id: 1000 });
+      dataset.getDataMock.mockClear();
+
+      dataset.loadRows();
+
+      expect(dataset.getDataMock).toHaveBeenCalledWith(expect.objectContaining({ startRow: 101 }));
+    });
+
+    it('keeps the next block where it was after a row only the grid holds is added', () => {
+      dataset.addNewRow({ id: 1000 }, false);
+      dataset.getDataMock.mockClear();
+
+      dataset.loadRows();
+
+      // The API never got the row, so its 101st row is still the next one.
+      expect(dataset.getDataMock).toHaveBeenCalledWith(expect.objectContaining({ startRow: 100 }));
+    });
+
     it('asks for the next block from the right row after the API deleted rows', () => {
       dataset.removeKeys(dataset.loadedKeys!.slice(0, 2), true);
       dataset.getDataMock.mockClear();

@@ -261,21 +261,24 @@ the framework's provider uses the `Grid-SelectAll` and `Grid-SelectRow` keys.
 After a save succeeds, change the loaded rows instead of reloading the grid. The grid keeps its
 scroll position, and the next blocks still load as the user scrolls.
 
-| Method                   | What it does                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| `addNewRow(row)`         | Adds a row after the loaded ones, and counts it as one more row before the next block. |
-| `updateRow(key, row)`    | Replaces the data of the row with that key. The row keeps its key and its selection.   |
-| `removeKeys(keys)`       | Removes the rows and their selection, only from the grid.                              |
-| `removeKeys(keys, true)` | The same, after the API deleted them. The next block starts that many rows earlier.    |
+| Method                   | What it does                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `addNewRow(row)`         | Adds a row after the loaded ones, which the API now holds. The next block starts one row later. |
+| `addNewRow(row, false)`  | The same, for a row only the grid holds, such as one still to be saved.                         |
+| `updateRow(key, row)`    | Replaces the data of the row with that key. The row keeps its key and its selection.            |
+| `removeKeys(keys)`       | Removes the rows and their selection, only from the grid.                                       |
+| `removeKeys(keys, true)` | The same, after the API deleted them. The next block starts that many rows earlier.             |
 
 The keys are the grid's own row keys, as in `selectedRowKeys` or `getRowInternalKey(row)`, not the
 rows' `id`. `selectedRowKeys` is the dataset's own list, and removing the selected rows empties it.
 Copy it first when you still need the keys afterwards, for a count or a message. The total under
 the rows does not change by itself: set `totalRows` on the dataset.
 
-Without `true`, a removal leaves the next block where it was. That is right for a removal still to
-be saved, as in the multi-editor, where the API still has the row. After a delete on the API, the
-API's later rows move up, and the grid would skip as many rows as were removed.
+The flags tell the grid whether the API's own list changed, so the next block starts at the right
+row. A saved row moves the API's later rows down by one; a row not saved yet does not, and the
+multi-editor adds its new rows with `false`. A delete on the API moves its later rows up, so pass
+`true` to `removeKeys`; a removal still to be saved, as in the multi-editor, leaves it out. A wrong
+flag skips a row, or loads one twice.
 
 <!-- example: data-grid-editing-rows -->
 
@@ -536,8 +539,9 @@ goes back to the first row. The focus itself does not move.
 
 The focused row shows a ring in `--color-focus-ring` when it was reached with the keyboard.
 
-A disabled grid has no row in the Tab order. Its scroll area takes the Tab stop instead, so a
-keyboard user can still scroll the rows with the arrow keys and the page keys.
+A disabled grid has no row in the Tab order. While it has rows, its scroll area takes the Tab stop
+instead, named by `gridLabel`, so a keyboard user can still scroll the rows with the arrow keys and
+the page keys.
 
 The row checkbox has `tabindex="-1"`: keyboard users select with Space on the row and open with
 Enter. The action buttons are Tab stops in the tabbable row only, so a keyboard user moves to a row
