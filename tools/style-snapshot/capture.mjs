@@ -126,7 +126,7 @@ const PROPS = [
 /*
  * Wait until the page stops moving, rather than for a fixed time.
  *
- * Disabling animations is not enough. A story keeps doing asynchronous work after the network
+ * Pausing animations is not enough. A story keeps doing asynchronous work after the network
  * goes quiet -- the data grid debounces a ResizeObserver for 150ms and then recalculates its
  * viewport, a ribbon button's access check resolves and drops it to 60% opacity, a web font
  * arrives and reflows everything by a fraction of a pixel. A fixed 350ms landed in the middle of
@@ -136,9 +136,23 @@ const PROPS = [
  * The fingerprint is deliberately cheap, and different from what gets captured: box size and
  * opacity are what the late work moves, and reading them is one pass over the tree.
  */
+/** Holds every animation on the page at its first frame. */
+const pauseAnimations = (page) =>
+  page.evaluate(() =>
+    document.getAnimations().forEach((animation) => {
+      animation.pause();
+      animation.currentTime = 0;
+    }),
+  );
+
 const settle = async (page, { interval = 120, stableRounds = 3, timeout = 8000 } = {}) => {
   const fingerprint = () =>
     page.evaluate(() => {
+      // An animation that starts late, after the pause below, is held at its start too.
+      document.getAnimations().forEach((animation) => {
+        animation.pause();
+        animation.currentTime = 0;
+      });
       const root = document.querySelector('#storybook-root') ?? document.body;
       const parts = [];
       const walk = (el) => {
@@ -188,22 +202,20 @@ const run = async () => {
     window.__FORCED_THEME__ = value;
   }, theme);
 
-  // Animations make a snapshot non-deterministic; a spinner mid-rotation is not a regression.
-  await page.addInitScript(() => {
-    const style = document.createElement('style');
-    style.textContent =
-      '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;' +
-      'transition-duration:0s!important;transition-delay:0s!important;}';
-    document.documentElement.appendChild(style);
-  });
-
   const snapshot = {};
   for (const id of ids) {
     await page.goto(`http://localhost:${port}/iframe.html?id=${encodeURIComponent(id)}&viewMode=story${themeParam}`, {
       waitUntil: 'networkidle',
     });
     await page.evaluate(() => document.fonts?.ready);
+    // Animations make a snapshot non-deterministic: a spinner mid-rotation or a pulse mid-fade is
+    // not a regression. Each one is paused at its first frame, so every run reads the same values,
+    // while its computed animation and transition properties stay as they are, for the motion
+    // columns. Paused before settling, so a pulse does not keep the page from holding still, and
+    // again right before the capture, for anything that started since.
+    await pauseAnimations(page);
     await settle(page);
+    await pauseAnimations(page);
 
     snapshot[id] = await page.evaluate((props) => {
       const root = document.querySelector('#storybook-root') ?? document.body;
@@ -230,11 +242,6 @@ const run = async () => {
         // of the same build. Whether it animates is the signal; the angle is noise.
         if (styles['animation-name'] !== 'none' && styles.transform.startsWith('matrix')) {
           styles.transform = '<animated>';
-        }
-        // The same for a fade, such as the skeleton's pulse: the zero duration set above does not stop
-        // an infinite one, and every run caught it at a slightly different opacity.
-        if (styles['animation-name'] !== 'none' && 'opacity' in styles) {
-          styles.opacity = '<animated>';
         }
         out.push({ path, tag: el.tagName.toLowerCase(), styles });
         keyedChildren(el, insideExample).forEach(([child, inside], i) => walk(child, `${path}/${i}`, inside));
