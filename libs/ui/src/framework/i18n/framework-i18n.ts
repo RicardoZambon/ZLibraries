@@ -13,9 +13,11 @@ export const ZAMBON_FRAMEWORK_I18N_ASSET: AngularAssetPattern = {
   output: ZAMBON_FRAMEWORK_I18N_ASSET_PATH,
 };
 
-export const ZAMBON_FRAMEWORK_I18N_RESOURCES: TranslationResource[] = [
+// Built in a call marked pure. A template literal looks like a side effect to a bundler, which then
+// kept this list in every application that imported anything from this entry point.
+export const ZAMBON_FRAMEWORK_I18N_RESOURCES: TranslationResource[] = /* @__PURE__ */ (() => [
   { prefix: `/${ZAMBON_FRAMEWORK_I18N_ASSET_PATH}/`, suffix: '.json' },
-];
+])();
 
 export interface ZambonFrameworkTranslateConfig {
   defaultLanguage?: string;
