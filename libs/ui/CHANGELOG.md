@@ -53,6 +53,9 @@ packages are listed under [Package history](#package-history) at the end.
   shortcut, outside the Tab order, and is now hidden from assistive technology.
 - **The modal's close button has a name.** The × in the header now takes the text of the footer's
   close button, such as "Close". Before, screen readers announced an unnamed button.
+- **A closed modal is hidden from assistive technology.** It was transparent, and left the page
+  only through an animation. Until that ran, screen readers and the Tab key could reach its
+  content. It now uses `visibility: hidden` once the fade-out ends.
 - **A number or date field in a form group is named by its label.** The label pointed at no field,
   so screen readers announced the field without a name.
 - **The data grid names an actions column without a heading.** Its header cell was empty, so
