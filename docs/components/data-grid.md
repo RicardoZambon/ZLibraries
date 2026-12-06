@@ -11,7 +11,12 @@ the user scrolls, and shows loading, empty and error messages. The grid itself h
 `DataGridDataset` subclass, provided around it, defines the columns, loads the rows and keeps the
 selection. The [action buttons](./action-buttons.md) work with the same dataset.
 
-<!-- example: data-grid-basic -->
+The orders screen below puts most of it together: 500 orders loaded a block at a time, search and
+a status filter, typed columns, row actions, multi-select, the column chooser and resizable
+columns. The sections after it take each part on its own. Every example on this page reads the same
+demo orders from a small fake API, shown in the `demo-orders.ts` tab of the orders screen.
+
+<!-- example: data-grid-overview -->
 
 ## Usage
 
@@ -47,6 +52,10 @@ export class CustomersComponent {}
 
 `CustomersApi` and `Customer` stand for your own service and model.
 
+The same shape with the demo orders. Scroll down: the next block loads on the way.
+
+<!-- example: data-grid-basic -->
+
 ### What it needs
 
 - A `DataGridDataset` subclass, provided on the host component or above.
@@ -65,6 +74,28 @@ yourself; the template receives `rowData` and `column`. `customClass` adds a cla
 
 A `field` may be a dot path, such as `customer.name`. When a step on the way is `null`, the cell is
 empty.
+
+### Custom cells
+
+A template lives in the host component, and the dataset is created before it. Mark the
+`@ViewChild` `static: true`, so the template is ready in `ngOnInit`, and put it on the column there,
+before the grid draws its first row:
+
+```ts
+@ViewChild('customerCell', { static: true }) private readonly customerCell!: TemplateRef<unknown>;
+
+public ngOnInit(): void {
+  this.dataset.columns = this.dataset.columns.map((column: IGridColumn) =>
+    column.field === 'customer.name' ? { ...column, template: this.customerCell } : column,
+  );
+}
+```
+
+Read the row in the template with `let-order="rowData"`. A template cell still gets the column's
+`customClass`. Ctrl+C copies the column's `field`, formatted by its `type`, not what the template
+draws.
+
+<!-- example: data-grid-custom-cells -->
 
 ### Column types
 
@@ -118,9 +149,24 @@ In a `utc` column, a date with no time, such as `2026-12-05`, is a calendar day 
 
 Each row needs an `id`. Selection and the Open and Delete buttons read it.
 
+The grid draws only the rows in view, so a long list stays fast. It asks for the next block when
+the user scrolls near the end of what is loaded, and shows `loadingDisplayText` until it arrives.
+
+<!-- example: data-grid-large-data -->
+
 The grid loads its first block when it starts. Set `lazyLoadRows` to wait instead, for example until
 the user searches; the grid shows the `messageOnLazyLoad` text until then. Call `refresh()` on the
 dataset to reload, or `setFilters(filters)` to reload with new filters.
+
+### Filtering
+
+The grid has no filter controls of its own. Put yours above it, or in its toolbar, and call
+`setFilters(filters)` on the dataset when they change. The grid clears its rows and selection and
+loads again from the first block, with the filters in `parameters.filters`. Your API applies them
+and returns the matching block and total. Leave out an empty filter, and wait for a pause in typing
+before searching.
+
+<!-- example: data-grid-filtering -->
 
 ### Settings per grid
 
@@ -171,6 +217,9 @@ keys.
 The status texts are `messageOnEmpty`, `messageOnFailed`, `messageOnLazyLoad` and
 `loadingDisplayText`. They go through the translation pipe, so they may be keys or plain text. The
 library defaults are plain English; the framework's provider uses the `Grid-Message-*` keys.
+Set `showMessageOnEmpty` to `false` to leave an empty grid blank instead of showing `messageOnEmpty`.
+
+<!-- example: data-grid-loading-and-empty -->
 
 A failed load shows `messageOnFailed`, the first load included. Call `refresh()` to try again.
 
@@ -206,6 +255,29 @@ are not selected, and they come in unselected as the user scrolls.
 The header checkbox is named by `selectAllText` and each row's checkbox by `selectRowText`. They
 are translation keys or plain text. The library defaults are `Select all rows` and `Select row`;
 the framework's provider uses the `Grid-SelectAll` and `Grid-SelectRow` keys.
+
+## Changing rows
+
+After a save succeeds, change the loaded rows instead of reloading the grid. The grid keeps its
+scroll position, and the next blocks still load as the user scrolls.
+
+| Method                   | What it does                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `addNewRow(row)`         | Adds a row after the loaded ones, and counts it as one more row before the next block. |
+| `updateRow(key, row)`    | Replaces the data of the row with that key. The row keeps its key and its selection.   |
+| `removeKeys(keys)`       | Removes the rows and their selection, only from the grid.                              |
+| `removeKeys(keys, true)` | The same, after the API deleted them. The next block starts that many rows earlier.    |
+
+The keys are the grid's own row keys, as in `selectedRowKeys` or `getRowInternalKey(row)`, not the
+rows' `id`. `selectedRowKeys` is the dataset's own list, and removing the selected rows empties it.
+Copy it first when you still need the keys afterwards, for a count or a message. The total under
+the rows does not change by itself: set `totalRows` on the dataset.
+
+Without `true`, a removal leaves the next block where it was. That is right for a removal still to
+be saved, as in the multi-editor, where the API still has the row. After a delete on the API, the
+API's later rows move up, and the grid would skip as many rows as were removed.
+
+<!-- example: data-grid-editing-rows -->
 
 ## Copying
 
@@ -463,6 +535,9 @@ so the grid stays reachable. After `refresh()`, or when the focused row is remov
 goes back to the first row. The focus itself does not move.
 
 The focused row shows a ring in `--color-focus-ring` when it was reached with the keyboard.
+
+A disabled grid has no row in the Tab order. Its scroll area takes the Tab stop instead, so a
+keyboard user can still scroll the rows with the arrow keys and the page keys.
 
 The row checkbox has `tabindex="-1"`: keyboard users select with Space on the row and open with
 Enter. The action buttons are Tab stops in the tabbable row only, so a keyboard user moves to a row

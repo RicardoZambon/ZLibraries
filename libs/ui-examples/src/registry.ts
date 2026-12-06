@@ -67,9 +67,17 @@ export const EXAMPLES: readonly ExampleEntry[] = [
 
   // Data grid
   {
+    id: 'data-grid-overview',
+    title: 'Orders screen',
+    description:
+      '500 orders a block at a time, with search, a status filter, typed columns, row actions, multi-select and column settings.',
+    load: () => import('./examples/data-grid/data-grid-overview.example').then((m) => m.DataGridOverviewExample),
+    files: [file('data-grid/data-grid-overview.example.ts'), file('data-grid/demo-orders.ts')],
+  },
+  {
     id: 'data-grid-basic',
     title: 'Basic grid',
-    description: 'A grid fed by its own dataset, which defines the columns and loads the rows.',
+    description: '500 orders from a dataset that defines the columns and loads the rows a block at a time.',
     load: () => import('./examples/data-grid/data-grid-basic.example').then((m) => m.DataGridBasicExample),
     files: [file('data-grid/data-grid-basic.example.ts')],
   },
@@ -83,7 +91,7 @@ export const EXAMPLES: readonly ExampleEntry[] = [
   {
     id: 'data-grid-child-list',
     title: 'Child list',
-    description: 'A shorter grid that loads rows as they scroll into view, with its own actions.',
+    description: 'The orders of one customer in a shorter grid that waits for its parent, with its own actions.',
     load: () => import('./examples/data-grid/data-grid-child-list.example').then((m) => m.DataGridChildListExample),
     files: [file('data-grid/data-grid-child-list.example.ts')],
   },
@@ -97,7 +105,7 @@ export const EXAMPLES: readonly ExampleEntry[] = [
   {
     id: 'data-grid-multi-select',
     title: 'Multi-select',
-    description: 'Row selection with checkboxes, over rows taller than the default.',
+    description: 'Row selection with checkboxes, over taller rows with a two-line customer cell.',
     load: () => import('./examples/data-grid/data-grid-multi-select.example').then((m) => m.DataGridMultiSelectExample),
     files: [file('data-grid/data-grid-multi-select.example.ts')],
   },
@@ -138,6 +146,42 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     load: () =>
       import('./examples/data-grid/data-grid-density-and-copy.example').then((m) => m.DataGridDensityAndCopyExample),
     files: [file('data-grid/data-grid-density-and-copy.example.ts')],
+  },
+  {
+    id: 'data-grid-filtering',
+    title: 'Filtering',
+    description: 'Search and a status filter reload the grid through setFilters. The total follows the filters.',
+    load: () => import('./examples/data-grid/data-grid-filtering.example').then((m) => m.DataGridFilteringExample),
+    files: [file('data-grid/data-grid-filtering.example.ts')],
+  },
+  {
+    id: 'data-grid-large-data',
+    title: 'Large data',
+    description: '10,000 orders behind a slow API, loaded a block at a time as you scroll.',
+    load: () => import('./examples/data-grid/data-grid-large-data.example').then((m) => m.DataGridLargeDataExample),
+    files: [file('data-grid/data-grid-large-data.example.ts')],
+  },
+  {
+    id: 'data-grid-editing-rows',
+    title: 'Changing rows in place',
+    description: 'Add, update and remove rows after a save, without reloading the grid.',
+    load: () => import('./examples/data-grid/data-grid-editing-rows.example').then((m) => m.DataGridEditingRowsExample),
+    files: [file('data-grid/data-grid-editing-rows.example.ts')],
+  },
+  {
+    id: 'data-grid-loading-and-empty',
+    title: 'Loading and empty',
+    description: 'The text while a slow load runs, and the message when it returns nothing.',
+    load: () =>
+      import('./examples/data-grid/data-grid-loading-and-empty.example').then((m) => m.DataGridLoadingAndEmptyExample),
+    files: [file('data-grid/data-grid-loading-and-empty.example.ts')],
+  },
+  {
+    id: 'data-grid-custom-cells',
+    title: 'Custom cells',
+    description: 'Cell templates for the customer, the quantity and the payment, and a class on the total.',
+    load: () => import('./examples/data-grid/data-grid-custom-cells.example').then((m) => m.DataGridCustomCellsExample),
+    files: [file('data-grid/data-grid-custom-cells.example.ts')],
   },
 
   // Catalog select

@@ -1,28 +1,39 @@
 import { Component, inject, Injectable } from '@angular/core';
-import { ButtonComponent, DataGridComponent, DataGridDataset, IGridColumn } from '@zambon-dev/ui/library';
-import { Observable, of, throwError } from 'rxjs';
+import {
+  ButtonComponent,
+  DataGridComponent,
+  DataGridDataset,
+  IGridColumn,
+  IListParameters,
+} from '@zambon-dev/ui/library';
+import { Observable, throwError } from 'rxjs';
+import { DemoOrdersApi, DemoOrdersPage } from './demo-orders';
 
 /** The first request fails, as when the API is down. The next one answers. */
 @Injectable()
-class FlakyDataset extends DataGridDataset {
+class FlakyOrdersDataset extends DataGridDataset {
+  private readonly api: DemoOrdersApi = new DemoOrdersApi(40, 250);
+
   public override columns: IGridColumn[] = [
-    { field: 'id', headerName: 'ID', size: '5rem' },
-    // A dot path. Order 2 has no customer, so its cell stays empty.
+    { field: 'id', headerName: 'Order', size: '6rem' },
+    // A dot path. Order 1002 has no customer, so its cell stays empty.
     { field: 'customer.name', headerName: 'Customer', size: 'minmax(10rem, 1fr)' },
+    { field: 'product', headerName: 'Product', size: 'minmax(10rem, 1fr)' },
   ];
 
   private attempts = 0;
 
-  public getData(): Observable<unknown[]> {
+  constructor() {
+    super();
+    this.api.orders[1].customer = null;
+  }
+
+  public getData(parameters: IListParameters): Observable<DemoOrdersPage> {
     this.attempts++;
     if (this.attempts === 1) {
       return throwError(() => new Error('The API is down.'));
     }
-    return of([
-      { id: 1, customer: { name: 'Ada Lovelace' } },
-      { id: 2, customer: null },
-      { id: 3, customer: { name: 'Alan Turing' } },
-    ]);
+    return this.api.list(parameters);
   }
 }
 
@@ -33,7 +44,7 @@ class FlakyDataset extends DataGridDataset {
 @Component({
   selector: 'example-data-grid-load-failure',
   imports: [ButtonComponent, DataGridComponent],
-  providers: [{ provide: DataGridDataset, useClass: FlakyDataset }],
+  providers: [{ provide: DataGridDataset, useClass: FlakyOrdersDataset }],
   template: `
     <div class="flex flex-col gap-3 p-4 max-w-3xl h-80">
       <div>

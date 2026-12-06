@@ -1,15 +1,7 @@
 import { Component, inject, Injectable, OnDestroy, signal, WritableSignal } from '@angular/core';
 import { DataGridComponent, DataGridDataset, IGridColumn, IListParameters } from '@zambon-dev/ui/library';
-import { Observable, of } from 'rxjs';
-
-interface OrderRow {
-  id: number;
-  customer: string;
-  total: number;
-}
-
-const ORDER_COUNT = 250;
-const CUSTOMERS: string[] = ['Ada', 'Grace', 'Linus', 'Margaret', 'Alan', 'Barbara'];
+import { Observable, Subscription } from 'rxjs';
+import { DemoOrder, DemoOrdersApi, DemoOrdersPage } from './demo-orders';
 
 /**
  * 250 orders, served a block at a time as the grid asks for them, with the total. The grid has a
@@ -20,10 +12,12 @@ class OrdersDataset extends DataGridDataset {
   /** What the last Enter or double click opened, shown under the grid. */
   public readonly lastEvent: WritableSignal<string> = signal('Nothing opened yet.');
 
+  private readonly api: DemoOrdersApi = new DemoOrdersApi(250);
+
   public override columns: IGridColumn[] = [
     { field: 'id', headerName: 'Order', size: '6rem' },
-    { field: 'customer', headerName: 'Customer', size: 'minmax(10rem, 1fr)' },
-    { field: 'total', headerName: 'Total', type: 'currency', currency: 'USD', size: '8rem' },
+    { field: 'customer.name', headerName: 'Customer', size: 'minmax(10rem, 1fr)' },
+    { field: 'total', headerName: 'Total', type: 'currency', currency: 'BRL', size: '8.5rem' },
   ];
 
   constructor() {
@@ -31,17 +25,8 @@ class OrdersDataset extends DataGridDataset {
     this.configs = { ...this.configs, gridLabel: 'Orders', showTotalRows: true };
   }
 
-  public getData(parameters: IListParameters): Observable<{ items: OrderRow[]; totalRows: number }> {
-    // endRow is the block size: how many rows to return from startRow.
-    const start: number = parameters.startRow;
-    const end: number = Math.min(start + parameters.endRow, ORDER_COUNT);
-    const items: OrderRow[] = [];
-
-    for (let index = start; index < end; index++) {
-      items.push({ id: index + 1, customer: CUSTOMERS[index % CUSTOMERS.length], total: 25 + ((index * 37) % 400) });
-    }
-
-    return of({ items, totalRows: ORDER_COUNT });
+  public getData(parameters: IListParameters): Observable<DemoOrdersPage> {
+    return this.api.list(parameters);
   }
 }
 
@@ -70,8 +55,8 @@ class OrdersDataset extends DataGridDataset {
 export class DataGridKeyboardExample implements OnDestroy {
   protected readonly dataset: OrdersDataset = inject(DataGridDataset) as OrdersDataset;
 
-  private readonly activated = this.dataset.rowActivated.subscribe((row: OrderRow) =>
-    this.dataset.lastEvent.set(`Opened order ${row.id} for ${row.customer}`),
+  private readonly activated: Subscription = this.dataset.rowActivated.subscribe((order: DemoOrder) =>
+    this.dataset.lastEvent.set(`Opened order ${order.id} for ${order.customer?.name}`),
   );
 
   public ngOnDestroy(): void {
