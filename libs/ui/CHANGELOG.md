@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.13.0] - 2026-12-06
+
+### Added
+
 - **Sorting and quick search in the data grid.** Two settings, both done by your API:
   - `sortable: true` makes each heading a button that sorts by the column, ascending, then
     descending, then not at all. `getData` receives `sort: { [field]: 'asc' | 'desc' }`. A column
@@ -33,19 +47,11 @@ packages are listed under [Package history](#package-history) at the end.
     [RicardoZambon/ZWebAPI#35](https://github.com/RicardoZambon/ZWebAPI/pull/35). Without either
     setting, the grid sends the same request as before.
 
-### Changed
-
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - **A reload during a load kept the old rows.** `setFilters`, `refresh` or a new `parentEntityId`
   while a block was still loading was skipped, and that block's answer stayed on screen. The load
   in flight is now dropped and the grid loads again with the new request.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.12.2] - 2026-12-06
 
@@ -2961,7 +2967,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.12.2...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.13.0...HEAD
+[1.13.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.0
 [1.12.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.12.2
 [1.12.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.12.0
 [1.11.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.11.1
