@@ -54,10 +54,11 @@
     package, so the bundler puts the package's shared code in a chunk both they and the shell use.
     A theme switch in the first render pulled that whole chunk, about 425 kB, into the first load.
     The inline script in index.html already applies the stored theme before the first paint. Until
-    the switch loads, nothing follows an OS theme change; ThemeService reads the OS when it starts.
+    the switch loads, nothing follows an OS theme change. From then on, the site follows the OS
+    until the reader picks a theme.
     The placeholder holds the switch's 36px square, so the header does not move when it arrives. -->
     @defer (on idle) {
-      <shared-theme-switch />
+      <docs-theme-switch />
     } @placeholder {
       <span class="theme-switch-placeholder" aria-hidden="true"></span>
     }

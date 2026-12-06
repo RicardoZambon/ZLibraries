@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { THEME_STORAGE_KEY, ThemeService } from './theme.service';
+import { provideThemeDefault, THEME_STORAGE_KEY, ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
   const attribute = () => document.documentElement.getAttribute('data-theme');
@@ -80,6 +80,77 @@ describe('ThemeService', () => {
 
     theme.cyclePreference();
     expect(theme.preference()).toBe('light');
+  });
+
+  describe('with a default preference', () => {
+    /** A stand-in for the OS setting, which jsdom does not have, that can change while a test runs. */
+    function stubSystemTheme(dark: boolean): (dark: boolean) => void {
+      let listener: ((event: { matches: boolean }) => void) | undefined;
+      const query = {
+        get matches(): boolean {
+          return dark;
+        },
+        addEventListener: (_: string, callback: (event: { matches: boolean }) => void): void => {
+          listener = callback;
+        },
+      };
+      Object.defineProperty(window, 'matchMedia', { configurable: true, value: () => query });
+      return (next: boolean): void => {
+        dark = next;
+        listener?.({ matches: next });
+      };
+    }
+
+    afterEach(() => {
+      delete (window as { matchMedia?: unknown }).matchMedia;
+    });
+
+    it('uses the default instead of the attribute when nothing is stored', () => {
+      stubSystemTheme(true);
+      // The pre-paint snippet resolved `system` to dark. The service must not take that as a choice.
+      document.documentElement.setAttribute('data-theme', 'dark');
+      TestBed.configureTestingModule({ providers: [provideThemeDefault('system')] });
+
+      const theme = TestBed.inject(ThemeService);
+      TestBed.tick();
+
+      expect(theme.preference()).toBe('system');
+      expect(attribute()).toBe('dark');
+    });
+
+    it('keeps following the operating system when the default is `system`', () => {
+      const setSystemDark = stubSystemTheme(true);
+      document.documentElement.setAttribute('data-theme', 'dark');
+      TestBed.configureTestingModule({ providers: [provideThemeDefault('system')] });
+      TestBed.inject(ThemeService);
+      TestBed.tick();
+
+      setSystemDark(false);
+      TestBed.tick();
+
+      expect(attribute()).toBe('light');
+    });
+
+    it('still prefers a stored choice over the default', () => {
+      localStorage.setItem(THEME_STORAGE_KEY, 'light');
+      TestBed.configureTestingModule({ providers: [provideThemeDefault('dark')] });
+
+      const theme = TestBed.inject(ThemeService);
+      TestBed.tick();
+
+      expect(theme.preference()).toBe('light');
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+    });
+
+    it('does not store the default, so changing it later reaches every user who never chose', () => {
+      TestBed.configureTestingModule({ providers: [provideThemeDefault('dark')] });
+
+      TestBed.inject(ThemeService);
+      TestBed.tick();
+
+      expect(attribute()).toBe('dark');
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    });
   });
 
   it('resolves `system` to a concrete theme, so the stylesheet never sees it', () => {

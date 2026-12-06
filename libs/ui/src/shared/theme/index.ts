@@ -1,2 +1,9 @@
 export { ThemeSwitchComponent } from './theme-switch.component';
-export { ThemePreference, ResolvedTheme, ThemeService, THEME_STORAGE_KEY } from './theme.service';
+export {
+  provideThemeDefault,
+  ThemePreference,
+  ResolvedTheme,
+  ThemeService,
+  THEME_DEFAULT_PREFERENCE,
+  THEME_STORAGE_KEY,
+} from './theme.service';

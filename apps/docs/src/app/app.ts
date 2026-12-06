@@ -1,16 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ThemeSwitchComponent } from '@zambon-dev/ui/shared';
 import { filter, map } from 'rxjs';
 import { NavGroup } from './content/content.models';
 import { ENTRY_POINT_TITLES, MANIFEST, REPO_URL, STORYBOOK_URL } from './content/manifest';
 import { SearchDialog } from './search/search-dialog';
+import { DocsThemeSwitch } from './theme/docs-theme-switch';
 
 /** The docs site shell: header, section navigation and the routed page. */
 @Component({
   selector: 'docs-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ThemeSwitchComponent, SearchDialog],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DocsThemeSwitch, SearchDialog],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

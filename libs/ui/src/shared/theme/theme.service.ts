@@ -1,4 +1,4 @@
-import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { DOCUMENT, InjectionToken, Injectable, Provider, computed, effect, inject, signal } from '@angular/core';
 
 /** What the user chose. `system` follows the operating system and keeps following it. */
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -13,6 +13,21 @@ export const THEME_STORAGE_KEY = 'zambon-theme';
 const THEME_ATTRIBUTE = 'data-theme';
 
 const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)';
+
+/** The preference used when the user has not chosen one. Set it with {@link provideThemeDefault}. */
+export const THEME_DEFAULT_PREFERENCE = new InjectionToken<ThemePreference>('THEME_DEFAULT_PREFERENCE');
+
+/**
+ * Sets the theme for a user who has not chosen one. With `'system'`, the application follows the
+ * operating system, including when it changes, until the user picks a theme. The default is not
+ * stored, so changing it later reaches every user who never chose. The pre-paint snippet in
+ * `index.html` must fall back to the same value.
+ *
+ * Without it, the service keeps the theme already on `<html>`, and falls back to light.
+ */
+export function provideThemeDefault(preference: ThemePreference): Provider {
+  return { provide: THEME_DEFAULT_PREFERENCE, useValue: preference };
+}
 
 /**
  * Owns the light/dark choice and writes it to `<html>`.
@@ -32,6 +47,7 @@ const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)';
 export class ThemeService {
   //#region Variables
   private readonly document = inject(DOCUMENT);
+  private readonly defaultPreference = inject(THEME_DEFAULT_PREFERENCE, { optional: true });
   private readonly preferenceState = signal<ThemePreference>(this.readStoredPreference());
   private readonly systemPrefersDark = signal<boolean>(this.readSystemPrefersDark());
   //#endregion
@@ -91,7 +107,11 @@ export class ThemeService {
       // Unreadable storage is the same as no stored choice.
     }
 
-    // Nothing stored: honour whatever is already on <html> rather than assuming light. That
+    if (this.defaultPreference) {
+      return this.defaultPreference;
+    }
+
+    // Nothing stored and no default: honour whatever is already on <html> rather than assuming light. That
     // attribute is what the pre-paint snippet decided, and an application that hardcodes
     // `data-theme="dark"` and never offers a switch means it -- this used to overwrite both
     // the moment the first screen containing the switch rendered.

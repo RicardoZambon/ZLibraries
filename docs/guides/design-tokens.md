@@ -229,6 +229,26 @@ theme. It only risks one frame of the wrong theme on load.
 When nothing is stored, `ThemeService` keeps whatever theme the attribute already holds, and falls
 back to `light`.
 
+### Following the operating system by default
+
+To follow the operating system until the user picks a theme, set the default in the app config:
+
+```ts
+import { provideThemeDefault } from '@zambon-dev/ui/shared';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideThemeDefault('system')],
+};
+```
+
+Then change the snippet's fallback to match: `localStorage.getItem('zambon-theme') || 'system'`.
+
+- With nothing stored, the default wins over the attribute. Without it, the snippet's resolved
+  `dark` would be read as the user's choice, and the theme would stop following the operating
+  system.
+- The default is not stored. Changing it later reaches every user who never chose.
+- `provideThemeDefault` also takes `'light'` or `'dark'`.
+
 ### `ThemeService`
 
 `ThemeService` is `providedIn: 'root'` and exported from `@zambon-dev/ui/shared`.
@@ -253,11 +273,13 @@ theme.cyclePreference(); // light -> dark -> system -> light
 
 Related exports from `@zambon-dev/ui/shared`:
 
-| Export              | Description                                              |
-| ------------------- | -------------------------------------------------------- |
-| `ThemePreference`   | `'light' \| 'dark' \| 'system'`                          |
-| `ResolvedTheme`     | `'light' \| 'dark'`                                      |
-| `THEME_STORAGE_KEY` | `'zambon-theme'`, the `localStorage` key for the choice. |
+| Export                     | Description                                              |
+| -------------------------- | -------------------------------------------------------- |
+| `ThemePreference`          | `'light' \| 'dark' \| 'system'`                          |
+| `ResolvedTheme`            | `'light' \| 'dark'`                                      |
+| `THEME_STORAGE_KEY`        | `'zambon-theme'`, the `localStorage` key for the choice. |
+| `provideThemeDefault`      | Sets the preference for a user who has not chosen one.   |
+| `THEME_DEFAULT_PREFERENCE` | The token `provideThemeDefault` sets.                    |
 
 ## Reduced motion
 
