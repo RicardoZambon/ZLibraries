@@ -34,34 +34,29 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Install release tooling
-        run: |
-          npm install --no-save \
-            semantic-release \
-            semantic-release-monorepo \
-            @semantic-release/commit-analyzer \
-            @semantic-release/release-notes-generator
+        run: pnpm install --frozen-lockfile
 
       - name: Set Nx SHAs
         uses: nrwl/nx-set-shas@v4
 
       - name: Check formatting
-        run: npx nx format:check --base=$NX_BASE --head=$NX_HEAD
+        run: pnpm exec nx format:check --base=$NX_BASE --head=$NX_HEAD
 
       - name: Lint affected projects
-        run: npx nx affected --target=lint --base=$NX_BASE --head=$NX_HEAD
+        run: pnpm exec nx affected --target=lint --base=$NX_BASE --head=$NX_HEAD
 
       - name: Test affected projects
-        run: npx nx affected --target=test --base=$NX_BASE --head=$NX_HEAD --configuration=ci
+        run: pnpm exec nx affected --target=test --base=$NX_BASE --head=$NX_HEAD --configuration=ci
 
       # Kept even when the coverage floor fails the step above, so the report shows what dropped.
       # Absent when libs/ui was not affected; that is not an error.
@@ -75,7 +70,7 @@ jobs:
           retention-days: 14
 
       - name: Build affected packages
-        run: npx nx affected --target=build --base=$NX_BASE --head=$NX_HEAD --configuration=production
+        run: pnpm exec nx affected --target=build --base=$NX_BASE --head=$NX_HEAD --configuration=production
 
       # Storybook compiles component styles from source and so cannot see this; only the packaged
       # artifact can. It runs against whatever the step above produced.
@@ -83,7 +78,7 @@ jobs:
         run: node tools/check-packaged-styles.mjs
 
       - name: Build affected Storybooks
-        run: npx nx affected --target=build-storybook --base=$NX_BASE --head=$NX_HEAD --configuration=ci
+        run: pnpm exec nx affected --target=build-storybook --base=$NX_BASE --head=$NX_HEAD --configuration=ci
 
       - name: Check translation parity
         run: node tools/check-i18n-parity.mjs
@@ -95,13 +90,13 @@ jobs:
       # a link or name an example that does not exist. The content step fails on both, and on any
       # public input, output or model without a description.
       - name: Build the docs site
-        run: npx nx run docs:site
+        run: pnpm exec nx run docs:site
 
       - name: Check the assembled site
         shell: bash
         run: |
           set -euo pipefail
-          npm run build-storybook
+          pnpm run build-storybook
           rm -rf site
           cp -r dist/apps/docs/browser site
           cp -r dist/storybook/ui-examples site/storybook
@@ -114,16 +109,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx playwright install --with-deps chromium
+          pnpm exec playwright install --with-deps chromium
           python3 -m http.server 6006 --bind 127.0.0.1 --directory dist/storybook/ui-examples > /dev/null 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://127.0.0.1:6006/index.json > /dev/null && break; sleep 1; done
-          npx test-storybook -c libs/ui-examples/.storybook --url http://127.0.0.1:6006 --maxWorkers=2
+          pnpm exec test-storybook -c libs/ui-examples/.storybook --url http://127.0.0.1:6006 --maxWorkers=2
 
       - name: Semantic release dry run
         working-directory: libs/ui
         env:
           SEMANTIC_RELEASE_VALIDATION: 'true'
-        run: npx --no-install semantic-release --dry-run --no-ci -e semantic-release-monorepo
+        # By path: libs/ui has its own package.json, so `pnpm exec` would look for the binary there.
+        run: ../../node_modules/.bin/semantic-release --dry-run --no-ci -e semantic-release-monorepo
 
   # Runs the two visual tools from tools/ on every PR. Report only for now: findings land in the job
   # summary and in the "visual-regression" artifact, and the job stays green.
@@ -166,26 +162,36 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: head/package.json
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            head/package-lock.json
-            base/package-lock.json
+          cache: pnpm
+          cache-dependency-path: head/pnpm-lock.yaml
 
       - name: Install dependencies (PR)
         working-directory: head
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
+      # A base from before the move to pnpm still has npm's lockfile, so it installs with npm.
       - name: Install dependencies (base)
         working-directory: base
-        run: npm ci
+        shell: bash
+        run: |
+          if [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile
+          else
+            npm ci
+          fi
 
       - name: Build Storybook (PR)
         working-directory: head
-        run: npx nx build-storybook ui-examples --configuration=ci
+        run: pnpm exec nx build-storybook ui-examples --configuration=ci
 
       # A base that does not build leaves nothing to compare with. The diff is skipped and says so;
       # the overflow probe still runs.
@@ -193,12 +199,12 @@ jobs:
         id: base-storybook
         continue-on-error: true
         working-directory: base
-        run: npx nx build-storybook ui-examples --configuration=ci
+        run: node_modules/.bin/nx build-storybook ui-examples --configuration=ci
 
       # The PR's Playwright drives every capture, so both sides render in the same browser build.
       - name: Install Playwright Chromium
         working-directory: head
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Compare computed styles with the base
         id: style-diff

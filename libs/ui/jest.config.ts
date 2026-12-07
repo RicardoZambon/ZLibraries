@@ -40,6 +40,9 @@ module.exports = {
     ],
   },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
+  // Every require of `ora` gets the stub, from any file. A `jest.mock('ora')` in a spec only
+  // covered the copy the spec itself resolves; with pnpm, Angular's own copy is another path.
+  moduleNameMapper: { '^ora$': '<rootDir>/jest.ora-stub.cjs' },
   snapshotSerializers: [
     'jest-preset-angular/build/serializers/no-ng-attributes',
     'jest-preset-angular/build/serializers/ng-snapshot',

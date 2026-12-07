@@ -15,9 +15,16 @@ and the rules below are the ones to follow by hand.
 | `typescript` major                | Dashboard approval, and held at 6.0.x (see below)          |
 | `@ngx-translate/core` major       | Dashboard approval, and held at 16.x (see below)           |
 | `@types/node`                     | Capped below 25, to match the Node version CI runs (24)    |
+| `semantic-release`                | Capped below 26, which needs Node 26 (see below)           |
 
 "Runtime dependency" means the `dependencies` block of the root `package.json`. A major there
 changes what consumers must install, so it is never automatic.
+
+## semantic-release: held at 25.x
+
+semantic-release 26 requires Node 26.13 or later. CI and the Release workflow run Node 24, where
+26 refuses to start, so the next release would fail. Take it together with the move of CI to
+Node 26.
 
 ## TypeScript: held at 6.0.x
 
@@ -40,11 +47,11 @@ translate loader uses. Ship it with a migration note in the changelog.
 
 ## Overrides
 
-`smol-toml` is overridden to `^1.9.0`. Nx depends on an older version that carries a
-high-severity denial-of-service advisory
-([GHSA-7w5x-hrqm-74c2](https://github.com/advisories/GHSA-7w5x-hrqm-74c2)). `npm audit fix`
-proposes downgrading Nx instead, which is the wrong direction. The override stays within the same
-major. Remove it when Nx depends on 1.9.0 or newer itself.
+`smol-toml` is overridden to `^1.9.0`, in `pnpm-workspace.yaml`. Nx depends on an older
+version that carries a high-severity denial-of-service advisory
+([GHSA-7w5x-hrqm-74c2](https://github.com/advisories/GHSA-7w5x-hrqm-74c2)). Under npm,
+`npm audit fix` proposed downgrading Nx instead, which is the wrong direction. The override stays
+within the same major. Remove it when Nx depends on 1.9.0 or newer itself.
 
 ## Moved together
 

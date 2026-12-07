@@ -8,9 +8,8 @@ import { ZAMBON_SHARED_I18N_ASSET } from '../../src/shared/i18n/shared-i18n';
 import { I18N_ASSETS } from './index';
 import { ROOT_PROVIDERS } from './providers';
 
-// The test runner loads the package-install task, which requires the ES-module-only `ora`. Jest
-// cannot require it, and the tests never run the task, so it is stubbed.
-jest.mock('ora', () => ({ __esModule: true, default: () => ({}) }));
+// The test runner loads the package-install task, which requires the ES-module-only `ora`. The
+// Jest config maps it to a stub; the tests never run the task.
 
 const collectionPath = join(__dirname, '..', 'collection.json');
 const runner = new SchematicTestRunner('@zambon-dev/ui', collectionPath);

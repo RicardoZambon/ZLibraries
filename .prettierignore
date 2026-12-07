@@ -6,3 +6,5 @@
 .angular
 
 .nx/self-healing
+# Written by pnpm.
+pnpm-lock.yaml

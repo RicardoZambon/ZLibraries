@@ -61,6 +61,11 @@
       "allowedVersions": "<25"
     },
     {
+      "description": "semantic-release 26 needs Node 26; CI runs 24. See docs/maintainers/dependency-holds.md.",
+      "matchPackageNames": ["semantic-release"],
+      "allowedVersions": "<26"
+    },
+    {
       "description": "Held deliberately. See docs/maintainers/dependency-holds.md before taking any of these.",
       "matchPackageNames": ["typescript", "@ngx-translate/core"],
       "matchUpdateTypes": ["major"],

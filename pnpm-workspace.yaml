@@ -1,0 +1,17 @@
+# pnpm settings for this repository. It is a single package, not a workspace of several.
+
+# Packages whose install scripts may run. pnpm skips any other package's scripts and fails the
+# install, so a new dependency that needs one must be added here. `pnpm approve-builds` adds it.
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  nx: true
+  unrs-resolver: true
+
+# Nx depends on an older smol-toml that carries a high-severity advisory. See "Overrides" in
+# docs/maintainers/dependency-holds.md. Remove when Nx depends on 1.9.0 or newer itself.
+overrides:
+  smol-toml: ^1.9.0

@@ -12,11 +12,21 @@ privately, as the [security policy](.github/SECURITY.md) explains.
 
 ## Setup
 
-You need Node.js 24 (see `.nvmrc`) and npm 10 or later.
+You need Node.js 24 (see `.nvmrc`) and pnpm. The version is pinned in `package.json` under
+`packageManager`. With Corepack enabled (`corepack enable`), that version runs on its own. A
+pnpm installed globally comes first on the path and may be older; remove it, or install pnpm 11.
 
 ```bash
-npm ci
+pnpm install
 ```
+
+pnpm keeps one copy of each package in a store shared by every project and worktree on the drive,
+and links it into `node_modules`. A new worktree installs in seconds. Keep the store on the same
+drive as the repository (`pnpm store path`), or pnpm copies instead of linking.
+
+A package's install script runs only when it is listed under `allowBuilds` in
+`pnpm-workspace.yaml`. Otherwise the install fails and names the package. `pnpm approve-builds <name>`
+adds it.
 
 ## Workspace
 
@@ -32,21 +42,21 @@ npm ci
 
 ## Commands
 
-| Command                                | What it does                                          |
-| -------------------------------------- | ----------------------------------------------------- |
-| `npx nx build ui`                      | Builds the package into `dist/libs/ui`                |
-| `npx nx test ui`                       | Runs the unit tests (Jest)                            |
-| `npx nx lint ui`                       | Runs ESLint                                           |
-| `npx nx format:write`                  | Formats files with Prettier                           |
-| `npx nx storybook ui-examples`         | Starts Storybook                                      |
-| `npx nx build-storybook ui-examples`   | Builds Storybook; the only step that compiles stories |
-| `npx nx build docs`                    | Builds and prerenders the docs site                   |
-| `node tools/check-packaged-styles.mjs` | Fails if Tailwind syntax reached the built package    |
+| Command                                    | What it does                                          |
+| ------------------------------------------ | ----------------------------------------------------- |
+| `pnpm exec nx build ui`                    | Builds the package into `dist/libs/ui`                |
+| `pnpm exec nx test ui`                     | Runs the unit tests (Jest)                            |
+| `pnpm exec nx lint ui`                     | Runs ESLint                                           |
+| `pnpm exec nx format:write`                | Formats files with Prettier                           |
+| `pnpm exec nx storybook ui-examples`       | Starts Storybook                                      |
+| `pnpm exec nx build-storybook ui-examples` | Builds Storybook; the only step that compiles stories |
+| `pnpm exec nx build docs`                  | Builds and prerenders the docs site                   |
+| `node tools/check-packaged-styles.mjs`     | Fails if Tailwind syntax reached the built package    |
 
 Run a single spec with:
 
 ```bash
-npx jest --config libs/ui/jest.config.ts --testPathPatterns="button"
+pnpm exec jest --config libs/ui/jest.config.ts --testPathPatterns="button"
 ```
 
 On Windows, `nx format:write` rewrites every file to LF line endings. To see your real changes,
@@ -163,7 +173,7 @@ The [change detection guide](docs/guides/reactivity.md) explains the guarantee c
 - Service specs use `provideHttpClient()` and `provideHttpClientTesting()`, not the deprecated
   `HttpClientTestingModule`.
 - A clean Storybook console proves nothing about stale views. A Jest spec is the oracle.
-- Changes to stories or examples must pass `npx nx build-storybook ui-examples`. Unit tests and the
+- Changes to stories or examples must pass `pnpm exec nx build-storybook ui-examples`. Unit tests and the
   package build do not compile stories.
 - CI compares the style snapshot with the base branch and runs the overflow probe on every PR. Read
   the "Visual regression" summary before you merge. To check before you push, run them against a
@@ -180,8 +190,8 @@ node tools/overflow-probe/probe.mjs dist/storybook/ui-examples
   it:
 
 ```bash
-npx nx storybook ui-examples
-npx nx test-storybook ui-examples
+pnpm exec nx storybook ui-examples
+pnpm exec nx test-storybook ui-examples
 ```
 
 - The Accessibility panel in Storybook shows the same findings for one story. A story that cannot
@@ -206,7 +216,7 @@ even if every test passes.
 - Each floor is the highest whole percent at least half a point below the measured value. That
   leaves room for small refactors and still catches a lost spec.
 - **Raise it** when your change lifts coverage by a point or more. Run
-  `npx nx test ui --configuration=ci --skip-nx-cache`, read the summary and update the numbers.
+  `pnpm exec nx test ui --configuration=ci --skip-nx-cache`, read the summary and update the numbers.
 - **Never lower it to get a run green.** Add the missing tests instead. If code without tests
   must land, say so in the PR and let the reviewer decide.
 - `libs/ui-examples` has no floor. It holds examples and stories, not shipped code.
@@ -245,7 +255,7 @@ the package's JSDoc, and the examples in `libs/ui-examples`.
 To preview the built site, build it and serve it under `/ZLibraries/`, the path GitHub Pages uses:
 
 ```bash
-npx nx run docs:site
+pnpm exec nx run docs:site
 ```
 
 ```bash

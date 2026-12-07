@@ -17,11 +17,10 @@ nothing to compare against.
 
 ## Running it
 
-The probe drives Chromium through Playwright. Playwright is not a direct dependency of the
-workspace; it arrives with `@storybook/test-runner`. Download its browser once:
+The probe drives Chromium through Playwright. Download its browser once:
 
 ```bash
-npx playwright install chromium
+pnpm exec playwright install chromium
 ```
 
 Or set `OVERFLOW_PROBE_CHANNEL=msedge` (or `chrome`) to use an installed browser instead, for a
@@ -30,7 +29,7 @@ machine that cannot reach Playwright's CDN.
 Then build Storybook and run the probe against it:
 
 ```bash
-npm run build-storybook -- --skip-nx-cache
+pnpm run build-storybook --skip-nx-cache
 node tools/overflow-probe/probe.mjs dist/storybook/ui-examples
 ```
 
