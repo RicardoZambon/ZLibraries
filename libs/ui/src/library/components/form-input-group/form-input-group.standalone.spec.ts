@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -82,6 +82,47 @@ class FormViewHostComponent {
   constructor() {
     this.formService.initializeForm(this.form);
   }
+}
+
+/**
+ * Fields bound on their own tag under an idle FormService, as inside a details view in view mode or
+ * the filters popover. The service belongs to the view around them, not to these controls.
+ */
+@Component({
+  imports: [FormInputGroupComponent, FormInputComponent, FormsModule, ReactiveFormsModule],
+  providers: [FormService],
+  template: `
+    <lib-form-input-group class="grouped" label="Search" [formControl]="search"></lib-form-input-group>
+    <lib-form-input class="bare" [formControl]="code"></lib-form-input>
+    <lib-form-input-group class="modelled" label="Note" [(ngModel)]="note"></lib-form-input-group>
+  `,
+})
+class UnderFormServiceHostComponent {
+  public readonly search: FormControl<string | null> = new FormControl<string | null>('abc');
+  public readonly code: FormControl<string | null> = new FormControl<string | null>('X1');
+  public note = 'hello';
+  public readonly formService: FormService = inject(FormService);
+
+  constructor() {
+    // An idle service, in view mode and loading, with a disabled form of its own.
+    this.formService.initializeForm(new FormGroup({}));
+    this.formService.loading = true;
+  }
+}
+
+/** The app swaps the control bound to the field. */
+@Component({
+  imports: [FormInputGroupComponent, ReactiveFormsModule],
+  template: `
+    <lib-form-input-group label="Value" [formControl]="current()" [validations]="{ required: REQUIRED }">
+    </lib-form-input-group>
+  `,
+})
+class SwappedControlHostComponent {
+  public readonly REQUIRED: string = REQUIRED;
+  public readonly first: FormControl<string | null> = new FormControl<string | null>('kept');
+  public readonly second: FormControl<string | null> = new FormControl<string | null>('', Validators.required);
+  public readonly current: WritableSignal<FormControl<string | null>> = signal(this.first);
 }
 
 function type(input: HTMLInputElement, value: string): void {
@@ -246,6 +287,87 @@ describe('Form fields outside a form view', () => {
 
       const inputs: HTMLInputElement[] = Array.from(fixture.nativeElement.querySelectorAll('input'));
       expect(inputs.map((input: HTMLInputElement) => input.disabled)).toEqual([true, true]);
+    });
+  });
+
+  describe('with the control on the tag under an idle FormService', () => {
+    let fixture: ComponentFixture<UnderFormServiceHostComponent>;
+    let host: UnderFormServiceHostComponent;
+
+    function input(name: string): HTMLInputElement {
+      return fixture.nativeElement.querySelector(`.${name} input`);
+    }
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(UnderFormServiceHostComponent);
+      host = fixture.componentInstance;
+      await settle(fixture);
+    });
+
+    it('renders inputs, not read-only text or a loading placeholder', () => {
+      expect(fixture.nativeElement.querySelector('.value')).toBeNull();
+      expect(fixture.nativeElement.querySelector('lib-skeleton')).toBeNull();
+      expect(input('grouped').value).toBe('abc');
+      expect(input('bare').value).toBe('X1');
+      expect(input('modelled').value).toBe('hello');
+    });
+
+    it('takes the disabled state from the control, not the service', async () => {
+      expect(input('grouped').disabled).toBe(false);
+
+      host.search.disable();
+      await settle(fixture);
+      expect(input('grouped').disabled).toBe(true);
+      expect(input('bare').disabled).toBe(false);
+    });
+
+    it('carries typed values into the controls', () => {
+      type(input('grouped'), 'def');
+      type(input('modelled'), 'bye');
+
+      expect(host.search.value).toBe('def');
+      expect(fixture.componentInstance.note).toBe('bye');
+    });
+  });
+
+  describe('when the app binds another control', () => {
+    let fixture: ComponentFixture<SwappedControlHostComponent>;
+    let host: SwappedControlHostComponent;
+
+    function message(): string | undefined {
+      return fixture.nativeElement.querySelector('.validations')?.textContent?.trim();
+    }
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(SwappedControlHostComponent);
+      host = fixture.componentInstance;
+      await settle(fixture);
+    });
+
+    it("shows the new control's value and errors", async () => {
+      expect(fixture.nativeElement.querySelector('input').value).toBe('kept');
+
+      host.current.set(host.second);
+      await settle(fixture);
+      expect(fixture.nativeElement.querySelector('input').value).toBe('');
+      expect(message()).toBeUndefined();
+
+      host.second.markAsTouched();
+      await settle(fixture);
+      expect(message()).toContain(REQUIRED);
+      expect(fixture.nativeElement.querySelector('input').classList).toContain('invalid');
+    });
+
+    it('reports blur to the new control only', async () => {
+      host.current.set(host.second);
+      await settle(fixture);
+
+      fixture.nativeElement.querySelector('input').dispatchEvent(new Event('blur'));
+      await settle(fixture);
+
+      expect(host.second.touched).toBe(true);
+      expect(host.first.touched).toBe(false);
+      expect(message()).toContain(REQUIRED);
     });
   });
 

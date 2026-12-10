@@ -3,6 +3,8 @@ import {
   AfterContentInit,
   Component,
   computed,
+  DestroyRef,
+  DoCheck,
   inject,
   input,
   InputSignal,
@@ -48,8 +50,8 @@ import { HostControlBridge } from './host-control-bridge';
  * the `FormService` is not in edit mode, it shows the value as text instead of an input.
  *
  * Outside a form view it also works on its own: bind `[formControl]`, `formControlName` or
- * `[(ngModel)]` on the tag itself. Without a `FormService` the field is always an input, and a
- * disabled control shows a disabled input.
+ * `[(ngModel)]` on the tag itself. With the control on the tag the field is always an input, even
+ * under a `FormService`, and a disabled control shows a disabled input.
  */
 @Component({
   selector: 'lib-form-input',
@@ -65,7 +67,7 @@ import { HostControlBridge } from './host-control-bridge';
     '[attr.type]': 'null',
   },
 })
-export class FormInputComponent extends BaseComponent implements AfterContentInit, OnInit {
+export class FormInputComponent extends BaseComponent implements AfterContentInit, DoCheck, OnInit {
   //#region ViewChilds, Inputs, Outputs
   /** Accepted for parity with `lib-form-input-group`, but this component's template does not apply it. Defaults to `false`. */
   public readonly autofocus: InputSignal<boolean> = input(false);
@@ -170,7 +172,9 @@ export class FormInputComponent extends BaseComponent implements AfterContentIni
    */
   protected readonly isEditable: Signal<boolean> = computed(() => {
     this.formChanged();
-    if (!this.formService) {
+    // A control bound on this tag owns the field: a FormService above it belongs to some view
+    // around the field, such as a details view or the filters popover, not to this control.
+    if (this.bridge || !this.formService) {
       return true;
     }
     const isFormEnabled: boolean = this.formGroupDirective?.form?.enabled ?? false;
@@ -291,12 +295,17 @@ export class FormInputComponent extends BaseComponent implements AfterContentIni
         break;
     }
   }
+
   // Content init rather than init: a formControlName on this tag sets its control up only after
   // this component's ngOnInit has run.
   public ngAfterContentInit(): void {
-    this.bridge?.host?.events
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.hostChanged.update((count: number) => count + 1));
+    this.bridge?.syncHost();
+  }
+
+  // The app can bind another control at any time; follow it, so errors and touched state come
+  // from the control on the tag now, not the first one.
+  public ngDoCheck(): void {
+    this.bridge?.syncHost();
   }
   //#endregion
 
@@ -330,7 +339,14 @@ export class FormInputComponent extends BaseComponent implements AfterContentIni
   //#region Private methods
   private createBridge(): HostControlBridge | null {
     const ngControl: NgControl | null = inject(NgControl, { optional: true, self: true });
-    return ngControl ? new HostControlBridge(ngControl) : null;
+    if (!ngControl) {
+      return null;
+    }
+    const bridge: HostControlBridge = new HostControlBridge(ngControl, () =>
+      this.hostChanged.update((count: number) => count + 1),
+    );
+    inject(DestroyRef).onDestroy(() => bridge.dispose());
+    return bridge;
   }
 
   /**

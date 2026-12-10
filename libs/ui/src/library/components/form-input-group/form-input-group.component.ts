@@ -3,6 +3,8 @@ import {
   AfterContentInit,
   Component,
   computed,
+  DestroyRef,
+  DoCheck,
   inject,
   input,
   InputSignal,
@@ -35,7 +37,8 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
  * messages and optional notes. It shows a placeholder while the field or the form is loading.
  *
  * Outside a form view it also works on its own: bind `[formControl]`, `formControlName` or
- * `[(ngModel)]` on the tag itself instead of `controlName`. No `FormService` is needed then.
+ * `[(ngModel)]` on the tag itself instead of `controlName`. No `FormService` is needed then, and
+ * one above the field is ignored: the field is always an input.
  */
 @Component({
   selector: 'lib-form-input-group',
@@ -60,7 +63,7 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
     '[attr.type]': 'null',
   },
 })
-export class FormInputGroupComponent extends BaseComponent implements AfterContentInit, OnInit {
+export class FormInputGroupComponent extends BaseComponent implements AfterContentInit, DoCheck, OnInit {
   //#region ViewChilds, Inputs, Outputs
   /** Passed to the inner `lib-form-input`, which does not apply it yet. Defaults to `false`. */
   public readonly autofocus: InputSignal<boolean> = input(false);
@@ -133,9 +136,12 @@ export class FormInputGroupComponent extends BaseComponent implements AfterConte
   /** Set when `[formControl]`, `formControlName` or `[(ngModel)]` sits on this tag. */
   protected readonly bridge: HostControlBridge | null = this.createBridge();
 
-  /** Whether the whole form is loading its first model. Never true without a `FormService`. */
+  /**
+   * Whether the whole form is loading its first model. Never true without a `FormService`, nor for a
+   * control bound on this tag: a FormService above it belongs to the view around the field.
+   */
   protected readonly formLoading: Signal<boolean> = computed(
-    () => !!this.formService && this.formService.loading && this.formService.model === null,
+    () => !this.bridge && !!this.formService && this.formService.loading && this.formService.model === null,
   );
 
   /**
@@ -195,9 +201,13 @@ export class FormInputGroupComponent extends BaseComponent implements AfterConte
   }
 
   public ngOnInit(): void {
-    if (!this.bridge) {
-      this.watchControl(this.formControl);
+    // A control bound on this tag is watched by its bridge, and the FormService's per-field
+    // loading is keyed by `controlName`, which such a field does not have.
+    if (this.bridge) {
+      return;
     }
+
+    this.watchControl(this.formControl);
 
     this.formService?.fieldRefreshed
       .pipe(
@@ -210,14 +220,17 @@ export class FormInputGroupComponent extends BaseComponent implements AfterConte
         this.loadingField.set(field.loading ?? false);
       });
   }
-  //#endregion
 
   // Content init rather than init: a formControlName on this tag sets its control up only after
   // this component's ngOnInit has run.
   public ngAfterContentInit(): void {
-    if (this.bridge) {
-      this.watchControl(this.bridge.host);
-    }
+    this.bridge?.syncHost();
+  }
+
+  // The app can bind another control at any time; follow it, so the messages and the error style
+  // come from the control on the tag now, not the first one.
+  public ngDoCheck(): void {
+    this.bridge?.syncHost();
   }
   //#endregion
 
@@ -236,7 +249,14 @@ export class FormInputGroupComponent extends BaseComponent implements AfterConte
   //#region Private methods
   private createBridge(): HostControlBridge | null {
     const ngControl: NgControl | null = inject(NgControl, { optional: true, self: true });
-    return ngControl ? new HostControlBridge(ngControl) : null;
+    if (!ngControl) {
+      return null;
+    }
+    const bridge: HostControlBridge = new HostControlBridge(ngControl, () =>
+      this.controlChanged.update((count: number) => count + 1),
+    );
+    inject(DestroyRef).onDestroy(() => bridge.dispose());
+    return bridge;
   }
 
   private watchControl(control: AbstractControl | null | undefined): void {

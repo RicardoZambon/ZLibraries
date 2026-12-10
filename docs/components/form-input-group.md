@@ -50,9 +50,11 @@ with `[formControl]`, `formControlName` or `[(ngModel)]`, and leave `controlName
 ></lib-form-input-group>
 ```
 
-Without a `FormService` the field is always an input, never read-only text. A disabled control
-shows a disabled input. The label, the validation messages and the error style work as in a form
-view. `controlName` inside a `[formGroup]` also works without a `FormService`.
+With the control on the tag, the field is always an input, never read-only text, and its disabled
+state comes from the control. This holds inside a details view too, or anywhere else a
+`FormService` sits above the field. The label, the validation messages and the error style work
+as in a form view, and follow the control if you bind another one. `controlName` inside a
+`[formGroup]` also works without a `FormService`.
 
 <!-- example: form-input-group-standalone -->
 
