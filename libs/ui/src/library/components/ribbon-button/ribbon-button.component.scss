@@ -17,6 +17,7 @@
 .button {
   @apply px-3;
   border-radius: var(--radius-control);
+  font-family: var(--font-display);
 
   &.success,
   &.warning,
@@ -139,7 +140,7 @@ ul.options-dropdown {
   @apply border;
   border-radius: var(--radius-control);
   border-color: var(--color-line);
-  background-color: var(--color-surface-solid);
+  background-color: var(--popover-surface);
   box-shadow: var(--shadow-overlay);
   backdrop-filter: blur(var(--blur-popover));
   -webkit-backdrop-filter: blur(var(--blur-popover));

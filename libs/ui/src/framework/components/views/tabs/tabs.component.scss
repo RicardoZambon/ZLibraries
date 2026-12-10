@@ -113,6 +113,7 @@
       .tab-item {
         @apply flex items-center gap-2 py-2 pl-4 pr-10 select-none cursor-pointer;
         @apply text-base font-medium overflow-hidden;
+        font-family: var(--font-display);
         @apply transition-colors ease-in-out;
 
         /* min-w-0 is what lets the label's text-ellipsis engage: without it this flex item

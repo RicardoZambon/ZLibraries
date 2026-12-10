@@ -17,13 +17,34 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- Theme tokens for spots no token reached before. Each default keeps the current look. See the
+  design tokens guide.
+  - `--view-title-font-weight` and `--view-title-text-transform`: the title of a details view.
+  - `--sidebar-focus-ring`, from the new core token `--color-focus-ring-on-brand`: the focus ring
+    on the brand surface.
+  - `--button-primary-pressed-bg`: a pressed primary button, apart from `--state-pressed`.
+  - `--button-focus-ring-offset`: a gap between a button and its focus ring.
+  - `--modal-surface` and `--modal-close-color`: the dialog background and its close icon.
+  - `--popover-surface`: the background of menus and floating lists.
+  - `--font-display`, a core token that defaults to `--font-sans`: the typeface of buttons, ribbon
+    buttons, tabs, sidebar menu rows, the details view title and the modal title.
+
 ### Changed
+
+- Sidebar menu rows show a 2px focus ring in the sidebar text colour, drawn inside the row. They
+  used the browser's default outline before.
+- The modal close icon follows the text colour instead of fixed black. In the light theme it is a
+  shade lighter.
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- In the dark theme, text fields showed light text on a white background, most visibly in a modal.
+  Fields now use the theme's surface and text colours. In the light theme, their text moves from
+  black to the primary text colour.
 
 ### ⚠ Breaking Changes / Migration
 

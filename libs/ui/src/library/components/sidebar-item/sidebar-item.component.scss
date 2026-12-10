@@ -83,6 +83,7 @@ li {
     height: var(--sidebar-item-height);
     line-height: var(--sidebar-item-height);
     border-radius: var(--sidebar-item-radius);
+    font-family: var(--font-display);
     // Animate the pill inset (margin-inline, added when expanded) in sync with the icon,
     // so the row doesn't snap sideways; also fades hover/selected pills.
     @apply transition-[margin,background-color] ease-in-out;
@@ -90,6 +91,12 @@ li {
 
     &:hover {
       background-color: var(--sidebar-item-hover-bg);
+    }
+
+    // Drawn inside the row: the submenu list clips whatever overhangs it while it animates.
+    &:focus-visible {
+      outline: var(--focus-ring-width) solid var(--sidebar-focus-ring);
+      outline-offset: calc(-1 * var(--focus-ring-width));
     }
 
     &.selected {

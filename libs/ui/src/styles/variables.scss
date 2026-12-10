@@ -39,6 +39,7 @@
     --sidebar-item-selected-text: var(--color-content-on-accent);
     --sidebar-accent: var(--color-content-on-brand);
     --sidebar-tree-line: var(--color-line-on-brand);
+    --sidebar-focus-ring: var(--color-focus-ring-on-brand);
 
     /* Glass */
     --sidebar-blur: var(--blur-glass);
@@ -82,5 +83,23 @@
     --tabs-item-min-width: 7rem;
     --tabs-scroll-width: 1.75rem;
     --tabs-fade-width: 1.5rem;
+
+    /* Details view -- the title bar of the card a details view sits in. */
+    --view-title-font-weight: var(--font-weight-emphasis);
+    --view-title-text-transform: none;
+
+    /* Buttons. The pressed fill defaults to the hover fill, which is what a pressed primary button
+       showed before it had a rule of its own. The offset opens a gap between a button and its
+       focus ring, for a theme whose ring and button share a colour. */
+    --button-primary-pressed-bg: var(--color-accent-strong);
+    --button-focus-ring-offset: var(--focus-ring-offset);
+
+    /* Modal. Its own surface, so a theme can lift the dialog off the panels and grids beneath it. */
+    --modal-surface: var(--color-surface-solid);
+    --modal-close-color: var(--color-content-primary);
+
+    /* Menus and popovers: the floating lists of the ribbon, the catalog select, the top bar and the
+       static dropdown. Separate from the modal, because they float over it as well as the page. */
+    --popover-surface: var(--color-surface-solid);
   }
 }
