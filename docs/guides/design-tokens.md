@@ -17,7 +17,8 @@ transparent.
 
 ## Two kinds of token
 
-- **Component tokens** (`--sidebar-*`, `--tabs-*`, `--app-backdrop`) style one component each.
+- **Component tokens** (`--sidebar-*`, `--tabs-*`, `--group-container-title-*`, `--button-*`, `--modal-*`,
+  `--popover-*`, `--app-backdrop`) style one component each.
   They are the published contract. Override these.
 - **Core tokens** name a role, such as a surface, a piece of text or a line. Component tokens
   derive from them. The core is an implementation detail and may gain or lose tokens.
@@ -85,6 +86,8 @@ but no component reads them.
 | `--sidebar-item-selected-text`    | `var(--color-content-on-accent)`      | Text of the selected menu row.                           |
 | `--sidebar-accent`                | `var(--color-content-on-brand)`       | _Unused._                                                |
 | `--sidebar-tree-line`             | `var(--color-line-on-brand)`          | Lines that connect a submenu to its parent.              |
+| `--sidebar-focus-ring`            | `var(--color-focus-ring-on-brand)`    | Focus ring of a menu row. Drawn inside the row.          |
+| `--sidebar-toggle-icon`           | `var(--color-accent)`                 | Arrow on the collapse handle.                            |
 | `--sidebar-blur`                  | `var(--blur-glass)`                   | Backdrop blur behind the sidebar.                        |
 | `--sidebar-shadow`                | `var(--shadow-float-strong)`          | Sidebar shadow.                                          |
 | `--sidebar-radius`                | `var(--radius-surface)`               | Corner radius of the sidebar.                            |
@@ -92,27 +95,60 @@ but no component reads them.
 
 ### Tabs
 
-| Token                     | Default                             | Role                                                       |
-| ------------------------- | ----------------------------------- | ---------------------------------------------------------- |
-| `--tabs-item-bg`          | `var(--color-surface-glass-weak)`   | Tab at rest.                                               |
-| `--tabs-item-hover-bg`    | `var(--color-surface-glass)`        | Tab and breadcrumb on hover.                               |
-| `--tabs-item-active-bg`   | `var(--color-surface-glass-strong)` | Active tab.                                                |
-| `--tabs-item-text`        | `var(--color-content-secondary)`    | Tab and breadcrumb text.                                   |
-| `--tabs-item-active-text` | `var(--color-content-primary)`      | Text of the active tab and current breadcrumb.             |
-| `--tabs-content-bg`       | `var(--color-surface-glass-strong)` | Panel that holds the views. Matches the active tab.        |
-| `--tabs-border`           | `var(--color-line-on-glass)`        | Borders of the tabs and breadcrumbs.                       |
-| `--tabs-close`            | `var(--color-content-subtle)`       | Close button icon and breadcrumb separators.               |
-| `--tabs-close-hover-bg`   | `var(--state-pressed)`              | Close button background on hover or focus.                 |
-| `--tabs-close-hover`      | gray 700                            | Close button icon on hover or focus.                       |
-| `--tabs-blur`             | `var(--blur-glass)`                 | Backdrop blur behind the tabs and panel.                   |
-| `--tabs-shadow`           | `var(--shadow-float)`               | Shadow of the tabs and panel.                              |
-| `--tabs-radius`           | `var(--radius-surface)`             | Corner radius of the panel.                                |
-| `--tabs-item-radius`      | `var(--radius-control)`             | Corner radius of a tab.                                    |
-| `--tabs-height`           | `2.75rem`                           | Height of the tab strip.                                   |
-| `--tabs-item-max-width`   | `14rem`                             | Widest a tab grows.                                        |
-| `--tabs-item-min-width`   | `7rem`                              | Narrowest a tab shrinks before the strip starts to scroll. |
-| `--tabs-scroll-width`     | `1.75rem`                           | Width of the scroll buttons at each end of the strip.      |
-| `--tabs-fade-width`       | `1.5rem`                            | Width of the fade at a scrollable edge.                    |
+| Token                             | Default                             | Role                                                                                                                                                                                                                            |
+| --------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--tabs-item-bg`                  | `var(--color-surface-glass-weak)`   | Tab at rest.                                                                                                                                                                                                                    |
+| `--tabs-item-hover-bg`            | `var(--color-surface-glass)`        | Tab and breadcrumb on hover.                                                                                                                                                                                                    |
+| `--tabs-item-active-bg`           | `var(--color-surface-glass-strong)` | Active tab.                                                                                                                                                                                                                     |
+| `--tabs-item-text`                | `var(--color-content-secondary)`    | Tab and breadcrumb text.                                                                                                                                                                                                        |
+| `--tabs-item-active-text`         | `var(--color-content-primary)`      | Text of the active tab and current breadcrumb.                                                                                                                                                                                  |
+| `--tabs-content-bg`               | `var(--color-surface-glass-strong)` | Panel that holds the views. Matches the active tab.                                                                                                                                                                             |
+| `--tabs-border`                   | `var(--color-line-on-glass)`        | Borders of the tabs and breadcrumbs.                                                                                                                                                                                            |
+| `--tabs-close`                    | `var(--color-content-subtle)`       | Close button icon and breadcrumb separators.                                                                                                                                                                                    |
+| `--tabs-close-hover-bg`           | `var(--state-pressed)`              | Close button background on hover or focus.                                                                                                                                                                                      |
+| `--tabs-close-hover`              | gray 700                            | Close button icon on hover or focus.                                                                                                                                                                                            |
+| `--tabs-item-active-border`       | `transparent`                       | Colour of a line on the active tab's top and sides. Its bottom stays open. Set it to `var(--tabs-border)`, the panel's own edge, and the tab and panel draw one outline. It is drawn inside the tab, so the tab keeps its size. |
+| `--tabs-item-active-border-width` | `1px`                               | Width of that line.                                                                                                                                                                                                             |
+| `--tabs-blur`                     | `var(--blur-glass)`                 | Backdrop blur behind the tabs and panel.                                                                                                                                                                                        |
+| `--tabs-shadow`                   | `var(--shadow-float)`               | Shadow of the tabs and panel.                                                                                                                                                                                                   |
+| `--tabs-radius`                   | `var(--radius-surface)`             | Corner radius of the panel.                                                                                                                                                                                                     |
+| `--tabs-item-radius`              | `var(--radius-control)`             | Corner radius of a tab.                                                                                                                                                                                                         |
+| `--tabs-height`                   | `2.75rem`                           | Height of the tab strip.                                                                                                                                                                                                        |
+| `--tabs-item-max-width`           | `14rem`                             | Widest a tab grows.                                                                                                                                                                                                             |
+| `--tabs-item-min-width`           | `7rem`                              | Narrowest a tab shrinks before the strip starts to scroll.                                                                                                                                                                      |
+| `--tabs-scroll-width`             | `1.75rem`                           | Width of the scroll buttons at each end of the strip.                                                                                                                                                                           |
+| `--tabs-fade-width`               | `1.5rem`                            | Width of the fade at a scrollable edge.                                                                                                                                                                                         |
+
+### Group container
+
+These style the title of every `lib-group-container`, including the one a details view sits in.
+
+| Token                                    | Default                             | Role                                                       |
+| ---------------------------------------- | ----------------------------------- | ---------------------------------------------------------- |
+| `--group-container-title-font-weight`    | `var(--font-weight-emphasis)` (600) | Weight of the title.                                       |
+| `--group-container-title-text-transform` | `none`                              | Case of the title, for example `uppercase` or `lowercase`. |
+
+### Buttons
+
+These style `lib-button`.
+
+| Token                         | Default                            | Role                                                                                         |
+| ----------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| `--button-primary-pressed-bg` | `var(--color-accent-strong)`       | Primary button while pressed. The default matches its hover fill.                            |
+| `--button-focus-ring-offset`  | `var(--focus-ring-offset)` (`0px`) | Gap between a button and its focus ring. Use it when the ring and the button share a colour. |
+
+### Modal
+
+| Token           | Default                        | Role                                                                                       |
+| --------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `--modal-bg`    | `var(--color-surface-solid)`   | Dialog background. Lets a theme set the dialog apart from the grids and panels beneath it. |
+| `--modal-close` | `var(--color-content-primary)` | Close icon in the header. Shown at 60% opacity.                                            |
+
+### Menus and popovers
+
+| Token          | Default                      | Role                                                                                                                                            |
+| -------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--popover-bg` | `var(--color-surface-solid)` | Background of floating lists: ribbon button menus, the catalog select list, the notifications panel, the language menu and the static dropdown. |
 
 ### Application
 
@@ -131,21 +167,23 @@ These tokens are declared in Tailwind's `@theme`, so each one is also a utility 
 for example `bg-surface-glass`, `text-content-secondary`, `border-line`, `rounded-surface`,
 `shadow-float`, `backdrop-blur-glass`, `ease-standard`, `text-body` and `font-ui`.
 
-| Tokens                                                                                                                                                                                    | Role                                                                                                             |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `--color-primary-50` … `--color-primary-900`                                                                                                                                              | The raw brand ramp.                                                                                              |
-| `--color-surface-brand`, `--color-surface-glass-weak`, `--color-surface-glass`, `--color-surface-glass-strong`, `--color-surface-solid`, `--color-surface-inset`, `--color-surface-scrim` | Planes. The three glass rungs let more or less of the backdrop through, and also express rest, hover and active. |
-| `--color-content-primary`, `--color-content-secondary`, `--color-content-subtle`, `--color-content-on-brand`, `--color-content-on-brand-muted`, `--color-content-on-accent`               | Text and icons.                                                                                                  |
-| `--color-line`, `--color-line-strong`, `--color-line-on-glass`, `--color-line-on-brand`, `--color-line-selected`                                                                          | Borders, dividers and rules.                                                                                     |
-| `--color-accent`, `--color-accent-strong`, `--color-accent-weak`                                                                                                                          | The rungs of the brand ramp the components use.                                                                  |
-| `--color-focus-ring`                                                                                                                                                                      | Focus ring colour.                                                                                               |
-| `--color-danger`, `--color-warning`, `--color-success`, `--color-info`, each with a `-surface` variant                                                                                    | Feedback, as text and as a fill.                                                                                 |
-| `--radius-surface`, `--radius-control`, `--radius-field`, `--radius-nested`                                                                                                               | Corner radii. `nested` keeps a child's corners parallel to its parent's.                                         |
-| `--shadow-float`, `--shadow-float-strong`, `--shadow-overlay`                                                                                                                             | Elevation.                                                                                                       |
-| `--blur-glass`, `--blur-popover`                                                                                                                                                          | Backdrop blur.                                                                                                   |
-| `--ease-standard`, `--ease-emphasized`                                                                                                                                                    | Easing curves.                                                                                                   |
-| `--text-caption`, `--text-body`, `--text-ui`, `--text-title`, `--text-display`                                                                                                            | Font sizes by role.                                                                                              |
-| `--font-weight-ui`, `--font-weight-emphasis`, `--font-weight-strong`                                                                                                                      | Font weights by role.                                                                                            |
+| Tokens                                                                                                                                                                                    | Role                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--color-primary-50` … `--color-primary-900`                                                                                                                                              | The raw brand ramp.                                                                                                                                                                                                                                                                                             |
+| `--color-surface-brand`, `--color-surface-glass-weak`, `--color-surface-glass`, `--color-surface-glass-strong`, `--color-surface-solid`, `--color-surface-inset`, `--color-surface-scrim` | Planes. The three glass rungs let more or less of the backdrop through, and also express rest, hover and active.                                                                                                                                                                                                |
+| `--color-content-primary`, `--color-content-secondary`, `--color-content-subtle`, `--color-content-on-brand`, `--color-content-on-brand-muted`, `--color-content-on-accent`               | Text and icons.                                                                                                                                                                                                                                                                                                 |
+| `--color-line`, `--color-line-strong`, `--color-line-on-glass`, `--color-line-on-brand`, `--color-line-selected`                                                                          | Borders, dividers and rules.                                                                                                                                                                                                                                                                                    |
+| `--color-accent`, `--color-accent-strong`, `--color-accent-weak`                                                                                                                          | The rungs of the brand ramp the components use.                                                                                                                                                                                                                                                                 |
+| `--color-action-icon`                                                                                                                                                                     | Icons of ribbon buttons and their menus, through the `text-action-icon` class that is their default `color`. Defaults to `--color-primary-500`. Like `--font-display`, it is meant to be overridden.                                                                                                            |
+| `--color-focus-ring`, `--color-focus-ring-on-brand`                                                                                                                                       | Focus ring colour, and the ring on the brand surface. Use the second for your own controls on `--color-surface-brand`.                                                                                                                                                                                          |
+| `--color-danger`, `--color-warning`, `--color-success`, `--color-info`, each with a `-surface` variant                                                                                    | Feedback, as text and as a fill.                                                                                                                                                                                                                                                                                |
+| `--radius-surface`, `--radius-control`, `--radius-field`, `--radius-nested`                                                                                                               | Corner radii. `nested` keeps a child's corners parallel to its parent's.                                                                                                                                                                                                                                        |
+| `--shadow-float`, `--shadow-float-strong`, `--shadow-overlay`                                                                                                                             | Elevation.                                                                                                                                                                                                                                                                                                      |
+| `--blur-glass`, `--blur-popover`                                                                                                                                                          | Backdrop blur.                                                                                                                                                                                                                                                                                                  |
+| `--ease-standard`, `--ease-emphasized`                                                                                                                                                    | Easing curves.                                                                                                                                                                                                                                                                                                  |
+| `--text-caption`, `--text-body`, `--text-ui`, `--text-title`, `--text-display`                                                                                                            | Font sizes by role.                                                                                                                                                                                                                                                                                             |
+| `--font-weight-ui`, `--font-weight-emphasis`, `--font-weight-strong`                                                                                                                      | Font weights by role.                                                                                                                                                                                                                                                                                           |
+| `--font-display`                                                                                                                                                                          | Typeface of buttons, ribbon buttons, tabs, sidebar menu rows, group container titles and the modal title. Defaults to `--font-sans`. Unlike the rest of the core, it is meant to be overridden. Fields, grids, labels and running text keep `--font-sans`. See [Changing the typeface](#changing-the-typeface). |
 
 ### `var()` only
 
@@ -165,6 +203,20 @@ To use `@apply` with these utilities in a component stylesheet, reference the th
 
 .my-panel {
   @apply bg-surface-glass rounded-surface shadow-float;
+}
+```
+
+### Changing the typeface
+
+Buttons, ribbon buttons, tabs, sidebar menu rows, group container titles and the modal title read
+`--font-display`. They no longer inherit the font of `body`. An application that sets its font
+only on `body` sees those elements keep `--font-sans`. Set `--font-sans` to change
+every face, or `--font-display` to change only those elements:
+
+```css
+:root {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Poppins', var(--font-sans);
 }
 ```
 

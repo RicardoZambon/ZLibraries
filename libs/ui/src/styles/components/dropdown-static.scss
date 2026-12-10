@@ -13,7 +13,7 @@
     @apply absolute hidden py-1 border;
     border-radius: var(--radius-control);
     border-color: var(--color-line);
-    background-color: var(--color-surface-solid);
+    background-color: var(--popover-bg);
     box-shadow: var(--shadow-overlay);
 
     .dropdown-item {

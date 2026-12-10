@@ -17,14 +17,17 @@
   @apply min-h-9;
   border-radius: var(--radius-control);
   font-size: var(--text-body);
+  font-family: var(--font-display);
   font-weight: var(--font-weight-ui);
   transition-property: background-color, border-color, color;
   transition-duration: var(--duration-instant);
   transition-timing-function: var(--ease-standard);
 
+  /* An outline rather than a ring, because only an outline can stand off the button. At the default
+     offset of 0 it draws exactly where the ring did. */
   &:focus-visible {
-    @apply outline-hidden ring-[length:var(--focus-ring-width)];
-    --tw-ring-color: var(--color-focus-ring);
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--button-focus-ring-offset);
   }
 
   &:disabled {
@@ -53,6 +56,10 @@
 
   &:hover {
     background-color: var(--color-accent-strong);
+  }
+
+  &:active {
+    background-color: var(--button-primary-pressed-bg);
   }
 }
 

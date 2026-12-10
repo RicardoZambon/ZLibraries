@@ -93,4 +93,4 @@ The ribbon has no component tokens. The bar reads `--color-surface-inset`, `--co
 `--radius-control`. Buttons read `--state-hover`, `--state-pressed`, `--state-selected` and the
 `--color-success-surface`, `--color-warning-surface` and `--color-danger-surface` tokens for their
 result states. The icon colour is a Tailwind text class, set through `color` (default
-`text-primary-500`). See [Theming](../guides/design-tokens.md).
+`text-action-icon`, which reads `--color-action-icon`). See [Theming](../guides/design-tokens.md).

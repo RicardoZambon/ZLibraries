@@ -153,10 +153,17 @@
   --color-accent: var(--color-primary-600);
   --color-accent-strong: var(--color-primary-700);
   --color-accent-weak: var(--color-primary-50);
+  /* The icons of ribbon buttons and their menus. Its own name so a theme can move the icons off
+     the ramp without moving the accent. Also a utility, `text-action-icon`, because the ribbon
+     takes its icon colour as a class. */
+  --color-action-icon: var(--color-primary-500);
 
   /* Focus is its own family because it is the one state that has to survive every theme and every
      surface, and because this repo currently has two generations of it to collapse. */
   --color-focus-ring: var(--color-primary-400);
+  /* The ring on the brand surface. That surface is dark in both themes, and the accent ring was
+     derived from the same ramp, so it takes the on-brand ink instead. */
+  --color-focus-ring-on-brand: var(--color-content-on-brand);
 
   /* Two per role, because each appears exactly two ways: as ink (a validation message, a badge)
      and as a 75% fill (the ribbon button's status). A third variant is a color-mix at the point
@@ -207,6 +214,10 @@
   --font-weight-ui: 500;
   --font-weight-emphasis: 600;
   --font-weight-strong: 700;
+
+  /* The face for elements that call for attention: buttons, tabs, menu rows and titles. Fields,
+     grids, labels and running text stay on --font-sans. */
+  --font-display: var(--font-sans);
 }
 
 /*

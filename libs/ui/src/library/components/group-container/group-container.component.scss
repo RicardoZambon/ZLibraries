@@ -22,7 +22,9 @@
   }
 
   h4 {
-    @apply font-semibold;
+    font-family: var(--font-display);
+    font-weight: var(--group-container-title-font-weight);
+    text-transform: var(--group-container-title-text-transform);
   }
 
   svg {

@@ -2,11 +2,14 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { ModalComponent } from '@zambon-dev/ui/library';
 import { ModalBasicExample } from '../../examples/modal/modal-basic.example';
 import { ModalErrorExample } from '../../examples/modal/modal-error.example';
+import { ModalOpenExample } from '../../examples/modal/modal-open.example';
 import { ModalTopConfirmationExample } from '../../examples/modal/modal-top-confirmation.example';
 
 const meta: Meta<ModalComponent> = {
   component: ModalComponent,
-  decorators: [moduleMetadata({ imports: [ModalBasicExample, ModalErrorExample, ModalTopConfirmationExample] })],
+  decorators: [
+    moduleMetadata({ imports: [ModalBasicExample, ModalErrorExample, ModalOpenExample, ModalTopConfirmationExample] }),
+  ],
   title: 'Library/Modals/Simple Modal',
 };
 export default meta;
@@ -22,4 +25,9 @@ export const TopConfirmation: Story = {
 
 export const ErrorDialog: Story = {
   render: () => ({ template: `<example-modal-error></example-modal-error>` }),
+};
+
+/** Already open, so the style snapshot and a theme review see the dialog without a click. */
+export const Open: Story = {
+  render: () => ({ template: `<example-modal-open></example-modal-open>` }),
 };

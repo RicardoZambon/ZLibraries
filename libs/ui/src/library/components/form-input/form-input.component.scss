@@ -14,6 +14,14 @@
   }
 }
 
+/* The forms plugin paints fields white and leaves the text to inherit, which in the dark theme read
+   as light text on white. Checkboxes keep their own fill and the plugin's colour. */
+input:not([type='checkbox']),
+textarea {
+  background-color: var(--color-surface-solid);
+  color: var(--color-content-primary);
+}
+
 input,
 textarea {
   border-color: var(--color-line-strong);

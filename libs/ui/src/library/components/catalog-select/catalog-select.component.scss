@@ -47,7 +47,7 @@ div {
   @apply border overflow-y-auto overscroll-none;
   border-radius: var(--radius-control);
   border-color: var(--color-line);
-  background-color: var(--color-surface-solid);
+  background-color: var(--popover-bg);
   box-shadow: var(--shadow-overlay);
   @apply max-h-52;
 

@@ -45,8 +45,8 @@ export class RibbonButtonComponent implements OnDestroy {
   private readonly optionsDropdown: Signal<TemplateRef<unknown> | undefined> =
     viewChild<TemplateRef<unknown>>('optionsDropdown');
 
-  /** CSS class that colours the icon, the spinner and the chevron. Defaults to `text-primary-500`. */
-  public readonly color: InputSignal<string> = input('text-primary-500');
+  /** CSS class that colours the icon, the spinner and the chevron. Defaults to `text-action-icon`. */
+  public readonly color: InputSignal<string> = input('text-action-icon');
   /**
    * Index of the option the main button triggers directly when `options` is set. With `-1`, the
    * default, the main button opens the dropdown instead.

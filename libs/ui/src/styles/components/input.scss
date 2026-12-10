@@ -1,3 +1,11 @@
+/* The forms plugin paints fields white and leaves the text to inherit. In the dark theme the
+   inherited text is light, so a field read as white on white. Both now follow the theme.
+   Checkboxes keep their own fill, and the plugin's colour that their check mark relies on. */
+.form-input:not([type='checkbox']) {
+  background-color: var(--color-surface-solid);
+  color: var(--color-content-primary);
+}
+
 .form-input {
   border-color: var(--color-line-strong);
 
