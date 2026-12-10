@@ -40,10 +40,15 @@ export class QuantityComponent {
 
 ### What it needs
 
-- **A parent `[formGroup]`.** The field looks it up by injection and fails without one. This holds
-  even when you only show a `fixedValue`.
-- **A `FormService`.** Provide it on the host component, as above. The field reads its edit mode.
-  In a framework form view it is already provided.
+- **A parent `[formGroup]`** for `controlName` to name a control in.
+- **A `FormService`** for the switch between read-only text and an input. Provide it on the host
+  component, as above. In a framework form view it is already provided.
+
+Outside a form view, such as a sign-in page, neither is needed. Bind `[formControl]`,
+`formControlName` or `[(ngModel)]` on the tag itself instead of `controlName`. With the control
+on the tag the field is always an input, even under a `FormService`, and a disabled control shows
+a disabled input. See
+[form input group](./form-input-group.md#outside-a-form-view) for the labelled version.
 
 `controlName` names a control of that form group. Inside a `formGroupName`, the name is relative to
 that nested group.

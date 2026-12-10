@@ -3,7 +3,7 @@
 }
 
 <div class="field" [class.col-span-2]="!showLabel()" [ngStyle]="{ 'align-content': alignContent() }">
-  @if (loadingField() || (formService.loading && formService.model === null)) {
+  @if (loadingField() || formLoading()) {
     <lib-skeleton class="loading"></lib-skeleton>
   } @else {
     <ng-container *ngTemplateOutlet="template() ?? defaultTemplate"> </ng-container>
@@ -18,23 +18,45 @@
       </div>
     }
     <ng-template #defaultTemplate>
-      <lib-form-input
-        #formInput
-        [autofocus]="autofocus()"
-        [controlName]="controlName()"
-        [fixedValue]="fixedValue()"
-        [format]="format()"
-        [inputId]="resolvedInputId()"
-        [isDisabled]="isDisabled()"
-        [isFullHeight]="isFullHeight()"
-        [min]="min()"
-        [maxLength]="maxLength()"
-        [readOnly]="readOnly()"
-        [rows]="rows()!"
-        [step]="step()"
-        [type]="type()"
-      >
-      </lib-form-input>
+      @if (bridge) {
+        <lib-form-input
+          #formInput
+          [autofocus]="autofocus()"
+          [fixedValue]="fixedValue()"
+          [format]="format()"
+          [formControl]="bridge.control"
+          [inputId]="resolvedInputId()"
+          [invalid]="isInvalid() && isTouched()"
+          [isDisabled]="isDisabled()"
+          [isFullHeight]="isFullHeight()"
+          [min]="min()"
+          [maxLength]="maxLength()"
+          [readOnly]="readOnly()"
+          [rows]="rows()!"
+          [step]="step()"
+          [type]="type()"
+          (blurred)="onFieldBlurred()"
+        >
+        </lib-form-input>
+      } @else {
+        <lib-form-input
+          #formInput
+          [autofocus]="autofocus()"
+          [controlName]="controlName()"
+          [fixedValue]="fixedValue()"
+          [format]="format()"
+          [inputId]="resolvedInputId()"
+          [isDisabled]="isDisabled()"
+          [isFullHeight]="isFullHeight()"
+          [min]="min()"
+          [maxLength]="maxLength()"
+          [readOnly]="readOnly()"
+          [rows]="rows()!"
+          [step]="step()"
+          [type]="type()"
+        >
+        </lib-form-input>
+      }
     </ng-template>
     @if (hasNotes) {
       <span class="text-sm italic"> *{{ notes() | translate }} </span>

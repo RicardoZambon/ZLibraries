@@ -265,6 +265,16 @@ export const EXAMPLES: readonly ExampleEntry[] = [
       ),
     files: [file('form-input-group/form-input-group-validation.example.ts')],
   },
+  {
+    id: 'form-input-group-standalone',
+    title: 'Standalone use',
+    description: 'A sign-in form with [formControl] and [(ngModel)], outside any form view.',
+    load: () =>
+      import('./examples/form-input-group/form-input-group-standalone.example').then(
+        (m) => m.FormInputGroupStandaloneExample,
+      ),
+    files: [file('form-input-group/form-input-group-standalone.example.ts')],
+  },
 
   // Form input
   {

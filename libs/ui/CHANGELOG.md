@@ -17,6 +17,14 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `lib-form-input` and `lib-form-input-group` work outside a form view, for example on a sign-in
+  page. Bind `[formControl]`, `formControlName` or `[(ngModel)]` on the tag itself. They no longer
+  need a `FormService` or a parent `[formGroup]`. With the control on the tag, the field is always
+  an input, even under a `FormService`, and a disabled control shows a disabled input. Fields bound
+  with `controlName` behave as before.
+- `controlName` on `lib-form-input-group` is now optional, since a control bound on the tag
+  replaces it.
+
 ### Changed
 
 ### Deprecated

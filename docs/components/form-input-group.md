@@ -31,9 +31,32 @@ import { FormGroupComponent, FormInputGroupComponent, FormService } from '@zambo
 </form>
 ```
 
-It needs what `lib-form-input` needs: a parent `[formGroup]` and a `FormService` provided by the host
+Inside a form view it needs a parent `[formGroup]` and a `FormService` provided by the host
 component. Place it inside a [form group](./form-group.md): it fills one row of that group's
 two-column grid.
+
+### Outside a form view
+
+On a page that is not a form view, such as a sign-in page, bind the control on the tag itself
+with `[formControl]`, `formControlName` or `[(ngModel)]`, and leave `controlName` out. No
+`FormService` is needed.
+
+```html
+<lib-form-input-group
+  label="Password"
+  type="password"
+  [formControl]="password"
+  [validations]="{ required: 'Enter your password' }"
+></lib-form-input-group>
+```
+
+With the control on the tag, the field is always an input, never read-only text, and its disabled
+state comes from the control. This holds inside a details view too, or anywhere else a
+`FormService` sits above the field. The label, the validation messages and the error style work
+as in a form view, and follow the control if you bind another one. `controlName` inside a
+`[formGroup]` also works without a `FormService`.
+
+<!-- example: form-input-group-standalone -->
 
 `label`, `notes` and the messages in `validations` are translation keys. A key with no translation
 shows as written.
