@@ -19,17 +19,19 @@ packages are listed under [Package history](#package-history) at the end.
 
 - Theme tokens for spots no token reached before. Each default keeps the current look. See the
   design tokens guide.
-  - `--view-title-font-weight` and `--view-title-text-transform`: the title of a details view.
+  - `--group-container-title-font-weight` and `--group-container-title-text-transform`: the title
+    of every `lib-group-container`, including the one a details view sits in.
   - `--sidebar-focus-ring`, from the new core token `--color-focus-ring-on-brand`: the focus ring
     on the brand surface.
   - `--button-primary-pressed-bg`: a pressed primary button, apart from `--state-pressed`.
   - `--button-focus-ring-offset`: a gap between a button and its focus ring.
-  - `--modal-surface` and `--modal-close-color`: the dialog background and its close icon.
-  - `--popover-surface`: the background of menus and floating lists.
+  - `--modal-bg` and `--modal-close`: the dialog background and its close icon.
+  - `--popover-bg`: the background of menus and floating lists.
   - `--font-display`, a core token that defaults to `--font-sans`: the typeface of buttons, ribbon
-    buttons, tabs, sidebar menu rows, the details view title and the modal title.
-  - `--tabs-item-active-border`: a border on the active tab's top and sides. Set it to the panel's
-    edge, `1px solid var(--tabs-border)`, for one outline around tab and panel.
+    buttons, tabs, sidebar menu rows, group container titles and the modal title.
+  - `--tabs-item-active-border` and `--tabs-item-active-border-width`: a line on the active tab's
+    top and sides, transparent by default. Set the colour to the panel's edge, `var(--tabs-border)`,
+    for one outline around tab and panel. It is drawn inside the tab, so the tab keeps its size.
   - `--color-action-icon`, with the utility `text-action-icon`: the icons of ribbon buttons and
     their menus. It defaults to `--color-primary-500`.
   - `--sidebar-toggle-icon`: the arrow on the sidebar's collapse handle.
@@ -41,8 +43,15 @@ packages are listed under [Package history](#package-history) at the end.
   sets `--color-action-icon`. A `color` you pass yourself is unchanged.
 - Sidebar menu rows show a 2px focus ring in the sidebar text colour, drawn inside the row. They
   used the browser's default outline before.
-- The modal close icon follows the text colour instead of fixed black. In the light theme it is a
-  shade lighter.
+- The modal close icon follows the text colour instead of fixed black. It was black on the dark
+  surface in the dark theme and is now light. In the light theme it is a shade lighter.
+- A primary `lib-button` pressed with the Space key now darkens to `--button-primary-pressed-bg`, the
+  same fill it shows on hover. It kept its resting fill before. Pressed with the mouse it looks as
+  it did.
+- Buttons, ribbon buttons, tabs, sidebar menu rows, group container titles and the modal title
+  now read `--font-display`, which defaults to `--font-sans`. They no longer inherit the font of
+  `body`. An application that sets its font only on `body` must set `--font-sans` or
+  `--font-display` for those elements to follow it.
 
 ### Deprecated
 

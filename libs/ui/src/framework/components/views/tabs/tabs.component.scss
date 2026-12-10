@@ -108,6 +108,22 @@
 
       &.active {
         @apply z-[1];
+
+        /* The optional outline on the active tab's top and sides. Inset shadows rather than borders,
+           so turning it on does not resize the tab. On a pseudo-element rather than the tab, whose
+           focus ring is itself a box-shadow and would be replaced. The tab and its close button
+           fill this item, so the overlay covers the tab exactly. The bottom stays open onto the
+           panel, which has no top edge, so the tab's sides run straight into the panel's. */
+        &::after {
+          @apply absolute inset-0 pointer-events-none;
+          content: '';
+          border-top-left-radius: var(--tabs-item-radius);
+          border-top-right-radius: var(--tabs-item-radius);
+          box-shadow:
+            inset 0 var(--tabs-item-active-border-width) 0 0 var(--tabs-item-active-border),
+            inset var(--tabs-item-active-border-width) 0 0 0 var(--tabs-item-active-border),
+            inset calc(-1 * var(--tabs-item-active-border-width)) 0 0 0 var(--tabs-item-active-border);
+        }
       }
 
       .tab-item {
@@ -161,11 +177,6 @@
         color: var(--tabs-item-active-text);
         backdrop-filter: blur(var(--tabs-blur));
         -webkit-backdrop-filter: blur(var(--tabs-blur));
-        /* Top and sides only: the panel has no top edge, so the tab's sides run straight into the
-           panel's and the bottom stays open onto it. */
-        border-top: var(--tabs-item-active-border);
-        border-left: var(--tabs-item-active-border);
-        border-right: var(--tabs-item-active-border);
       }
 
       .tab-close {

@@ -140,7 +140,7 @@ ul.options-dropdown {
   @apply border;
   border-radius: var(--radius-control);
   border-color: var(--color-line);
-  background-color: var(--popover-surface);
+  background-color: var(--popover-bg);
   box-shadow: var(--shadow-overlay);
   backdrop-filter: blur(var(--blur-popover));
   -webkit-backdrop-filter: blur(var(--blur-popover));

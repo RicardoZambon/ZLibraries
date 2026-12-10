@@ -71,11 +71,11 @@
     --tabs-close: var(--color-content-subtle);
     --tabs-close-hover-bg: var(--state-pressed);
     --tabs-close-hover: var(--color-gray-700);
-    /* A full border shorthand for the active tab's top and sides, never its bottom. Set it to the
-       panel's own edge, `1px solid var(--tabs-border)`, and the tab and panel read as one outline.
-       The default is no border: zero width, written out as exactly what the tab computes without
-       this token, so it changes nothing at all. */
-    --tabs-item-active-border: 0 solid var(--color-gray-200, currentColor);
+    /* Colour and width of a line on the active tab's top and sides, never its bottom. Set the colour
+       to the panel's own edge, `var(--tabs-border)`, and the tab and panel read as one outline.
+       It is drawn inside the tab, so it never changes the tab's size. Transparent by default. */
+    --tabs-item-active-border: transparent;
+    --tabs-item-active-border-width: 1px;
 
     /* Glass -- softer than the sidebar's, which floats over the backdrop rather than content. */
     --tabs-blur: var(--blur-glass);
@@ -93,8 +93,8 @@
     --tabs-fade-width: 1.5rem;
 
     /* Details view -- the title bar of the card a details view sits in. */
-    --view-title-font-weight: var(--font-weight-emphasis);
-    --view-title-text-transform: none;
+    --group-container-title-font-weight: var(--font-weight-emphasis);
+    --group-container-title-text-transform: none;
 
     /* Buttons. The pressed fill defaults to the hover fill, which is what a pressed primary button
        showed before it had a rule of its own. The offset opens a gap between a button and its
@@ -103,11 +103,11 @@
     --button-focus-ring-offset: var(--focus-ring-offset);
 
     /* Modal. Its own surface, so a theme can lift the dialog off the panels and grids beneath it. */
-    --modal-surface: var(--color-surface-solid);
-    --modal-close-color: var(--color-content-primary);
+    --modal-bg: var(--color-surface-solid);
+    --modal-close: var(--color-content-primary);
 
     /* Menus and popovers: the floating lists of the ribbon, the catalog select, the top bar and the
        static dropdown. Separate from the modal, because they float over it as well as the page. */
-    --popover-surface: var(--color-surface-solid);
+    --popover-bg: var(--color-surface-solid);
   }
 }
