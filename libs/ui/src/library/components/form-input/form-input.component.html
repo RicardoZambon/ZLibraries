@@ -1,24 +1,48 @@
 @if (isEditable()) {
   @switch (type()) {
     @case ('textarea') {
-      <textarea
-        [attr.id]="inputId() ?? null"
-        [attr.maxLength]="maxLength() ?? null"
-        [attr.rows]="rows()"
-        [class.invalid]="invalid()"
-        [formControlName]="controlName()"
-        (blur)="onBlur()"
-        (focus)="onFocus()"
-        (input)="onInput()"
-      ></textarea>
+      @if (bridge) {
+        <textarea
+          [attr.id]="inputId() ?? null"
+          [attr.maxLength]="maxLength() ?? null"
+          [attr.rows]="rows()"
+          [class.invalid]="shownInvalid()"
+          [formControl]="bridge.control"
+          (blur)="onBlur()"
+          (focus)="onFocus()"
+          (input)="onInput()"
+        ></textarea>
+      } @else {
+        <textarea
+          [attr.id]="inputId() ?? null"
+          [attr.maxLength]="maxLength() ?? null"
+          [attr.rows]="rows()"
+          [class.invalid]="shownInvalid()"
+          [formControlName]="controlName()"
+          (blur)="onBlur()"
+          (focus)="onFocus()"
+          (input)="onInput()"
+        ></textarea>
+      }
     }
     @case ('checkbox') {
-      @if (isFormControl) {
+      @if (bridge) {
         <input
           [attr.id]="inputId() ?? null"
           class="switch"
           type="checkbox"
-          [class.invalid]="invalid()"
+          [class.invalid]="shownInvalid()"
+          [formControl]="bridge.control"
+          (blur)="onBlur()"
+          (focus)="onFocus()"
+          (input)="onInput()"
+        />
+      } @else if (isFormControl) {
+        <input
+          [attr.id]="inputId() ?? null"
+          class="switch"
+          type="checkbox"
+          [class.invalid]="shownInvalid()"
           [formControlName]="controlName()"
           (blur)="onBlur()"
           (focus)="onFocus()"
@@ -31,7 +55,7 @@
           type="checkbox"
           [(ngModel)]="fixedValue"
           [attr.readonly]="true"
-          [class.invalid]="invalid()"
+          [class.invalid]="shownInvalid()"
           [class.readonly-as-disabled]="displayReadOnlyAsDisabled()"
           [disabled]="isDisabled()"
           [ngModelOptions]="{ standalone: true }"
@@ -44,12 +68,26 @@
       }
     }
     @case ('number') {
-      @if (isFormControl) {
+      @if (bridge) {
+        <lib-number-input
+          [decimals]="numberDigits().maxFractionDigits"
+          [formControl]="bridge.control"
+          [inputId]="inputId()"
+          [invalid]="shownInvalid()"
+          [minDecimals]="numberDigits().minFractionDigits"
+          [min]="min()"
+          [readOnly]="readOnly()"
+          [step]="step()"
+          (blurred)="onBlur()"
+          (focused)="onFocus()"
+          (inputChanged)="onInput()"
+        ></lib-number-input>
+      } @else if (isFormControl) {
         <lib-number-input
           [decimals]="numberDigits().maxFractionDigits"
           [formControlName]="controlName()"
           [inputId]="inputId()"
-          [invalid]="invalid()"
+          [invalid]="shownInvalid()"
           [minDecimals]="numberDigits().minFractionDigits"
           [min]="min()"
           [readOnly]="readOnly()"
@@ -63,12 +101,23 @@
       }
     }
     @case ('date') {
-      @if (isFormControl) {
+      @if (bridge) {
+        <lib-date-input
+          mode="date"
+          [formControl]="bridge.control"
+          [inputId]="inputId()"
+          [invalid]="shownInvalid()"
+          [readOnly]="readOnly()"
+          (blurred)="onBlur()"
+          (focused)="onFocus()"
+          (inputChanged)="onInput()"
+        ></lib-date-input>
+      } @else if (isFormControl) {
         <lib-date-input
           mode="date"
           [formControlName]="controlName()"
           [inputId]="inputId()"
-          [invalid]="invalid()"
+          [invalid]="shownInvalid()"
           [readOnly]="readOnly()"
           (blurred)="onBlur()"
           (focused)="onFocus()"
@@ -79,12 +128,23 @@
       }
     }
     @case ('datetime-local') {
-      @if (isFormControl) {
+      @if (bridge) {
+        <lib-date-input
+          mode="datetime"
+          [formControl]="bridge.control"
+          [inputId]="inputId()"
+          [invalid]="shownInvalid()"
+          [readOnly]="readOnly()"
+          (blurred)="onBlur()"
+          (focused)="onFocus()"
+          (inputChanged)="onInput()"
+        ></lib-date-input>
+      } @else if (isFormControl) {
         <lib-date-input
           mode="datetime"
           [formControlName]="controlName()"
           [inputId]="inputId()"
-          [invalid]="invalid()"
+          [invalid]="shownInvalid()"
           [readOnly]="readOnly()"
           (blurred)="onBlur()"
           (focused)="onFocus()"
@@ -95,14 +155,29 @@
       }
     }
     @default {
-      @if (isFormControl) {
+      @if (bridge) {
         <input
           [attr.id]="inputId() ?? null"
           [attr.maxLength]="maxLength() ?? null"
           [attr.min]="minAttributeValue"
           [attr.readonly]="readOnly() ? true : null"
           [attr.step]="stepAttributeValue"
-          [class.invalid]="invalid()"
+          [class.invalid]="shownInvalid()"
+          [class.readonly-as-disabled]="displayReadOnlyAsDisabled()"
+          [formControl]="bridge.control"
+          [type]="type()"
+          (blur)="onBlur()"
+          (focus)="onFocus()"
+          (input)="onInput()"
+        />
+      } @else if (isFormControl) {
+        <input
+          [attr.id]="inputId() ?? null"
+          [attr.maxLength]="maxLength() ?? null"
+          [attr.min]="minAttributeValue"
+          [attr.readonly]="readOnly() ? true : null"
+          [attr.step]="stepAttributeValue"
+          [class.invalid]="shownInvalid()"
           [class.readonly-as-disabled]="displayReadOnlyAsDisabled()"
           [formControlName]="controlName()"
           [type]="type()"
@@ -118,7 +193,7 @@
           [attr.min]="minAttributeValue"
           [attr.readonly]="true"
           [attr.step]="stepAttributeValue"
-          [class.invalid]="invalid()"
+          [class.invalid]="shownInvalid()"
           [class.readonly-as-disabled]="displayReadOnlyAsDisabled()"
           [disabled]="isDisabled()"
           [ngModel]="fixedValue()"
@@ -164,7 +239,7 @@
   <input
     type="text"
     [attr.readonly]="true"
-    [class.invalid]="invalid()"
+    [class.invalid]="shownInvalid()"
     [class.readonly-as-disabled]="displayReadOnlyAsDisabled()"
     [disabled]="isDisabled()"
     [value]="fixedText()"

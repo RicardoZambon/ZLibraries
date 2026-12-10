@@ -1,5 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
 import {
+  AfterContentInit,
   Component,
   computed,
   inject,
@@ -16,12 +17,14 @@ import {
   WritableSignal,
 } from '@angular/core';
 import {
+  AbstractControl,
   ControlContainer,
   FormControl,
   FormGroup,
   FormGroupDirective,
   FormGroupName,
   FormsModule,
+  NgControl,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntil } from 'rxjs';
@@ -37,18 +40,24 @@ import { LocaleService } from '../../services/locale.service';
 import { BaseComponent } from '../base.component';
 import { DateInputComponent } from '../date-input/date-input.component';
 import { NumberInputComponent } from '../number-input/number-input.component';
+import { HostControlBridge } from './host-control-bridge';
 
 /**
  * A single form field without a label. It edits a control of the surrounding `[formGroup]` named by
  * `controlName`, or shows `fixedValue` when there is no control. While the form is disabled and
  * the `FormService` is not in edit mode, it shows the value as text instead of an input.
+ *
+ * Outside a form view it also works on its own: bind `[formControl]`, `formControlName` or
+ * `[(ngModel)]` on the tag itself. Without a `FormService` the field is always an input, and a
+ * disabled control shows a disabled input.
  */
 @Component({
   selector: 'lib-form-input',
   templateUrl: './form-input.component.html',
   styleUrls: ['./form-input.component.scss'],
   imports: [CommonModule, DateInputComponent, FormsModule, NumberInputComponent, ReactiveFormsModule],
-  viewProviders: [{ provide: ControlContainer, useExisting: FormGroupDirective }],
+  // A factory rather than useExisting, so a field outside any [formGroup] can still be created.
+  viewProviders: [{ provide: ControlContainer, useFactory: () => inject(FormGroupDirective, { optional: true }) }],
   host: {
     '[class.full-height]': 'isFullHeight()',
     // Clears a stray `type` attribute for the same reason as FormInputGroupComponent — see the
@@ -56,7 +65,7 @@ import { NumberInputComponent } from '../number-input/number-input.component';
     '[attr.type]': 'null',
   },
 })
-export class FormInputComponent extends BaseComponent implements OnInit {
+export class FormInputComponent extends BaseComponent implements AfterContentInit, OnInit {
   //#region ViewChilds, Inputs, Outputs
   /** Accepted for parity with `lib-form-input-group`, but this component's template does not apply it. Defaults to `false`. */
   public readonly autofocus: InputSignal<boolean> = input(false);
@@ -128,9 +137,12 @@ export class FormInputComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Variables
-  protected readonly formGroupDirective: FormGroupDirective = inject(FormGroupDirective);
+  // Both are null when the field is used on its own, outside a [formGroup] or a form view.
+  protected readonly formGroupDirective: FormGroupDirective = inject(FormGroupDirective, { optional: true })!;
   protected readonly formGroupName: FormGroupName = inject(FormGroupName, { optional: true })!;
-  protected readonly formService: FormService = inject(FormService);
+  protected readonly formService: FormService = inject(FormService, { optional: true })!;
+  /** Set when `[formControl]`, `formControlName` or `[(ngModel)]` sits on this tag. */
+  protected readonly bridge: HostControlBridge | null = this.createBridge();
   private readonly angularLocale: string = inject(LOCALE_ID);
   private readonly localeService: LocaleService = inject(LocaleService);
 
@@ -146,6 +158,9 @@ export class FormInputComponent extends BaseComponent implements OnInit {
    * A change made with `emitEvent: false` emits nothing, and still reaches no one.
    */
   private readonly formChanged: WritableSignal<number> = signal(0);
+
+  /** Bumped on every event of the control bound on this tag, as `formChanged` is for the form. */
+  private readonly hostChanged: WritableSignal<number> = signal(0);
   //#endregion
 
   //#region Properties
@@ -155,7 +170,10 @@ export class FormInputComponent extends BaseComponent implements OnInit {
    */
   protected readonly isEditable: Signal<boolean> = computed(() => {
     this.formChanged();
-    const isFormEnabled: boolean = this.formGroupDirective.form?.enabled ?? false;
+    if (!this.formService) {
+      return true;
+    }
+    const isFormEnabled: boolean = this.formGroupDirective?.form?.enabled ?? false;
     const isEditMode: boolean = this.formService.isEditMode;
     return isFormEnabled || isEditMode;
   });
@@ -163,9 +181,22 @@ export class FormInputComponent extends BaseComponent implements OnInit {
   /** What the read-only face shows: the fixed value, or else the control's current value. */
   protected readonly shownValue: Signal<any> = computed(() => {
     this.formChanged();
+    if (this.bridge) {
+      return this.fixedValue() ?? this.bridge.control.value;
+    }
     return (
-      this.fixedValue() ?? this.formGroupDirective.form?.get(this.disabledControlName() ?? this.controlName())?.value
+      this.fixedValue() ?? this.formGroupDirective?.form?.get(this.disabledControlName() ?? this.controlName())?.value
     );
+  });
+
+  /**
+   * Whether the input shows its error style. A control bound on this tag counts once it is invalid
+   * and touched, as `ng-invalid.ng-touched` does for a field inside a form group.
+   */
+  protected readonly shownInvalid: Signal<boolean> = computed(() => {
+    this.hostChanged();
+    const host: AbstractControl | null | undefined = this.bridge?.host;
+    return this.invalid() || (!!host && host.invalid && host.touched);
   });
 
   /** The read-only face's text, in the application's language. */
@@ -224,7 +255,11 @@ export class FormInputComponent extends BaseComponent implements OnInit {
   }
 
   public ngOnInit(): void {
-    this.formGroupDirective.form?.events
+    this.bridge?.control.events
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.formChanged.update((count: number) => count + 1));
+
+    this.formGroupDirective?.form?.events
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.formChanged.update((count: number) => count + 1));
 
@@ -256,10 +291,18 @@ export class FormInputComponent extends BaseComponent implements OnInit {
         break;
     }
   }
+  // Content init rather than init: a formControlName on this tag sets its control up only after
+  // this component's ngOnInit has run.
+  public ngAfterContentInit(): void {
+    this.bridge?.host?.events
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.hostChanged.update((count: number) => count + 1));
+  }
   //#endregion
 
   //#region Event handlers
   protected onBlur(): void {
+    this.bridge?.markAsTouched();
     this.blurred.emit();
   }
 
@@ -285,6 +328,11 @@ export class FormInputComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Private methods
+  private createBridge(): HostControlBridge | null {
+    const ngControl: NgControl | null = inject(NgControl, { optional: true, self: true });
+    return ngControl ? new HostControlBridge(ngControl) : null;
+  }
+
   /**
    * Formats a value for the read-only face. Dates and numbers follow the application's language
    * (`LocaleService`). An explicit `format` on a date field is still a `DatePipe` pattern; on a

@@ -1,5 +1,6 @@
 import { KeyValuePipe, NgStyle, NgTemplateOutlet } from '@angular/common';
 import {
+  AfterContentInit,
   Component,
   computed,
   inject,
@@ -11,23 +12,44 @@ import {
   TemplateRef,
   WritableSignal,
 } from '@angular/core';
-import { FormControl, FormGroup, FormGroupDirective, FormGroupName, ValidationErrors } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  FormGroupDirective,
+  FormGroupName,
+  NgControl,
+  ReactiveFormsModule,
+  ValidationErrors,
+} from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, takeUntil } from 'rxjs';
 import { FormService } from '../../services';
 import { BaseComponent } from '../base.component';
 import { FormInputComponent } from '../form-input/form-input.component';
+import { HostControlBridge } from '../form-input/host-control-bridge';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 /**
  * A labelled form field: a label, a `lib-form-input` (or your own template), its validation
  * messages and optional notes. It shows a placeholder while the field or the form is loading.
+ *
+ * Outside a form view it also works on its own: bind `[formControl]`, `formControlName` or
+ * `[(ngModel)]` on the tag itself instead of `controlName`. No `FormService` is needed then.
  */
 @Component({
   selector: 'lib-form-input-group',
   templateUrl: './form-input-group.component.html',
   styleUrls: ['./form-input-group.component.scss'],
-  imports: [FormInputComponent, KeyValuePipe, NgStyle, NgTemplateOutlet, SkeletonComponent, TranslatePipe],
+  imports: [
+    FormInputComponent,
+    KeyValuePipe,
+    NgStyle,
+    NgTemplateOutlet,
+    ReactiveFormsModule,
+    SkeletonComponent,
+    TranslatePipe,
+  ],
   host: {
     '[class.full-height]': 'isFullHeight()',
     // Angular keeps static attributes in the DOM even when a directive consumes them as an
@@ -38,14 +60,17 @@ import { SkeletonComponent } from '../skeleton/skeleton.component';
     '[attr.type]': 'null',
   },
 })
-export class FormInputGroupComponent extends BaseComponent implements OnInit {
+export class FormInputGroupComponent extends BaseComponent implements AfterContentInit, OnInit {
   //#region ViewChilds, Inputs, Outputs
   /** Passed to the inner `lib-form-input`, which does not apply it yet. Defaults to `false`. */
   public readonly autofocus: InputSignal<boolean> = input(false);
   /** Vertical alignment of the field in its cell: `start`, `center` or `end`. Defaults to `center`. */
   public readonly alignContent: InputSignal<'center' | 'end' | 'start'> = input<'center' | 'end' | 'start'>('center');
-  /** Name of the control in the surrounding form group. Its errors and loading state drive the messages. Required. */
-  public readonly controlName: InputSignal<string> = input.required<string>();
+  /**
+   * Name of the control in the surrounding form group. Its errors and loading state drive the
+   * messages. Required unless `[formControl]`, `formControlName` or `[(ngModel)]` sits on this tag.
+   */
+  public readonly controlName: InputSignal<string> = input('');
   /** Value passed to the inner `lib-form-input` as its `fixedValue`. */
   public readonly fixedValue: InputSignal<any> = input<any>();
   /** Display format passed to the inner `lib-form-input`: a date pattern or a number digits string. */
@@ -100,10 +125,18 @@ export class FormInputGroupComponent extends BaseComponent implements OnInit {
   protected readonly resolvedInputId: Signal<string> = computed(() => this.inputId() ?? this.generatedInputId);
   private readonly generatedInputId: string = `lib-form-input-${FormInputGroupComponent.instances++}`;
 
-  protected readonly formGroupDirective: FormGroupDirective = inject(FormGroupDirective);
+  // Both are null when the field is used on its own, outside a [formGroup] or a form view.
+  protected readonly formGroupDirective: FormGroupDirective = inject(FormGroupDirective, { optional: true })!;
   protected readonly formGroupName: FormGroupName = inject(FormGroupName, { optional: true })!;
-  protected formService: FormService = inject(FormService);
+  protected formService: FormService = inject(FormService, { optional: true })!;
   protected readonly loadingField: WritableSignal<boolean> = signal(false);
+  /** Set when `[formControl]`, `formControlName` or `[(ngModel)]` sits on this tag. */
+  protected readonly bridge: HostControlBridge | null = this.createBridge();
+
+  /** Whether the whole form is loading its first model. Never true without a `FormService`. */
+  protected readonly formLoading: Signal<boolean> = computed(
+    () => !!this.formService && this.formService.loading && this.formService.model === null,
+  );
 
   /**
    * Bumped on every event the control emits -- a value, status or touched change.
@@ -133,6 +166,9 @@ export class FormInputGroupComponent extends BaseComponent implements OnInit {
   });
 
   protected get formControl(): FormControl<any> | null {
+    if (this.bridge) {
+      return <FormControl | null>this.bridge.host;
+    }
     return this.controlName() ? <FormControl>this.formGroup.get(this.controlName()) : null;
   }
 
@@ -159,19 +195,11 @@ export class FormInputGroupComponent extends BaseComponent implements OnInit {
   }
 
   public ngOnInit(): void {
-    this.formControl?.events
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.controlChanged.update((count: number) => count + 1));
+    if (!this.bridge) {
+      this.watchControl(this.formControl);
+    }
 
-    this.formControl?.statusChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      this.loadingField.set(false);
-    });
-
-    this.formControl?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      this.loadingField.set(false);
-    });
-
-    this.formService.fieldRefreshed
+    this.formService?.fieldRefreshed
       .pipe(
         takeUntil(this.destroy$),
         filter(
@@ -184,7 +212,19 @@ export class FormInputGroupComponent extends BaseComponent implements OnInit {
   }
   //#endregion
 
+  // Content init rather than init: a formControlName on this tag sets its control up only after
+  // this component's ngOnInit has run.
+  public ngAfterContentInit(): void {
+    if (this.bridge) {
+      this.watchControl(this.bridge.host);
+    }
+  }
+  //#endregion
+
   //#region Event handlers
+  protected onFieldBlurred(): void {
+    this.bridge?.markAsTouched();
+  }
   //#endregion
 
   //#region Public methods
@@ -194,5 +234,23 @@ export class FormInputGroupComponent extends BaseComponent implements OnInit {
   //#endregion
 
   //#region Private methods
+  private createBridge(): HostControlBridge | null {
+    const ngControl: NgControl | null = inject(NgControl, { optional: true, self: true });
+    return ngControl ? new HostControlBridge(ngControl) : null;
+  }
+
+  private watchControl(control: AbstractControl | null | undefined): void {
+    control?.events
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.controlChanged.update((count: number) => count + 1));
+
+    control?.statusChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.loadingField.set(false);
+    });
+
+    control?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.loadingField.set(false);
+    });
+  }
   //#endregion
 }
