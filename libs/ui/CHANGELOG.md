@@ -35,8 +35,8 @@ packages are listed under [Package history](#package-history) at the end.
   control on the tag.
 - The switch shows the fields' focus ring on keyboard focus, from `--focus-ring-width`,
   `--focus-ring-offset` and `--color-focus-ring`, with a 2px clear gap so the ring stays visible
-  around a checked switch. Before, it showed the forms plugin's ring behind a white gap, which
-  ignored the focus tokens and glared in the dark theme.
+  around a checked switch. A mouse click shows no ring. Before, it showed the forms plugin's ring
+  behind a white gap on any focus, which ignored the focus tokens and glared in the dark theme.
 
 ### ⚠ Breaking Changes / Migration
 

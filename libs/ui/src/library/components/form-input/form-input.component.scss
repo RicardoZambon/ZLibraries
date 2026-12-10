@@ -140,6 +140,10 @@ input[type='checkbox'].switch {
   &:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus-ring);
     outline-offset: calc(var(--focus-ring-offset) + 2px);
+  }
+
+  /* The plugin draws its ring on any focus, a mouse click included, so it goes on `:focus`. */
+  &:focus {
     box-shadow: none;
   }
 
