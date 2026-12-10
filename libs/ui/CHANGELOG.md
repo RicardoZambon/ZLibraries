@@ -17,14 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `lib-form-input` and `lib-form-input-group` work outside a form view, for example on a sign-in
-  page. Bind `[formControl]`, `formControlName` or `[(ngModel)]` on the tag itself. They no longer
-  need a `FormService` or a parent `[formGroup]`. With the control on the tag, the field is always
-  an input, even under a `FormService`, and a disabled control shows a disabled input. Fields bound
-  with `controlName` behave as before.
-- `controlName` on `lib-form-input-group` is now optional, since a control bound on the tag
-  replaces it.
-
 ### Changed
 
 ### Deprecated
@@ -34,6 +26,18 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 ### ⚠ Breaking Changes / Migration
+
+## [1.16.0] - 2026-12-10
+
+### Added
+
+- `lib-form-input` and `lib-form-input-group` work outside a form view, for example on a sign-in
+  page. Bind `[formControl]`, `formControlName` or `[(ngModel)]` on the tag itself. They no longer
+  need a `FormService` or a parent `[formGroup]`. With the control on the tag, the field is always
+  an input, even under a `FormService`, and a disabled control shows a disabled input. Fields bound
+  with `controlName` behave as before.
+- `controlName` on `lib-form-input-group` is now optional, since a control bound on the tag
+  replaces it.
 
 ## [1.15.0] - 2026-12-10
 
@@ -3063,7 +3067,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.15.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.16.0...HEAD
+[1.16.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.16.0
 [1.15.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.15.0
 [1.14.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.14.0
 [1.13.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.2
