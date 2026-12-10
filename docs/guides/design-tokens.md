@@ -87,6 +87,7 @@ but no component reads them.
 | `--sidebar-accent`                | `var(--color-content-on-brand)`       | _Unused._                                                |
 | `--sidebar-tree-line`             | `var(--color-line-on-brand)`          | Lines that connect a submenu to its parent.              |
 | `--sidebar-focus-ring`            | `var(--color-focus-ring-on-brand)`    | Focus ring of a menu row. Drawn inside the row.          |
+| `--sidebar-toggle-icon`           | `var(--color-accent)`                 | Arrow on the collapse handle.                            |
 | `--sidebar-blur`                  | `var(--blur-glass)`                   | Backdrop blur behind the sidebar.                        |
 | `--sidebar-shadow`                | `var(--shadow-float-strong)`          | Sidebar shadow.                                          |
 | `--sidebar-radius`                | `var(--radius-surface)`               | Corner radius of the sidebar.                            |
@@ -94,27 +95,28 @@ but no component reads them.
 
 ### Tabs
 
-| Token                     | Default                             | Role                                                       |
-| ------------------------- | ----------------------------------- | ---------------------------------------------------------- |
-| `--tabs-item-bg`          | `var(--color-surface-glass-weak)`   | Tab at rest.                                               |
-| `--tabs-item-hover-bg`    | `var(--color-surface-glass)`        | Tab and breadcrumb on hover.                               |
-| `--tabs-item-active-bg`   | `var(--color-surface-glass-strong)` | Active tab.                                                |
-| `--tabs-item-text`        | `var(--color-content-secondary)`    | Tab and breadcrumb text.                                   |
-| `--tabs-item-active-text` | `var(--color-content-primary)`      | Text of the active tab and current breadcrumb.             |
-| `--tabs-content-bg`       | `var(--color-surface-glass-strong)` | Panel that holds the views. Matches the active tab.        |
-| `--tabs-border`           | `var(--color-line-on-glass)`        | Borders of the tabs and breadcrumbs.                       |
-| `--tabs-close`            | `var(--color-content-subtle)`       | Close button icon and breadcrumb separators.               |
-| `--tabs-close-hover-bg`   | `var(--state-pressed)`              | Close button background on hover or focus.                 |
-| `--tabs-close-hover`      | gray 700                            | Close button icon on hover or focus.                       |
-| `--tabs-blur`             | `var(--blur-glass)`                 | Backdrop blur behind the tabs and panel.                   |
-| `--tabs-shadow`           | `var(--shadow-float)`               | Shadow of the tabs and panel.                              |
-| `--tabs-radius`           | `var(--radius-surface)`             | Corner radius of the panel.                                |
-| `--tabs-item-radius`      | `var(--radius-control)`             | Corner radius of a tab.                                    |
-| `--tabs-height`           | `2.75rem`                           | Height of the tab strip.                                   |
-| `--tabs-item-max-width`   | `14rem`                             | Widest a tab grows.                                        |
-| `--tabs-item-min-width`   | `7rem`                              | Narrowest a tab shrinks before the strip starts to scroll. |
-| `--tabs-scroll-width`     | `1.75rem`                           | Width of the scroll buttons at each end of the strip.      |
-| `--tabs-fade-width`       | `1.5rem`                            | Width of the fade at a scrollable edge.                    |
+| Token                       | Default                             | Role                                                                                                                                                                                |
+| --------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--tabs-item-bg`            | `var(--color-surface-glass-weak)`   | Tab at rest.                                                                                                                                                                        |
+| `--tabs-item-hover-bg`      | `var(--color-surface-glass)`        | Tab and breadcrumb on hover.                                                                                                                                                        |
+| `--tabs-item-active-bg`     | `var(--color-surface-glass-strong)` | Active tab.                                                                                                                                                                         |
+| `--tabs-item-text`          | `var(--color-content-secondary)`    | Tab and breadcrumb text.                                                                                                                                                            |
+| `--tabs-item-active-text`   | `var(--color-content-primary)`      | Text of the active tab and current breadcrumb.                                                                                                                                      |
+| `--tabs-content-bg`         | `var(--color-surface-glass-strong)` | Panel that holds the views. Matches the active tab.                                                                                                                                 |
+| `--tabs-border`             | `var(--color-line-on-glass)`        | Borders of the tabs and breadcrumbs.                                                                                                                                                |
+| `--tabs-close`              | `var(--color-content-subtle)`       | Close button icon and breadcrumb separators.                                                                                                                                        |
+| `--tabs-close-hover-bg`     | `var(--state-pressed)`              | Close button background on hover or focus.                                                                                                                                          |
+| `--tabs-close-hover`        | gray 700                            | Close button icon on hover or focus.                                                                                                                                                |
+| `--tabs-item-active-border` | No border (zero width)              | Border shorthand for the active tab's top and sides. Its bottom stays open. Set it to `1px solid var(--tabs-border)`, the panel's own edge, and the tab and panel draw one outline. |
+| `--tabs-blur`               | `var(--blur-glass)`                 | Backdrop blur behind the tabs and panel.                                                                                                                                            |
+| `--tabs-shadow`             | `var(--shadow-float)`               | Shadow of the tabs and panel.                                                                                                                                                       |
+| `--tabs-radius`             | `var(--radius-surface)`             | Corner radius of the panel.                                                                                                                                                         |
+| `--tabs-item-radius`        | `var(--radius-control)`             | Corner radius of a tab.                                                                                                                                                             |
+| `--tabs-height`             | `2.75rem`                           | Height of the tab strip.                                                                                                                                                            |
+| `--tabs-item-max-width`     | `14rem`                             | Widest a tab grows.                                                                                                                                                                 |
+| `--tabs-item-min-width`     | `7rem`                              | Narrowest a tab shrinks before the strip starts to scroll.                                                                                                                          |
+| `--tabs-scroll-width`       | `1.75rem`                           | Width of the scroll buttons at each end of the strip.                                                                                                                               |
+| `--tabs-fade-width`         | `1.5rem`                            | Width of the fade at a scrollable edge.                                                                                                                                             |
 
 ### Details view
 
@@ -169,6 +171,7 @@ for example `bg-surface-glass`, `text-content-secondary`, `border-line`, `rounde
 | `--color-content-primary`, `--color-content-secondary`, `--color-content-subtle`, `--color-content-on-brand`, `--color-content-on-brand-muted`, `--color-content-on-accent`               | Text and icons.                                                                                                                                                                                                                                            |
 | `--color-line`, `--color-line-strong`, `--color-line-on-glass`, `--color-line-on-brand`, `--color-line-selected`                                                                          | Borders, dividers and rules.                                                                                                                                                                                                                               |
 | `--color-accent`, `--color-accent-strong`, `--color-accent-weak`                                                                                                                          | The rungs of the brand ramp the components use.                                                                                                                                                                                                            |
+| `--color-action-icon`                                                                                                                                                                     | Icons of ribbon buttons and their menus, through the `text-action-icon` class that is their default `color`. Defaults to `--color-primary-500`. Like `--font-display`, it is meant to be overridden.                                                       |
 | `--color-focus-ring`, `--color-focus-ring-on-brand`                                                                                                                                       | Focus ring colour, and the ring on the brand surface. Use the second for your own controls on `--color-surface-brand`.                                                                                                                                     |
 | `--color-danger`, `--color-warning`, `--color-success`, `--color-info`, each with a `-surface` variant                                                                                    | Feedback, as text and as a fill.                                                                                                                                                                                                                           |
 | `--radius-surface`, `--radius-control`, `--radius-field`, `--radius-nested`                                                                                                               | Corner radii. `nested` keeps a child's corners parallel to its parent's.                                                                                                                                                                                   |

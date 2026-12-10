@@ -10,7 +10,7 @@ import { RibbonComponent, RibbonGroupComponent } from '@zambon-dev/ui/library';
     <div class="p-4 max-w-xl">
       <lib-ribbon>
         <lib-ribbon-group label="States">
-          <framework-button color="text-primary-500" icon="fa-sync-alt" label="Processing" [loading]="true">
+          <framework-button color="text-action-icon" icon="fa-sync-alt" label="Processing" [loading]="true">
           </framework-button>
           <framework-button color="text-slate-500" icon="fa-lock" label="Disabled" [disabled]="true">
           </framework-button>

@@ -40,6 +40,9 @@
     --sidebar-accent: var(--color-content-on-brand);
     --sidebar-tree-line: var(--color-line-on-brand);
     --sidebar-focus-ring: var(--color-focus-ring-on-brand);
+    /* The arrow on the collapse handle. The accent by default, but a theme may want it apart from
+       the primary button's colour. */
+    --sidebar-toggle-icon: var(--color-accent);
 
     /* Glass */
     --sidebar-blur: var(--blur-glass);
@@ -68,6 +71,11 @@
     --tabs-close: var(--color-content-subtle);
     --tabs-close-hover-bg: var(--state-pressed);
     --tabs-close-hover: var(--color-gray-700);
+    /* A full border shorthand for the active tab's top and sides, never its bottom. Set it to the
+       panel's own edge, `1px solid var(--tabs-border)`, and the tab and panel read as one outline.
+       The default is no border: zero width, written out as exactly what the tab computes without
+       this token, so it changes nothing at all. */
+    --tabs-item-active-border: 0 solid var(--color-gray-200, currentColor);
 
     /* Glass -- softer than the sidebar's, which floats over the backdrop rather than content. */
     --tabs-blur: var(--blur-glass);

@@ -153,6 +153,10 @@
   --color-accent: var(--color-primary-600);
   --color-accent-strong: var(--color-primary-700);
   --color-accent-weak: var(--color-primary-50);
+  /* The icons of ribbon buttons and their menus. Its own name so a theme can move the icons off
+     the ramp without moving the accent. Also a utility, `text-action-icon`, because the ribbon
+     takes its icon colour as a class. */
+  --color-action-icon: var(--color-primary-500);
 
   /* Focus is its own family because it is the one state that has to survive every theme and every
      surface, and because this repo currently has two generations of it to collapse. */

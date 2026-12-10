@@ -28,8 +28,8 @@ export class ButtonConfirmComponent extends BaseButton {
 
   /** Request to run once the user confirms. Required. Subscribed to once per confirmation. */
   public readonly action: InputSignal<Observable<any>> = input.required<Observable<any>>();
-  /** Tailwind text-colour class for the ribbon button's icon. Defaults to `text-primary-500`. */
-  public readonly color: InputSignal<string> = input('text-primary-500');
+  /** Tailwind text-colour class for the ribbon button's icon. Defaults to `text-action-icon`. */
+  public readonly color: InputSignal<string> = input('text-action-icon');
   /** Font Awesome icon class of the ribbon button. Defaults to `''` (no icon). */
   public readonly icon: InputSignal<string> = input('');
   /** Translation key of the ribbon button's label. Defaults to `''`. */

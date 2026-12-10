@@ -14,8 +14,8 @@ import { BaseButton } from '../base-button';
 })
 export class ButtonComponent extends BaseButton {
   //#region ViewChilds, Inputs, Outputs
-  /** Tailwind text-colour class for the icon. Defaults to `text-primary-500`. */
-  public readonly color: InputSignal<string> = input('text-primary-500');
+  /** Tailwind text-colour class for the icon. Defaults to `text-action-icon`. */
+  public readonly color: InputSignal<string> = input('text-action-icon');
   /** Font Awesome icon class, such as `fa-plus`. No icon when unset. */
   public readonly icon: InputSignal<string | undefined> = input<string>();
   /** Translation key of the button's label. Defaults to `''`. */

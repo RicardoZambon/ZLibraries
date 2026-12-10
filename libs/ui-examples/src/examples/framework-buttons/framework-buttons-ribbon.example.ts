@@ -105,7 +105,7 @@ class RecordDataProvider extends DataProviderService<RecordRow> {
     <div class="p-4 max-w-6xl">
       <lib-ribbon>
         <lib-ribbon-group label="Record">
-          <framework-button color="text-primary-500" icon="fa-play" label="Run action"></framework-button>
+          <framework-button color="text-action-icon" icon="fa-play" label="Run action"></framework-button>
           <framework-button-new></framework-button-new>
           <framework-button-open-record></framework-button-open-record>
           <framework-button-edit></framework-button-edit>

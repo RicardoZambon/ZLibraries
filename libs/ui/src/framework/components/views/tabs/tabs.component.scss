@@ -161,6 +161,11 @@
         color: var(--tabs-item-active-text);
         backdrop-filter: blur(var(--tabs-blur));
         -webkit-backdrop-filter: blur(var(--tabs-blur));
+        /* Top and sides only: the panel has no top edge, so the tab's sides run straight into the
+           panel's and the bottom stays open onto it. */
+        border-top: var(--tabs-item-active-border);
+        border-left: var(--tabs-item-active-border);
+        border-right: var(--tabs-item-active-border);
       }
 
       .tab-close {

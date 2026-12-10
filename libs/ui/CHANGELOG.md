@@ -28,9 +28,17 @@ packages are listed under [Package history](#package-history) at the end.
   - `--popover-surface`: the background of menus and floating lists.
   - `--font-display`, a core token that defaults to `--font-sans`: the typeface of buttons, ribbon
     buttons, tabs, sidebar menu rows, the details view title and the modal title.
+  - `--tabs-item-active-border`: a border on the active tab's top and sides. Set it to the panel's
+    edge, `1px solid var(--tabs-border)`, for one outline around tab and panel.
+  - `--color-action-icon`, with the utility `text-action-icon`: the icons of ribbon buttons and
+    their menus. It defaults to `--color-primary-500`.
+  - `--sidebar-toggle-icon`: the arrow on the sidebar's collapse handle.
 
 ### Changed
 
+- The default `color` of `lib-ribbon-button`, `framework-button` and `framework-button-confirm` is
+  now `text-action-icon` instead of `text-primary-500`. Both draw the same colour unless a theme
+  sets `--color-action-icon`. A `color` you pass yourself is unchanged.
 - Sidebar menu rows show a 2px focus ring in the sidebar text colour, drawn inside the row. They
   used the browser's default outline before.
 - The modal close icon follows the text colour instead of fixed black. In the light theme it is a

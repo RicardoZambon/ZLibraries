@@ -70,7 +70,7 @@
     @apply flex items-center justify-center h-7 w-7 rounded-full shrink-0 cursor-pointer z-20;
     @apply shadow-md ring-1 transition-colors;
     background-color: var(--color-surface-solid);
-    color: var(--color-accent);
+    color: var(--sidebar-toggle-icon);
     // The strong line, not the ordinary one. This handle straddles the sidebar's edge, so most of
     // it sits on the app backdrop -- and a white disc on a near-white backdrop is only as visible
     // as its edge. A hairline the colour of a divider left it looking like nothing was there.
