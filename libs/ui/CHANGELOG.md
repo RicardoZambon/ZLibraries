@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.15.0] - 2026-12-10
+
+### Added
+
 - Theme tokens for spots no token reached before. Each default keeps the current look. See the
   design tokens guide.
   - `--group-container-title-font-weight` and `--group-container-title-text-transform`: the title
@@ -53,17 +67,11 @@ packages are listed under [Package history](#package-history) at the end.
   `body`. An application that sets its font only on `body` must set `--font-sans` or
   `--font-display` for those elements to follow it.
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - In the dark theme, text fields showed light text on a white background, most visibly in a modal.
   Fields now use the theme's surface and text colours. In the light theme, their text moves from
   black to the primary text colour.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.14.0] - 2026-12-06
 
@@ -3047,7 +3055,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.14.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.15.0...HEAD
+[1.15.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.15.0
 [1.14.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.14.0
 [1.13.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.2
 [1.13.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.13.1
