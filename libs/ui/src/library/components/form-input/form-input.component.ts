@@ -73,6 +73,11 @@ export class FormInputComponent extends BaseComponent implements AfterContentIni
   public readonly autofocus: InputSignal<boolean> = input(false);
   /** Name of the control in the surrounding form group to edit. Leave empty to show `fixedValue` instead. */
   public readonly controlName: InputSignal<string> = input('');
+  /**
+   * Space-separated `id`s of the elements that describe the field, such as an error message or a
+   * help text. The input carries them as `aria-describedby`. None by default.
+   */
+  public readonly describedBy: InputSignal<string | undefined> = input<string>();
   /** Control whose value is shown in read-only mode instead of `controlName`'s, for example a display name next to an ID. */
   public readonly disabledControlName: InputSignal<string | undefined> = input<string>();
   /** Styles a read-only input like a disabled one. Defaults to `true`. */
@@ -194,13 +199,14 @@ export class FormInputComponent extends BaseComponent implements AfterContentIni
   });
 
   /**
-   * Whether the input shows its error style. A control bound on this tag counts once it is invalid
-   * and touched, as `ng-invalid.ng-touched` does for a field inside a form group.
+   * Whether the input shows its error style, and tells assistive technology it is invalid. The
+   * control counts once it is invalid and touched, as `ng-invalid.ng-touched` does for the style.
    */
   protected readonly shownInvalid: Signal<boolean> = computed(() => {
     this.hostChanged();
-    const host: AbstractControl | null | undefined = this.bridge?.host;
-    return this.invalid() || (!!host && host.invalid && host.touched);
+    this.formChanged();
+    const control: AbstractControl | null | undefined = this.bridge ? this.bridge.host : this.formControl;
+    return this.invalid() || (!!control && control.invalid && control.touched);
   });
 
   /** The read-only face's text, in the application's language. */

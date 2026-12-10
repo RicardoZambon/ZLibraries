@@ -11,6 +11,7 @@
     class="number-field"
     type="text"
     autocomplete="off"
+    [attr.aria-describedby]="describedBy() || null"
     [attr.aria-invalid]="isFieldInvalid() ? 'true' : null"
     [attr.aria-label]="ariaLabel() ?? null"
     [attr.id]="inputId() ?? null"

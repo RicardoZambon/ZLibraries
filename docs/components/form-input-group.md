@@ -99,8 +99,12 @@ The label is a `<label>` element linked to the input: a click on it focuses the 
 readers announce it. The group generates the shared id. Set `inputId` to choose it. A custom
 `template` must put that id on its own input, or the label names nothing.
 
-The validation messages are not linked to the input. Add `aria-describedby` where the message
-matters.
+Once a field is touched and invalid, its input gets `aria-invalid="true"`. While a validation
+message shows, the input names it in `aria-describedby`, so a screen reader reads the message when
+focus reaches the field. This works in a form view and with the control on the tag.
+
+To link a help text of your own, pass its `id` in `describedBy`. The input lists it first, then
+the message while that shows.
 
 ## Theming
 

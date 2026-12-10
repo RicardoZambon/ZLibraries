@@ -120,6 +120,15 @@ input[type='checkbox'].form-input.switch {
     transition: flex-grow 0.15s ease-in-out;
   }
 
+  /* The field's focus ring, from the focus tokens. The forms plugin drew its own, behind a white gap
+     that ignored the tokens and glared in the dark theme. An outline, so the offset token applies, plus
+     a clear 2px gap: flush, the ring merged into a checked switch, whose fill can be the ring's colour. */
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: calc(var(--focus-ring-offset) + 2px);
+    box-shadow: none;
+  }
+
   &:focus-visible:before {
     background-color: var(--color-accent);
   }

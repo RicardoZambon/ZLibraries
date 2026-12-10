@@ -74,6 +74,11 @@ export class FormInputGroupComponent extends BaseComponent implements AfterConte
    * messages. Required unless `[formControl]`, `formControlName` or `[(ngModel)]` sits on this tag.
    */
   public readonly controlName: InputSignal<string> = input('');
+  /**
+   * Space-separated `id`s of elements outside the field that describe it, such as a help text. The
+   * input carries them as `aria-describedby`, ahead of the error message while that shows. None by default.
+   */
+  public readonly describedBy: InputSignal<string | undefined> = input<string>();
   /** Value passed to the inner `lib-form-input` as its `fixedValue`. */
   public readonly fixedValue: InputSignal<any> = input<any>();
   /** Display format passed to the inner `lib-form-input`: a date pattern or a number digits string. */
@@ -170,6 +175,26 @@ export class FormInputGroupComponent extends BaseComponent implements AfterConte
     this.controlChanged();
     return this.formControl?.touched ?? false;
   });
+
+  /** Whether an error message shows under the field: the control is touched, invalid, and one of its errors has a message. */
+  protected readonly messageShown: Signal<boolean> = computed(
+    () =>
+      this.isTouched() &&
+      this.isInvalid() &&
+      Object.keys(this.errors() ?? {}).some((errorKey: string) => this.hasValidation(errorKey)),
+  );
+
+  /** `id` of the error message, so the input can name it in `aria-describedby`. */
+  protected readonly messageId: Signal<string> = computed(() => `${this.resolvedInputId()}-errors`);
+
+  /**
+   * What the input's `aria-describedby` lists: the app's own `describedBy`, then the error message
+   * while it shows. A screen reader then reads the message when focus reaches the field.
+   */
+  protected readonly fieldDescribedBy: Signal<string | undefined> = computed(
+    () =>
+      [this.describedBy(), this.messageShown() ? this.messageId() : undefined].filter(Boolean).join(' ') || undefined,
+  );
 
   protected get formControl(): FormControl<any> | null {
     if (this.bridge) {
