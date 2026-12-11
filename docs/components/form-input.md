@@ -92,6 +92,14 @@ twice for events that bubble.
 The field renders no label. Wrap it in a `<label>`, as above, or use `lib-form-input-group`. The
 read-only text is a plain `<span>`, so it reads as text, not as a form control.
 
+A touched, invalid control sets `aria-invalid="true"` on the input. `describedBy` takes the `id`s
+of the elements that describe the field, such as your error message or help text, and the input
+carries them as `aria-describedby`. `lib-form-input-group` sets it to its own message.
+
+The switch shows the fields' focus ring when it gets keyboard focus. The ring follows
+`--focus-ring-width`, `--focus-ring-offset` and `--color-focus-ring`, with a 2px gap so it stays
+visible around a checked switch.
+
 ## Theming
 
 The field has no component tokens. Inputs read `--color-line-strong`, `--radius-field` and

@@ -90,6 +90,8 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
   public readonly max: InputSignal<Date | string | null | undefined> = input<Date | string | null>();
   /** Lets the user see and focus the value but not change it. Defaults to `false`. */
   public readonly readOnly: InputSignal<boolean> = input(false);
+  /** Space-separated `id`s of the elements that describe the field, set as `aria-describedby` on the date and time fields. None by default. */
+  public readonly describedBy: InputSignal<string | undefined> = input<string>();
   /** Shows the field as invalid, for example when the form was touched. Defaults to `false`. */
   public readonly invalid: InputSignal<boolean> = input(false);
   /** Accessible name of the date text field, when no visible label names it. Defaults to none. */

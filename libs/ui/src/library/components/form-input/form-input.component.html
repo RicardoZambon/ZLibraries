@@ -3,6 +3,8 @@
     @case ('textarea') {
       @if (bridge) {
         <textarea
+          [attr.aria-describedby]="describedBy() || null"
+          [attr.aria-invalid]="shownInvalid() ? 'true' : null"
           [attr.id]="inputId() ?? null"
           [attr.maxLength]="maxLength() ?? null"
           [attr.rows]="rows()"
@@ -14,6 +16,8 @@
         ></textarea>
       } @else {
         <textarea
+          [attr.aria-describedby]="describedBy() || null"
+          [attr.aria-invalid]="shownInvalid() ? 'true' : null"
           [attr.id]="inputId() ?? null"
           [attr.maxLength]="maxLength() ?? null"
           [attr.rows]="rows()"
@@ -28,6 +32,8 @@
     @case ('checkbox') {
       @if (bridge) {
         <input
+          [attr.aria-describedby]="describedBy() || null"
+          [attr.aria-invalid]="shownInvalid() ? 'true' : null"
           [attr.id]="inputId() ?? null"
           class="switch"
           type="checkbox"
@@ -39,6 +45,8 @@
         />
       } @else if (isFormControl) {
         <input
+          [attr.aria-describedby]="describedBy() || null"
+          [attr.aria-invalid]="shownInvalid() ? 'true' : null"
           [attr.id]="inputId() ?? null"
           class="switch"
           type="checkbox"
@@ -50,6 +58,8 @@
         />
       } @else {
         <input
+          [attr.aria-describedby]="describedBy() || null"
+          [attr.aria-invalid]="shownInvalid() ? 'true' : null"
           [attr.id]="inputId() ?? null"
           class="switch"
           type="checkbox"
@@ -71,6 +81,7 @@
       @if (bridge) {
         <lib-number-input
           [decimals]="numberDigits().maxFractionDigits"
+          [describedBy]="describedBy()"
           [formControl]="bridge.control"
           [inputId]="inputId()"
           [invalid]="shownInvalid()"
@@ -85,6 +96,7 @@
       } @else if (isFormControl) {
         <lib-number-input
           [decimals]="numberDigits().maxFractionDigits"
+          [describedBy]="describedBy()"
           [formControlName]="controlName()"
           [inputId]="inputId()"
           [invalid]="shownInvalid()"
@@ -104,6 +116,7 @@
       @if (bridge) {
         <lib-date-input
           mode="date"
+          [describedBy]="describedBy()"
           [formControl]="bridge.control"
           [inputId]="inputId()"
           [invalid]="shownInvalid()"
@@ -115,6 +128,7 @@
       } @else if (isFormControl) {
         <lib-date-input
           mode="date"
+          [describedBy]="describedBy()"
           [formControlName]="controlName()"
           [inputId]="inputId()"
           [invalid]="shownInvalid()"
@@ -131,6 +145,7 @@
       @if (bridge) {
         <lib-date-input
           mode="datetime"
+          [describedBy]="describedBy()"
           [formControl]="bridge.control"
           [inputId]="inputId()"
           [invalid]="shownInvalid()"
@@ -142,6 +157,7 @@
       } @else if (isFormControl) {
         <lib-date-input
           mode="datetime"
+          [describedBy]="describedBy()"
           [formControlName]="controlName()"
           [inputId]="inputId()"
           [invalid]="shownInvalid()"
@@ -157,6 +173,8 @@
     @default {
       @if (bridge) {
         <input
+          [attr.aria-describedby]="describedBy() || null"
+          [attr.aria-invalid]="shownInvalid() ? 'true' : null"
           [attr.id]="inputId() ?? null"
           [attr.maxLength]="maxLength() ?? null"
           [attr.min]="minAttributeValue"
@@ -172,6 +190,8 @@
         />
       } @else if (isFormControl) {
         <input
+          [attr.aria-describedby]="describedBy() || null"
+          [attr.aria-invalid]="shownInvalid() ? 'true' : null"
           [attr.id]="inputId() ?? null"
           [attr.maxLength]="maxLength() ?? null"
           [attr.min]="minAttributeValue"
@@ -187,6 +207,8 @@
         />
       } @else {
         <input
+          [attr.aria-describedby]="describedBy() || null"
+          [attr.aria-invalid]="shownInvalid() ? 'true' : null"
           [attr.id]="inputId() ?? null"
           type="text"
           [attr.maxLength]="maxLength() ?? null"
@@ -238,6 +260,7 @@
 <ng-template #fixedTextbox>
   <input
     type="text"
+    [attr.aria-describedby]="describedBy() || null"
     [attr.readonly]="true"
     [class.invalid]="shownInvalid()"
     [class.readonly-as-disabled]="displayReadOnlyAsDisabled()"

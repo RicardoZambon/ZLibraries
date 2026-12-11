@@ -107,6 +107,8 @@ The arrow keys stay within `min` and `max`, and round to `decimals`.
 - The field renders no visible label. Wrap it in a `<label>` or set `ariaLabel`.
 - It is a text input with `inputmode`, so phones show a numeric keyboard. It has no spin buttons.
 - Typed text that is not a number sets `aria-invalid`.
+- `describedBy` takes the `id`s of elements that describe the field. The input carries them as
+  `aria-describedby`.
 - The prefix and suffix are hidden from screen readers. When the unit matters, put it in the label,
   such as "Weight (kg)".
 

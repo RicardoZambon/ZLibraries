@@ -8,7 +8,7 @@
   } @else {
     <ng-container *ngTemplateOutlet="template() ?? defaultTemplate"> </ng-container>
     @if (isTouched()) {
-      <div class="validations" [class.show]="isInvalid()">
+      <div class="validations" [attr.id]="messageId()" [class.show]="isInvalid()">
         @for (error of errors() | keyvalue; track error) {
           @if (hasValidation(error.key)) {
             <span>{{ validations()[error.key] | translate }}</span>
@@ -22,6 +22,7 @@
         <lib-form-input
           #formInput
           [autofocus]="autofocus()"
+          [describedBy]="fieldDescribedBy()"
           [fixedValue]="fixedValue()"
           [format]="format()"
           [formControl]="bridge.control"
@@ -42,6 +43,7 @@
         <lib-form-input
           #formInput
           [autofocus]="autofocus()"
+          [describedBy]="fieldDescribedBy()"
           [controlName]="controlName()"
           [fixedValue]="fixedValue()"
           [format]="format()"

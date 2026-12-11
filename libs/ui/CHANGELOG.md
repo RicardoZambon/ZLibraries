@@ -17,6 +17,10 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `describedBy` on `lib-form-input-group`, `lib-form-input`, `lib-number-input` and
+  `lib-date-input`: the `id`s of elements that describe the field, such as a help text. The input
+  carries them as `aria-describedby`.
+
 ### Changed
 
 ### Deprecated
@@ -24,6 +28,15 @@ packages are listed under [Package history](#package-history) at the end.
 ### Removed
 
 ### Fixed
+
+- A screen reader now reads a field's validation message. A touched, invalid field sets
+  `aria-invalid="true"` on its input. While `lib-form-input-group` shows a message, the input names
+  it in `aria-describedby`, after your own `describedBy`. This works in a form view and with the
+  control on the tag.
+- The switch shows the fields' focus ring on keyboard focus, from `--focus-ring-width`,
+  `--focus-ring-offset` and `--color-focus-ring`, with a 2px clear gap so the ring stays visible
+  around a checked switch. A mouse click shows no ring. Before, it showed the forms plugin's ring
+  behind a white gap on any focus, which ignored the focus tokens and glared in the dark theme.
 
 ### ⚠ Breaking Changes / Migration
 

@@ -127,6 +127,8 @@ Closing the calendar returns focus to the date field.
   its name is the placeholder, such as "dia/mês/ano".
 - The date field is a combobox: `role="combobox"`, `aria-haspopup="grid"` and `aria-expanded`. Typed text that is not a date sets
   `aria-invalid`.
+- `describedBy` takes the `id`s of elements that describe the field. The date and time boxes
+  carry them as `aria-describedby`.
 - The calendar is a `role="grid"` table. Each day is a button named with the full date, such as
   "Saturday, December 5, 2026". Today has `aria-current="date"`; the chosen day has
   `aria-selected`.

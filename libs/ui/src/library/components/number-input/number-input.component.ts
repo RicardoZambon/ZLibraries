@@ -93,6 +93,8 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
   public readonly currency: InputSignal<string | undefined> = input<string>();
   /** Lets the user see and focus the value but not change it. Defaults to `false`. */
   public readonly readOnly: InputSignal<boolean> = input(false);
+  /** Space-separated `id`s of the elements that describe the field, set as `aria-describedby` on the field. None by default. */
+  public readonly describedBy: InputSignal<string | undefined> = input<string>();
   /** Shows the field as invalid, for example when the form was touched. Defaults to `false`. */
   public readonly invalid: InputSignal<boolean> = input(false);
   /** Accessible name of the field, when no visible label names it. Defaults to none. */
