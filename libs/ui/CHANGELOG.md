@@ -17,15 +17,23 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `describedBy` on `lib-form-input-group`, `lib-form-input`, `lib-number-input` and
-  `lib-date-input`: the `id`s of elements that describe the field, such as a help text. The input
-  carries them as `aria-describedby`.
-
 ### Changed
 
 ### Deprecated
 
 ### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.16.1] - 2026-12-11
+
+### Added
+
+- `describedBy` on `lib-form-input-group`, `lib-form-input`, `lib-number-input` and
+  `lib-date-input`: the `id`s of elements that describe the field, such as a help text. The input
+  carries them as `aria-describedby`.
 
 ### Fixed
 
@@ -37,8 +45,6 @@ packages are listed under [Package history](#package-history) at the end.
   `--focus-ring-offset` and `--color-focus-ring`, with a 2px clear gap so the ring stays visible
   around a checked switch. A mouse click shows no ring. Before, it showed the forms plugin's ring
   behind a white gap on any focus, which ignored the focus tokens and glared in the dark theme.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.16.0] - 2026-12-10
 
@@ -3080,7 +3086,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.16.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.16.1...HEAD
+[1.16.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.16.1
 [1.16.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.16.0
 [1.15.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.15.0
 [1.14.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.14.0
