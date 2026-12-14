@@ -1,7 +1,9 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { ButtonComponent } from '@zambon-dev/ui/library';
+import { ButtonFullWidthExample } from '../../examples/button/button-full-width.example';
 import { ButtonIconOnlyExample } from '../../examples/button/button-icon-only.example';
 import { ButtonIntentsExample } from '../../examples/button/button-intents.example';
+import { ButtonMenuTriggerExample } from '../../examples/button/button-menu-trigger.example';
 import { ButtonOverviewExample } from '../../examples/button/button-overview.example';
 import { ButtonStatesExample } from '../../examples/button/button-states.example';
 
@@ -9,7 +11,14 @@ const meta: Meta<ButtonComponent> = {
   component: ButtonComponent,
   decorators: [
     moduleMetadata({
-      imports: [ButtonIconOnlyExample, ButtonIntentsExample, ButtonOverviewExample, ButtonStatesExample],
+      imports: [
+        ButtonFullWidthExample,
+        ButtonIconOnlyExample,
+        ButtonIntentsExample,
+        ButtonMenuTriggerExample,
+        ButtonOverviewExample,
+        ButtonStatesExample,
+      ],
     }),
   ],
   title: 'Buttons/Button',
@@ -37,4 +46,17 @@ export const States: Story = {
 /** With no text the label collapses, so an icon-only button stays square and centred. */
 export const IconOnly: Story = {
   render: () => ({ template: `<example-button-icon-only></example-button-icon-only>` }),
+};
+
+/** `fullWidth` stretches the button across its container, as on a narrow form. */
+export const FullWidth: Story = {
+  render: () => ({ template: `<example-button-full-width></example-button-full-width>` }),
+};
+
+/**
+ * A button that opens a menu. `ariaHasPopup` and `ariaExpanded` describe the menu to a screen reader,
+ * and `focus()` returns focus to the button when the menu closes.
+ */
+export const MenuTrigger: Story = {
+  render: () => ({ template: `<example-button-menu-trigger></example-button-menu-trigger>` }),
 };

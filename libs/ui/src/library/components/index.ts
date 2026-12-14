@@ -1,6 +1,6 @@
 export * from './badge/badge.component';
 export { BaseComponent } from './base.component';
-export { ButtonComponent, type ButtonIntent } from './button/button.component';
+export { ButtonComponent, type ButtonHasPopup, type ButtonIntent } from './button/button.component';
 export { CalendarComponent } from './calendar/calendar.component';
 export { CatalogSelectComponent } from './catalog-select/catalog-select.component';
 export { DataGridComponent } from './data-grid/data-grid.component';

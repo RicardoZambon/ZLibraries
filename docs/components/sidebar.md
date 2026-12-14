@@ -112,7 +112,8 @@ in that case. A failed submenu load marks only that menu.
 - Each menu row has `role="button"`, is in the Tab order and works with Enter and Space. The
   selected row carries `aria-current`.
 - Escape closes a sidebar held open on a small screen.
-- The collapse button is named "Toggle navigation", in English.
+- The collapse button is named "Toggle navigation". The library ships no translations: set
+  `toggleLabel` to give it a name in the user's language.
 - Parent rows do not report whether they are open (`aria-expanded`).
 
 ## Theming

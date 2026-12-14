@@ -87,4 +87,48 @@ describe('ButtonComponent', () => {
 
     expect(button().type).toBe('submit');
   });
+
+  describe('as a menu trigger', () => {
+    it('renders no aria-expanded or aria-haspopup by default, since most buttons open nothing', () => {
+      expect(button().hasAttribute('aria-expanded')).toBe(false);
+      expect(button().hasAttribute('aria-haspopup')).toBe(false);
+    });
+
+    it('puts aria-expanded on the native button, closed as well as open', async () => {
+      fixture.componentRef.setInput('ariaExpanded', false);
+      await fixture.whenStable();
+      expect(button().getAttribute('aria-expanded')).toBe('false');
+
+      fixture.componentRef.setInput('ariaExpanded', true);
+      await fixture.whenStable();
+      expect(button().getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('puts aria-haspopup on the native button', async () => {
+      fixture.componentRef.setInput('ariaHasPopup', 'menu');
+      await fixture.whenStable();
+
+      expect(button().getAttribute('aria-haspopup')).toBe('menu');
+    });
+
+    it('focuses the native button through focus(), so a consumer need not reach into the DOM', () => {
+      document.body.appendChild(fixture.nativeElement);
+
+      component.focus();
+
+      expect(document.activeElement).toBe(button());
+      fixture.nativeElement.remove();
+    });
+  });
+
+  describe('full width', () => {
+    it('marks the host so the stylesheet can stretch it, and only when asked', async () => {
+      expect(fixture.nativeElement.classList).not.toContain('is-full-width');
+
+      fixture.componentRef.setInput('fullWidth', true);
+      await fixture.whenStable();
+
+      expect(fixture.nativeElement.classList).toContain('is-full-width');
+    });
+  });
 });

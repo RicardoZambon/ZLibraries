@@ -17,6 +17,14 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `fullWidth` on `lib-button`: the button stretches across its container. Before, only the
+  element around the button could be widened; the visible button kept the width of its label.
+- `ariaExpanded` and `ariaHasPopup` on `lib-button`, for a button that opens a menu or a panel.
+  They set `aria-expanded` and `aria-haspopup` on the native button.
+- `focus()` on `lib-button`: moves focus to the native button, for example when a menu closes.
+- `toggleLabel` on `lib-sidebar`: the accessible name of the collapse button, so it can be
+  translated. It defaults to "Toggle navigation", as before.
+
 ### Changed
 
 ### Deprecated

@@ -48,6 +48,20 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     load: () => import('./examples/button/button-icon-only.example').then((m) => m.ButtonIconOnlyExample),
     files: [file('button/button-icon-only.example.ts')],
   },
+  {
+    id: 'button-full-width',
+    title: 'Full width',
+    description: 'With fullWidth the button stretches across its container.',
+    load: () => import('./examples/button/button-full-width.example').then((m) => m.ButtonFullWidthExample),
+    files: [file('button/button-full-width.example.ts')],
+  },
+  {
+    id: 'button-menu-trigger',
+    title: 'Menu trigger',
+    description: 'A button that opens a menu, with aria-haspopup, aria-expanded and focus() on close.',
+    load: () => import('./examples/button/button-menu-trigger.example').then((m) => m.ButtonMenuTriggerExample),
+    files: [file('button/button-menu-trigger.example.ts')],
+  },
 
   // Badge
   {

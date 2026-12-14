@@ -4,6 +4,8 @@ import {
   computed,
   HostListener,
   inject,
+  input,
+  InputSignal,
   OnInit,
   Signal,
   signal,
@@ -32,6 +34,11 @@ import { SidebarItemComponent } from '../sidebar-item/sidebar-item.component';
 })
 export class SidebarComponent extends BaseComponent implements AfterViewInit, OnInit {
   //#region ViewChilds, Inputs, Outputs
+  /**
+   * The accessible name of the collapse button. The library ships no translations, so pass the
+   * text in the user's language. Defaults to `Toggle navigation`.
+   */
+  public readonly toggleLabel: InputSignal<string> = input('Toggle navigation');
   //#endregion
 
   //#region Host listeners
