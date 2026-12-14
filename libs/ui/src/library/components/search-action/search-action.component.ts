@@ -82,6 +82,19 @@ interface ParsedShortcut {
 
 let nextId = 0;
 
+/** The slots whose content joins the field's Tab order. */
+const SLOT_SELECTORS: string[] = ['.lib-search-action-empty', '.lib-search-action-footer'];
+
+/** What the browser itself would put in the Tab order. */
+const FOCUSABLE: string[] = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+];
+
 /** Popup positions under the field: aligned to its start, then to its end, then above it. */
 const INLINE_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
@@ -406,7 +419,16 @@ export class SearchActionComponent {
       input.focus();
       input.select();
     } else {
-      afterNextRender(() => this.inputElement()?.focus(), { injector: this.injector });
+      // The icon button opens a popover or the sheet, which renders the field afterwards. The text is
+      // selected there too, so typing replaces the last query rather than adding to it.
+      afterNextRender(
+        () => {
+          const rendered: HTMLInputElement | null = this.inputElement();
+          rendered?.focus();
+          rendered?.select();
+        },
+        { injector: this.injector },
+      );
     }
   }
 
@@ -455,6 +477,26 @@ export class SearchActionComponent {
       event.preventDefault();
       event.stopPropagation();
       this.close(true);
+    }
+  }
+
+  /**
+   * Tab and Shift+Tab move through the focusable content of the empty-state and footer slots and
+   * then back to the field. Esc there returns to the field and keeps the text.
+   */
+  protected onPanelKeydown(event: KeyboardEvent): void {
+    const slots: HTMLElement[] = this.slotFocusables();
+    const index: number = slots.indexOf(event.target as HTMLElement);
+    if (index === -1) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.inputElement()?.focus();
+    } else if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      (slots[index + (event.shiftKey ? -1 : 1)] ?? this.inputElement())?.focus();
     }
   }
 
@@ -515,6 +557,14 @@ export class SearchActionComponent {
         if (target >= 0) {
           event.preventDefault();
           this.setActive(target);
+          return;
+        }
+        // Past the last group, Tab moves into the empty-state and footer slots. The panel renders
+        // outside the page flow, so the browser's own Tab order would skip them.
+        const first: HTMLElement | undefined = event.shiftKey ? undefined : this.slotFocusables()[0];
+        if (first) {
+          event.preventDefault();
+          first.focus();
         }
         return;
       }
@@ -693,6 +743,19 @@ export class SearchActionComponent {
       this.lastEmitted = key;
       this.queryChange.emit(query);
     }
+  }
+
+  /** The focusable elements an app placed in the empty-state and footer slots, in page order. */
+  private slotFocusables(): HTMLElement[] {
+    const surface: HTMLElement | null =
+      typeof document !== 'undefined' ? document.getElementById(this.surfaceId) : null;
+    if (!surface) {
+      return [];
+    }
+    const selector: string = SLOT_SELECTORS.flatMap((slot: string) =>
+      FOCUSABLE.map((focusable: string) => slot + ' ' + focusable),
+    ).join(', ');
+    return Array.from(surface.querySelectorAll<HTMLElement>(selector));
   }
 
   private inputElement(): HTMLInputElement | null {

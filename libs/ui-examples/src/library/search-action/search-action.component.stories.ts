@@ -220,3 +220,37 @@ export const KeyboardFocusSheetDark: Story = {
     await expect(trigger).not.toHaveFocus();
   },
 };
+
+/**
+ * A button in the no-results slot joins the field's Tab order: Tab from the field reaches it, and Esc
+ * returns to the field with the text kept. The play function walks it.
+ */
+export const SlotKeyboard: Story = {
+  render: CustomTemplates.render,
+  name: 'Keyboard in the slots',
+  play: async () => {
+    await typeQuery('xqzt');
+    await userEvent.tab();
+    const button = document.querySelector('.lib-search-action-empty button');
+    await expect(button).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await expect(field()).toHaveFocus();
+    await expect(field().value).toBe('xqzt');
+  },
+};
+
+/** Opened again, the sheet selects the earlier text, so typing replaces it. */
+export const SheetReopen: Story = {
+  render: Sheet.render,
+  name: 'Sheet reopened',
+  play: async ({ canvasElement }) => {
+    await openFromButton(canvasElement);
+    await typeQuery('harb');
+    document.querySelector<HTMLButtonElement>('.lib-search-action-back')?.click();
+    await settle();
+    await openFromButton(canvasElement);
+    const input = field();
+    await expect(input).toHaveFocus();
+    await expect([input.selectionStart, input.selectionEnd]).toEqual([0, 4]);
+  },
+};

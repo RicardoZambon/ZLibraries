@@ -489,6 +489,110 @@ describe('SearchActionComponent', () => {
   });
 });
 
+@Component({
+  imports: [SearchActionComponent],
+  template: `
+    <lib-search-action [groups]="groups()" [debounce]="0" [compactBelow]="0" [sheetBelow]="0">
+      <div searchActionEmpty><button type="button" class="empty-action">Search everywhere</button></div>
+      <div searchActionFooter>
+        <button type="button" class="footer-first">Help</button>
+        <a href="#settings" class="footer-second">Settings</a>
+      </div>
+    </lib-search-action>
+  `,
+})
+class SlotHostComponent {
+  public readonly groups: WritableSignal<SearchActionGroup[]> = signal([GROUPS[0]]);
+}
+
+describe('SearchActionComponent slot keyboard', () => {
+  let fixture: ComponentFixture<SlotHostComponent>;
+
+  const input = (): HTMLInputElement => document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+  const byClass = (name: string): HTMLElement => document.querySelector<HTMLElement>(`.${name}`)!;
+  const key = async (keyName: string, init: KeyboardEventInit = {}): Promise<KeyboardEvent> => {
+    const event: KeyboardEvent = new KeyboardEvent('keydown', {
+      key: keyName,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    (document.activeElement ?? document.body).dispatchEvent(event);
+    await fixture.whenStable();
+    return event;
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [SlotHostComponent] }).compileComponents();
+    fixture = TestBed.createComponent(SlotHostComponent);
+    await fixture.whenStable();
+    input().focus();
+    await fixture.whenStable();
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it('tabs from the field into the footer slot, through it, and back to the field', async () => {
+    expect((await key('Tab')).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(byClass('footer-first'));
+
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('footer-second'));
+
+    await key('Tab');
+    expect(document.activeElement).toBe(input());
+    expect(input().getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('goes back with Shift+Tab, from the first slot element to the field', async () => {
+    await key('Tab');
+    await key('Tab');
+    await key('Tab', { shiftKey: true });
+    expect(document.activeElement).toBe(byClass('footer-first'));
+
+    await key('Tab', { shiftKey: true });
+    expect(document.activeElement).toBe(input());
+  });
+
+  it('still lets Shift+Tab from the field leave, as before', async () => {
+    expect((await key('Tab', { shiftKey: true })).defaultPrevented).toBe(false);
+  });
+
+  it('returns to the field on Esc and keeps the text', async () => {
+    input().value = 'harb';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('footer-first'));
+
+    const escape: KeyboardEvent = await key('Escape');
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(input());
+    expect(input().value).toBe('harb');
+    expect(input().getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('reaches a button in the empty-state slot when nothing matches', async () => {
+    fixture.componentInstance.groups.set([]);
+    input().value = 'xqzt';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('empty-action'));
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('footer-first'));
+  });
+
+  it('closes when focus leaves the slot for the page', async () => {
+    await key('Tab');
+    byClass('footer-first').dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+    await fixture.whenStable();
+
+    expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
 describe('SearchActionComponent on narrow screens', () => {
   let width: number;
 
@@ -571,6 +675,30 @@ describe('SearchActionComponent on narrow screens', () => {
     await fixture.whenStable();
 
     expect(document.activeElement).toBe(trigger);
+    fixture.destroy();
+  });
+
+  it('selects the earlier text when the sheet opens again, so typing replaces it', async () => {
+    width = 375;
+    const fixture: ComponentFixture<HostComponent> = await render();
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('.lib-search-action-trigger');
+    trigger.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const first: HTMLInputElement = document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    first.value = 'harb';
+    first.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    document.querySelector<HTMLButtonElement>('.lib-search-action-back')!.click();
+    await fixture.whenStable();
+
+    trigger.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const reopened: HTMLInputElement = document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    expect(document.activeElement).toBe(reopened);
+    expect(reopened.value).toBe('harb');
+    expect([reopened.selectionStart, reopened.selectionEnd]).toEqual([0, 4]);
     fixture.destroy();
   });
 

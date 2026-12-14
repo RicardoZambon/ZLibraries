@@ -138,7 +138,15 @@
 </ng-template>
 
 <ng-template #panel>
-  <div class="lib-search-action-panel" [class.is-sheet]="mode() === 'sheet'">
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus --
+  The panel is not focusable itself: it hears the keys of the buttons and links an app puts in the
+  slots, which the browser's Tab order skips because the panel renders outside the page flow. -->
+  <div
+    class="lib-search-action-panel"
+    [class.is-sheet]="mode() === 'sheet'"
+    (keydown)="onPanelKeydown($event)"
+    (focusout)="onFocusOut($event)"
+  >
     @if (scopes().length > 0) {
       <div class="lib-search-action-scopes" role="group" [attr.aria-label]="text().scopes">
         <button

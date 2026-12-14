@@ -35,6 +35,12 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- Buttons and links an app puts in the `lib-search-action` no-results and footer slots can be reached
+  from the keyboard. Tab from the field moves through them and back to the field, and Esc there
+  returns to the field with the text kept. Before, Tab skipped them, because the panel renders
+  outside the page flow.
+- Opening the `lib-search-action` popover or full-screen sheet again selects the earlier text, as
+  Ctrl+K already did, so typing replaces it.
 - The `lib-search-action` field, its icon button and the sheet's back button show the library's focus
   ring on keyboard focus: an outline in `--color-focus-ring`, `--focus-ring-width` wide, with a 2px gap
   beyond `--focus-ring-offset`. Before, the ring was drawn through Tailwind variables that an app's
