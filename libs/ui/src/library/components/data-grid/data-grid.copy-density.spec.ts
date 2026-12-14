@@ -257,6 +257,27 @@ describe(`${DataGridComponent.name} copy, density and small screens`, () => {
     });
   });
 
+  describe('stripes', () => {
+    it('stripes every other row by default', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render();
+
+      expect(rendered.element.classList).not.toContain('unstriped');
+      expect(rows(rendered).map((row: HTMLElement) => row.classList.contains('striped'))).toEqual([false, true, false]);
+    });
+
+    it('marks the grid unstriped when striped is false, and back when it is true again', async () => {
+      const rendered: OnPushRender<DataGridComponent> = await render();
+
+      rendered.setInput('striped', false);
+      await rendered.fixture.whenStable();
+      expect(rendered.element.classList).toContain('unstriped');
+
+      rendered.setInput('striped', true);
+      await rendered.fixture.whenStable();
+      expect(rendered.element.classList).not.toContain('unstriped');
+    });
+  });
+
   describe('horizontal scrollbar', () => {
     it('adds the measured scrollbar height to the body while the rows overflow sideways', async () => {
       const rendered: OnPushRender<DataGridComponent> = await render();

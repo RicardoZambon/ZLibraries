@@ -359,6 +359,13 @@ lib-data-grid-row,
       background-color: var(--state-hover);
     }
 
+    // `striped` off: the row keeps its class, so only the rest state loses the stripe. Hover and
+    // selection keep their own rules, and the pinned cell drops the tint it paints for the stripe.
+    :host(.unstriped) &.striped:not(:hover):not(.selected) {
+      background-color: transparent;
+      --grid-pinned-tint: transparent;
+    }
+
     &:hover {
       background-color: var(--state-selected);
     }

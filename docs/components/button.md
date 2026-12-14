@@ -82,7 +82,8 @@ button, so you do not need to query the DOM. A blocked button cannot take focus.
 
 ## Theming
 
-The button has no component tokens of its own. It reads the core role tokens: `--color-accent` and
+The button's size comes from `--button-height`, its minimum height and the side of an icon-only
+button, `2.25rem` by default. Its colours read the core role tokens: `--color-accent` and
 `--color-accent-strong` for `primary`, `--color-danger` for `danger`, `--color-success` for the
 success state, plus `--color-surface-inset`, `--color-line`, `--radius-control` and
 `--color-focus-ring`. Changing those changes every component that uses them. See

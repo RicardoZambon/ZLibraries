@@ -17,7 +17,17 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `lib-data-grid` has a `striped` input. It defaults to `true`, as today; set it to `false` for
+  plain rows. Hover and selection look the same either way.
+- `--button-height`, a component token for the minimum height of `lib-button` and the side of an
+  icon-only button. The default, `2.25rem`, renders as today.
+
 ### Changed
+
+- `lib-group-accordion` sets its columns from its own width instead of the viewport's: one column
+  under 640px, two from 640px, three from 960px. Before, they switched at a viewport of 1024px and
+  1280px. In a wide pane the columns can now appear on a smaller screen, and in a narrow pane on a
+  wide screen there are fewer of them. Nothing to change in your code.
 
 ### Deprecated
 

@@ -135,6 +135,7 @@ These style `lib-button`.
 | Token                         | Default                            | Role                                                                                         |
 | ----------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
 | `--button-primary-pressed-bg` | `var(--color-accent-strong)`       | Primary button while pressed. The default matches its hover fill.                            |
+| `--button-height`             | `2.25rem`                          | Minimum height of a button, and the side of an icon-only button.                             |
 | `--button-focus-ring-offset`  | `var(--focus-ring-offset)` (`0px`) | Gap between a button and its focus ring. Use it when the ring and the button share a colour. |
 
 ### Modal

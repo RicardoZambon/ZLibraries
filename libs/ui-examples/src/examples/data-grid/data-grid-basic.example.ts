@@ -32,11 +32,13 @@ class OrdersDataset extends DataGridDataset {
   providers: [{ provide: DataGridDataset, useClass: OrdersDataset }],
   template: `
     <div class="p-4 max-w-5xl h-96">
-      <lib-data-grid [disabled]="disabled()"></lib-data-grid>
+      <lib-data-grid [disabled]="disabled()" [striped]="striped()"></lib-data-grid>
     </div>
   `,
 })
 export class DataGridBasicExample {
   /** Turns the whole grid read-only. */
   public readonly disabled = input(false);
+  /** Shades every other row. */
+  public readonly striped = input(true);
 }

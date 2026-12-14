@@ -101,6 +101,8 @@
        focus ring, for a theme whose ring and button share a colour. */
     --button-primary-pressed-bg: var(--color-accent-strong);
     --button-focus-ring-offset: var(--focus-ring-offset);
+    /* The button's minimum height, and the side of an icon-only button. */
+    --button-height: 2.25rem;
 
     /* Modal. Its own surface, so a theme can lift the dialog off the panels and grids beneath it. */
     --modal-bg: var(--color-surface-solid);

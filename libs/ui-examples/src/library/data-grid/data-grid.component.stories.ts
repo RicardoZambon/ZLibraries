@@ -113,6 +113,18 @@ export const DensityAndCopy: Story = {
   render: () => ({ template: `<example-data-grid-density-and-copy></example-data-grid-density-and-copy>` }),
 };
 
+/** `striped` off: plain rows. Hover and selection look as they do with stripes. */
+export const Unstriped: Story = {
+  render: () => ({ template: `<example-data-grid-basic [striped]="false"></example-data-grid-basic>` }),
+};
+
+/** Plain rows in the dark theme, where the stripes cost the most contrast. */
+export const UnstripedDark: Story = {
+  ...Unstriped,
+  name: 'Unstriped (dark)',
+  globals: { theme: 'dark' },
+};
+
 export const Disabled: Story = {
   render: () => ({ template: `<example-data-grid-basic [disabled]="true"></example-data-grid-basic>` }),
 };

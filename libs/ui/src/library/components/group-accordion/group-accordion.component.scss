@@ -40,16 +40,34 @@
   }
 }
 
+/*
+ * The fields sit in columns that follow the accordion's own width, not the viewport's: one column
+ * under 40rem (640px), two from 40rem, three from 60rem (960px). In a narrow pane on a wide screen
+ * the fields keep a usable width. These two thresholds are the one exception to the 36rem rule for
+ * container queries: they are column breakpoints for form fields, not a narrow-screen switch.
+ */
 .content {
   @apply grow overflow-y-hidden px-1 box-content;
+  container: group-accordion / inline-size;
 
   &.animate {
     @apply transition-[max-height];
   }
 
   div {
-    @apply lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3 pb-1;
-    @apply h-full;
+    @apply pb-1 h-full;
+  }
+}
+
+@container group-accordion (min-width: 40rem) {
+  .content > div {
+    @apply grid grid-cols-2 gap-3;
+  }
+}
+
+@container group-accordion (min-width: 60rem) {
+  .content > div {
+    @apply grid-cols-3;
   }
 }
 
