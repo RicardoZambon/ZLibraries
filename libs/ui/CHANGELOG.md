@@ -17,15 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `lib-search-action`, a search and command field for an application toolbar. Your app answers
-  `queryChange` with result groups, such as records, actions and recent; the component shows them,
-  moves through them with the keyboard and emits `itemSelect` with `newTab` for Ctrl+Enter.
-  Ctrl+K (⌘K) or `/` focuses it, a scope `prefix` such as `>` limits the results, and Esc clears,
-  then closes. Below `compactBelow` (1024 px) it becomes an icon button, and below `sheetBelow`
-  (768 px) it opens as a full-screen sheet. All texts are inputs with English defaults. Three new
-  component tokens size it: `--search-action-width`, `--search-action-width-open` and
-  `--search-action-height`. See the Search action page.
-
 ### Changed
 
 ### Deprecated
@@ -35,6 +26,19 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 ### ⚠ Breaking Changes / Migration
+
+## [1.19.0] - 2026-12-14
+
+### Added
+
+- `lib-search-action`, a search and command field for an application toolbar. Your app answers
+  `queryChange` with result groups, such as records, actions and recent; the component shows them,
+  moves through them with the keyboard and emits `itemSelect` with `newTab` for Ctrl+Enter.
+  Ctrl+K (⌘K) or `/` focuses it, a scope `prefix` such as `>` limits the results, and Esc clears,
+  then closes. Below `compactBelow` (1024 px) it becomes an icon button, and below `sheetBelow`
+  (768 px) it opens as a full-screen sheet. All texts are inputs with English defaults. Three new
+  component tokens size it: `--search-action-width`, `--search-action-width-open` and
+  `--search-action-height`. See the Search action page.
 
 ## [1.18.0] - 2026-12-14
 
@@ -3115,7 +3119,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.18.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.19.0...HEAD
+[1.19.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.19.0
 [1.18.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.18.0
 [1.17.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.17.0
 [1.16.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.16.1
