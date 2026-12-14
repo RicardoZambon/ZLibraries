@@ -17,6 +17,10 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `lib-sidebar` has a `navLabel` input, the accessible name of its `<nav>` landmark. It defaults to
+  "Main navigation"; pass it translated. An empty string leaves the landmark unnamed.
+- The `lib-sidebar` collapse button reports with `aria-expanded` whether the sidebar is expanded.
+
 ### Changed
 
 ### Deprecated

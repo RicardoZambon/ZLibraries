@@ -107,13 +107,15 @@ in that case. A failed submenu load marks only that menu.
 
 ## Accessibility
 
-- The sidebar's content is inside a `<nav>` element, as a list. Each menu entry is a list item,
+- The sidebar's content is inside a `<nav>` landmark named "Main navigation". Set `navLabel` to name it in
+  the user's language. Inside it the menu is a list. Each menu entry is a list item,
   so a screen reader announces how many entries a level holds.
 - Each menu row has `role="button"`, is in the Tab order and works with Enter and Space. The
   selected row carries `aria-current`.
 - Escape closes a sidebar held open on a small screen.
 - The collapse button is named "Toggle navigation". The library ships no translations: set
-  `toggleLabel` to give it a name in the user's language.
+  `toggleLabel` to give it a name in the user's language. It reports with `aria-expanded` whether
+  the sidebar is expanded.
 - Parent rows do not report whether they are open (`aria-expanded`).
 
 ## Theming

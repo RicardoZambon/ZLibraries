@@ -39,6 +39,13 @@ export class SidebarComponent extends BaseComponent implements AfterViewInit, On
    * text in the user's language. Defaults to `Toggle navigation`.
    */
   public readonly toggleLabel: InputSignal<string> = input('Toggle navigation');
+
+  /**
+   * The accessible name of the menu's `<nav>` landmark, which tells it apart from other navigation
+   * on the page. Pass it in the user's language. An empty string leaves the landmark unnamed.
+   * Defaults to `Main navigation`.
+   */
+  public readonly navLabel: InputSignal<string> = input('Main navigation');
   //#endregion
 
   //#region Host listeners

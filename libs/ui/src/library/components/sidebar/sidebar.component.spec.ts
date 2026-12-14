@@ -51,6 +51,43 @@ describe(SidebarComponent.name, () => {
 
       expect(toggle(fixture).getAttribute('aria-label')).toBe('Show or hide the menu');
     });
+
+    it('reports whether the sidebar is expanded, and follows each click', async () => {
+      const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
+      await fixture.whenStable();
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('true');
+
+      toggle(fixture).click();
+      await fixture.whenStable();
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('false');
+
+      toggle(fixture).click();
+      await fixture.whenStable();
+      expect(toggle(fixture).getAttribute('aria-expanded')).toBe('true');
+    });
+  });
+
+  describe('navigation landmark', () => {
+    const nav = (fixture: ComponentFixture<SidebarComponent>): HTMLElement =>
+      fixture.nativeElement.querySelector('nav');
+
+    it('is named "Main navigation" when no label is given', async () => {
+      const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
+      await fixture.whenStable();
+
+      expect(nav(fixture).getAttribute('aria-label')).toBe('Main navigation');
+    });
+
+    it('takes its name from navLabel, and an empty one leaves it unnamed', async () => {
+      const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
+      fixture.componentRef.setInput('navLabel', 'Menu principal');
+      await fixture.whenStable();
+      expect(nav(fixture).getAttribute('aria-label')).toBe('Menu principal');
+
+      fixture.componentRef.setInput('navLabel', '');
+      await fixture.whenStable();
+      expect(nav(fixture).hasAttribute('aria-label')).toBe(false);
+    });
   });
 });
 
