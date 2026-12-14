@@ -35,6 +35,11 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- The `lib-search-action` field, its icon button and the sheet's back button show the library's focus
+  ring on keyboard focus: an outline in `--color-focus-ring`, `--focus-ring-width` wide, with a 2px gap
+  beyond `--focus-ring-offset`. Before, the ring was drawn through Tailwind variables that an app's
+  build may not define, and then only the border changed colour.
+
 ### ⚠ Breaking Changes / Migration
 
 ## [1.19.0] - 2026-12-14

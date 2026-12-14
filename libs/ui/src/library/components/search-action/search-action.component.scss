@@ -43,9 +43,15 @@
   }
 
   &:focus-within {
-    @apply outline-hidden ring-[length:var(--focus-ring-width)];
-    --tw-ring-color: var(--color-focus-ring);
     border-color: var(--color-focus-ring);
+  }
+
+  /* The ring: an outline from the focus tokens with a 2px gap, as the switch draws it. Tailwind's
+     ring utility drew a box shadow through variables a consumer's build may never define, which left
+     only the high-contrast outline. An outline also survives forced colours on its own. */
+  &:has(.lib-search-action-input:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: calc(var(--focus-ring-offset) + 2px);
   }
 }
 
@@ -54,6 +60,15 @@
 
   &:hover {
     border-color: var(--color-line-strong);
+  }
+}
+
+/* High-contrast mode: the ring takes the system highlight colour, like the browser's own focus. */
+@media (forced-colors: active) {
+  .lib-search-action-field:has(.lib-search-action-input:focus-visible),
+  .lib-search-action-trigger:focus-visible,
+  .lib-search-action-back:focus-visible {
+    outline-color: Highlight;
   }
 }
 
@@ -117,8 +132,8 @@
   }
 
   &:focus-visible {
-    @apply outline-hidden ring-[length:var(--focus-ring-width)];
-    --tw-ring-color: var(--color-focus-ring);
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: calc(var(--focus-ring-offset) + 2px);
   }
 
   &:disabled {
