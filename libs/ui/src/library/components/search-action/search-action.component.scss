@@ -217,7 +217,7 @@
   /* The active row is filled and outlined, so it does not rest on colour alone. */
   &.is-active {
     background-color: var(--state-selected);
-    box-shadow: inset 0 0 0 1px var(--color-line-selected);
+    box-shadow: inset 0 0 0 1px var(--color-focus-ring);
   }
 
   &[aria-disabled='true'] {
@@ -257,6 +257,15 @@
 
 .lib-search-action-option-meta {
   @apply shrink-0;
+}
+
+/* On the selection fill the secondary text loses contrast in a themed dark panel; lift it to primary. */
+.lib-search-action-option.is-active {
+  .lib-search-action-option-icon,
+  .lib-search-action-option-description,
+  .lib-search-action-option-meta {
+    color: var(--color-content-primary);
+  }
 }
 
 /* The match is bold and underlined, never shown by colour alone. */

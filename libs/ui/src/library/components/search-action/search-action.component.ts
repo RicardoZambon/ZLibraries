@@ -138,7 +138,7 @@ export class SearchActionComponent {
   public readonly ariaLabel: InputSignal<string> = input('');
 
   /**
-   * The key combination that focuses the field from anywhere, such as `mod+k` or `alt+shift+f`.
+   * The key combination that focuses the field from anywhere, such as `mod+k` or `mod+shift+f`.
    * `mod` is ⌘ on Apple platforms and Ctrl elsewhere. An empty string turns it off. Defaults to
    * `mod+k`.
    */
@@ -390,7 +390,14 @@ export class SearchActionComponent {
       return;
     }
     const active: Element | null = typeof document !== 'undefined' ? document.activeElement : null;
-    if (active instanceof HTMLElement && !this.isInside(active)) {
+    // Never body: Safari does not focus a button on click, so after a click on the icon button the
+    // active element is body, and restoring focus there would lose it. close() falls back to the button.
+    if (
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      active !== document.documentElement &&
+      !this.isInside(active)
+    ) {
       this.returnTarget = active;
     }
     this.open();
@@ -439,6 +446,15 @@ export class SearchActionComponent {
     if (byShortcut || bySlash) {
       event.preventDefault();
       this.focus();
+    }
+  }
+
+  /** Esc anywhere in the sheet, such as on its back button, closes it. The field handles its own Esc first. */
+  protected onSheetKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.close(true);
     }
   }
 

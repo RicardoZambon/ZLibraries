@@ -554,6 +554,58 @@ describe('SearchActionComponent on narrow screens', () => {
     expect(fixture.componentInstance.openedChanges).toEqual([true, false]);
     fixture.destroy();
   });
+
+  it('returns focus to the icon button when the click did not focus it, as in Safari', async () => {
+    width = 900;
+    const fixture: ComponentFixture<HostComponent> = await render();
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('.lib-search-action-trigger');
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(document.activeElement).toBe(document.body);
+
+    trigger.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const field: HTMLInputElement = document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(trigger);
+    fixture.destroy();
+  });
+
+  it('puts the live region inside the sheet while it is open, so aria-modal does not hide it', async () => {
+    width = 375;
+    const fixture: ComponentFixture<HostComponent> = await render();
+    fixture.nativeElement.querySelector('.lib-search-action-trigger').click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    const regions: HTMLElement[] = Array.from(document.querySelectorAll<HTMLElement>('.lib-search-action-live'));
+    expect(regions).toHaveLength(1);
+    expect(regions[0].closest('[role="dialog"]')).not.toBeNull();
+    fixture.destroy();
+  });
+
+  it('closes the sheet with Esc from its back button and returns focus to the icon button', async () => {
+    width = 375;
+    const fixture: ComponentFixture<HostComponent> = await render();
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('.lib-search-action-trigger');
+    trigger.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    const back: HTMLButtonElement = document.querySelector<HTMLButtonElement>('.lib-search-action-back')!;
+    back.focus();
+    back.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(fixture.nativeElement.querySelector('.lib-search-action-live')).not.toBeNull();
+    fixture.destroy();
+  });
 });
 
 describe('highlightSegments', () => {

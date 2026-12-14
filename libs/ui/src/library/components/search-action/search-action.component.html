@@ -1,4 +1,7 @@
-<span class="lib-search-action-live visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</span>
+<!-- While the modal sheet is open, the live region moves inside it: aria-modal hides everything else. -->
+@if (!(opened() && mode() === 'sheet')) {
+  <ng-container *ngTemplateOutlet="liveRegion" />
+}
 
 @if (mode() === 'inline') {
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus --
@@ -79,7 +82,9 @@
       [id]="surfaceId"
       [attr.aria-label]="accessibleName()"
       (mousedown)="onSurfaceMousedown($event)"
+      (keydown)="onSheetKeydown($event)"
     >
+      <ng-container *ngTemplateOutlet="liveRegion" />
       <div class="lib-search-action-sheet-bar">
         <button type="button" class="lib-search-action-back" [attr.aria-label]="text().close" (click)="close(true)">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
@@ -92,6 +97,10 @@
     </div>
   </ng-template>
 }
+
+<ng-template #liveRegion>
+  <span class="lib-search-action-live visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</span>
+</ng-template>
 
 <ng-template #fieldContent>
   <i class="lib-search-action-icon" [class]="fieldIcon()" aria-hidden="true"></i>
@@ -168,7 +177,7 @@
       >
         @for (group of view(); track group.group.id) {
           <div class="lib-search-action-group" role="group" [attr.aria-labelledby]="group.headerId">
-            <div class="lib-search-action-group-header" [id]="group.headerId">
+            <div class="lib-search-action-group-header" role="presentation" [id]="group.headerId">
               {{ group.group.label }}
               @if (group.group.loading) {
                 <span class="lib-search-action-group-note">{{ text().searching }}</span>

@@ -16,7 +16,7 @@ export interface SearchActionItem {
   kind?: string;
   /** Shown, but skipped by the arrow keys and not selectable. Say why in `description`. */
   disabled?: boolean;
-  /** Anything the app wants back in `select`. */
+  /** Anything the app wants back in `itemSelect`. */
   data?: unknown;
 }
 
@@ -45,6 +45,9 @@ export interface SearchActionScope {
   /**
    * A character that turns the scope on when typed first in an empty field, such as `>` for
    * actions. Backspace in the empty field turns it off again.
+   *
+   * The scope chips are not in the Tab order, so give every scope a prefix: it is the only way to
+   * reach a scope from the keyboard.
    */
   prefix?: string;
   /** Font Awesome classes for the icon the field shows while the scope is on. */
@@ -59,7 +62,7 @@ export interface SearchActionQuery {
   scopeId: string | null;
 }
 
-/** What `select` sends. */
+/** What `itemSelect` sends. */
 export interface SearchActionSelection {
   /** The chosen row. */
   item: SearchActionItem;

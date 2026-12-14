@@ -54,8 +54,10 @@ as "2 h ago"), a `shortcut` to display, a `kind` for your own use, `disabled` an
 rows.
 
 A scope with a `prefix` turns on when the user types that character first. The examples use `>` for
-actions, as many command palettes do. Backspace in the empty field turns the scope off again. The
-chips are for the pointer; keyboard users switch scope with the prefix.
+actions, as many command palettes do. Backspace in the empty field turns the scope off again.
+
+The chips are for the pointer and are not in the Tab order, so keyboard users switch scope with the
+prefix. **Give every scope a prefix**: a scope without one cannot be reached from the keyboard.
 
 ### Narrow screens
 
@@ -95,7 +97,7 @@ because the sheet changes what the component is, a modal dialog, and not only it
 | The scope prefix, first character | Turns that scope on. Backspace in the empty field turns it off.         |
 | Esc                               | Clears the field. A second Esc closes and returns focus.                |
 
-`shortcut` changes the combination, as `mod+k` or `alt+shift+f`; `mod` is ⌘ on Apple platforms and
+`shortcut` changes the combination, as `mod+k` or `mod+shift+f`; `mod` is ⌘ on Apple platforms and
 Ctrl elsewhere. An empty string turns it off. `slashFocus` turns `/` off. Disabled rows are skipped.
 
 ## Accessibility
@@ -103,10 +105,12 @@ Ctrl elsewhere. An empty string turns it off. `slashFocus` turns `/` off. Disabl
 - The field is a `combobox` that controls a `listbox`. Each group is a `group` named by its heading,
   and each row an `option`. Focus stays in the field; the active row is its
   `aria-activedescendant`.
-- A polite live region announces the number of results, "Searching…" and "No results".
+- A polite live region announces the number of results, "Searching…" and "No results". While the
+  sheet is open, the region is inside it, so the modal dialog does not hide it.
 - The matched text is bold and underlined, and the active row is filled and outlined, so neither
   rests on colour alone.
-- Below `sheetBelow`, the sheet is a modal dialog that keeps focus inside. Its back button closes it.
+- Below `sheetBelow`, the sheet is a modal dialog that keeps focus inside. Its back button and Esc
+  close it, and focus returns to the icon button.
 - The field shows its shortcut, and `aria-keyshortcuts` announces it.
 - Text and controls meet WCAG AA in the light and dark themes.
 
@@ -121,6 +125,6 @@ The component has three tokens of its own, for its size:
 | `--search-action-height`     | `2.25rem` | Height of the field and icon button.  |
 
 Its colours read the role tokens: `--color-surface-solid`, `--color-line-strong`,
-`--color-focus-ring`, `--state-selected` and `--color-line-selected` for the field and rows,
+`--color-focus-ring` and `--state-selected` for the field and rows,
 `--popover-bg` and `--shadow-overlay` for the results, and `--modal-bg` for the sheet. See
 [Theming](../guides/design-tokens.md).
