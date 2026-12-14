@@ -137,3 +137,17 @@
     animation: none;
   }
 }
+
+/*
+ * Full width: the host fills its container and the native button fills the host, so the visible
+ * button spans the row, not only the element around it. An icon-only button stretches too, rather
+ * than keeping its square.
+ */
+:host(.is-full-width) {
+  @apply flex w-full;
+
+  .lib-button,
+  .lib-button:has(.lib-button-label:empty) {
+    @apply w-full;
+  }
+}

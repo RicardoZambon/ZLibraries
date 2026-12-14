@@ -1,4 +1,5 @@
 <button
+  #nativeButton
   class="lib-button"
   [class]="'intent-' + intent()"
   [class.is-loading]="loading()"
@@ -8,6 +9,8 @@
   [disabled]="isBlocked()"
   [attr.aria-busy]="loading() ? 'true' : null"
   [attr.aria-label]="ariaLabel() ?? null"
+  [attr.aria-expanded]="ariaExpanded() ?? null"
+  [attr.aria-haspopup]="ariaHasPopup() ?? null"
 >
   @if (loading()) {
     <span class="lib-button-spinner" aria-hidden="true"></span>

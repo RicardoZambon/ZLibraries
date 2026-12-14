@@ -32,6 +32,26 @@ describe(SidebarComponent.name, () => {
     const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
     expect(fixture.componentInstance).toBeTruthy();
   });
+
+  describe('collapse button', () => {
+    const toggle = (fixture: ComponentFixture<SidebarComponent>): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('.sidebar-toggle');
+
+    it('is named "Toggle navigation" when no label is given', async () => {
+      const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
+      await fixture.whenStable();
+
+      expect(toggle(fixture).getAttribute('aria-label')).toBe('Toggle navigation');
+    });
+
+    it('takes its accessible name from toggleLabel, so a consumer can translate or reword it', async () => {
+      const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
+      fixture.componentRef.setInput('toggleLabel', 'Show or hide the menu');
+      await fixture.whenStable();
+
+      expect(toggle(fixture).getAttribute('aria-label')).toBe('Show or hide the menu');
+    });
+  });
 });
 
 describe(`${SidebarComponent.name} region grouping`, () => {

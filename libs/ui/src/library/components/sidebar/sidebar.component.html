@@ -1,5 +1,5 @@
 <div class="sidebar-toolbar">
-  <button type="button" class="sidebar-toggle" (click)="collapse()" aria-label="Toggle navigation">
+  <button type="button" class="sidebar-toggle" (click)="collapse()" [attr.aria-label]="toggleLabel()">
     <i class="fa-solid fa-angle-left" [class.is-collapsed]="isCollapsed"></i>
   </button>
 </div>

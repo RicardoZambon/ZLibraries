@@ -52,6 +52,13 @@ The states only change the button. Clearing them is up to you, for example after
 
 <!-- example: button-states -->
 
+### Full width
+
+Set `fullWidth` to stretch the button across its container, for example the only action at the
+foot of a narrow form. The label stays centred. By default a button is as wide as its content.
+
+<!-- example: button-full-width -->
+
 ## Accessibility
 
 - The inner element is a native `<button>`, so focus, Enter and Space work as usual.
@@ -61,6 +68,17 @@ The states only change the button. Clearing them is up to you, for example after
 - A button with an icon and no text has no accessible name. Set `ariaLabel` on it.
 
 <!-- example: button-icon-only -->
+
+### Menu triggers
+
+A button that opens a menu or a panel needs to say so. Set `ariaHasPopup` to the kind of popup, such
+as `menu`, and bind `ariaExpanded` to whether it is open. Both land on the native button. Left
+unset, neither attribute is rendered.
+
+When the menu closes, call `focus()` on the button to return focus to it. It focuses the native
+button, so you do not need to query the DOM. A blocked button cannot take focus.
+
+<!-- example: button-menu-trigger -->
 
 ## Theming
 
