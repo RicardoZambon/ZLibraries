@@ -17,7 +17,7 @@ transparent.
 
 ## Two kinds of token
 
-- **Component tokens** (`--sidebar-*`, `--tabs-*`, `--group-container-title-*`, `--button-*`, `--modal-*`,
+- **Component tokens** (`--sidebar-*`, `--tabs-*`, `--group-container-title-*`, `--button-*`, `--modal-*`, `--search-action-*`,
   `--popover-*`, `--app-backdrop`) style one component each.
   They are the published contract. Override these.
 - **Core tokens** name a role, such as a surface, a piece of text or a line. Component tokens
@@ -149,6 +149,16 @@ These style `lib-button`.
 | Token          | Default                      | Role                                                                                                                                            |
 | -------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--popover-bg` | `var(--color-surface-solid)` | Background of floating lists: ribbon button menus, the catalog select list, the notifications panel, the language menu and the static dropdown. |
+
+### Search action
+
+Sizes of `lib-search-action`. Its colours read the core tokens and `--popover-bg`.
+
+| Token                        | Default   | Role                                  |
+| ---------------------------- | --------- | ------------------------------------- |
+| `--search-action-width`      | `27.5rem` | Width of the field at rest.           |
+| `--search-action-width-open` | `35rem`   | Width of the field and results, open. |
+| `--search-action-height`     | `2.25rem` | Height of the field and icon button.  |
 
 ### Application
 

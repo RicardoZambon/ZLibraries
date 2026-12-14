@@ -17,6 +17,15 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `lib-search-action`, a search and command field for an application toolbar. Your app answers
+  `queryChange` with result groups, such as records, actions and recent; the component shows them,
+  moves through them with the keyboard and emits `itemSelect` with `newTab` for Ctrl+Enter.
+  Ctrl+K (⌘K) or `/` focuses it, a scope `prefix` such as `>` limits the results, and Esc clears,
+  then closes. Below `compactBelow` (1024 px) it becomes an icon button, and below `sheetBelow`
+  (768 px) it opens as a full-screen sheet. All texts are inputs with English defaults. Three new
+  component tokens size it: `--search-action-width`, `--search-action-width-open` and
+  `--search-action-height`. See the Search action page.
+
 ### Changed
 
 ### Deprecated
