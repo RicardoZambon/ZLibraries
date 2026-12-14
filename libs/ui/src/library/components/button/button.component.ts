@@ -97,6 +97,10 @@ export class ButtonComponent {
   /**
    * Moves focus to the native button, for example back to a menu trigger when its menu closes. A
    * blocked button cannot take focus, so the call then does nothing.
+   *
+   * Call it only after the button has rendered, for example from an event handler or
+   * `afterNextRender`. Before the first render the native button does not exist yet, and the
+   * call throws.
    */
   public focus(options?: FocusOptions): void {
     this.nativeButton().nativeElement.focus(options);
