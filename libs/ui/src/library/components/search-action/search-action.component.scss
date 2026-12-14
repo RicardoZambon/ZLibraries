@@ -1,0 +1,313 @@
+@reference '../../../styles/theme.css';
+
+/*
+ * Three component tokens size the field (--search-action-width, --search-action-width-open,
+ * --search-action-height; see variables.scss). Every colour, radius and shadow reads an existing
+ * role token. The popup and the sheet render in the CDK overlay container, outside the host, so
+ * they are styled by class rather than through :host.
+ */
+:host {
+  @apply relative inline-flex max-w-full align-middle;
+}
+
+:host(.mode-inline) {
+  width: var(--search-action-width);
+  transition: width var(--duration-short) var(--ease-standard);
+}
+
+:host(.mode-inline.is-open) {
+  width: var(--search-action-width-open);
+}
+
+:host(.is-disabled) {
+  opacity: var(--opacity-disabled);
+}
+
+.visually-hidden {
+  @apply sr-only;
+}
+
+/* The field: icon, optional scope pill, the input and the shortcut hint. */
+.lib-search-action-field {
+  @apply flex w-full min-w-0 items-center gap-2 border px-2.5;
+  height: var(--search-action-height);
+  border-color: var(--color-line-strong);
+  border-radius: var(--radius-field);
+  background-color: var(--color-surface-solid);
+  color: var(--color-content-primary);
+  cursor: text;
+  transition: border-color var(--duration-instant) var(--ease-standard);
+
+  &:hover {
+    border-color: var(--color-content-secondary);
+  }
+
+  &:focus-within {
+    @apply outline-hidden ring-[length:var(--focus-ring-width)];
+    --tw-ring-color: var(--color-focus-ring);
+    border-color: var(--color-focus-ring);
+  }
+}
+
+:host(.is-disabled) .lib-search-action-field {
+  cursor: not-allowed;
+
+  &:hover {
+    border-color: var(--color-line-strong);
+  }
+}
+
+.lib-search-action-icon {
+  @apply shrink-0;
+  color: var(--color-content-secondary);
+  font-size: var(--text-body);
+}
+
+/* Higher than the forms plugin's `[type='text']` and `[type='text']:focus`, which would paint a box. */
+.lib-search-action-input,
+.lib-search-action-input:focus {
+  @apply h-full min-w-0 flex-1 border-0 bg-transparent p-0;
+  box-shadow: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-body);
+
+  &::placeholder {
+    color: var(--color-content-secondary);
+    opacity: 1;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.lib-search-action-scope-pill {
+  @apply shrink-0 rounded-full px-2 py-0.5;
+  background-color: var(--color-accent-weak);
+  color: var(--color-content-primary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-ui);
+}
+
+.lib-search-action-kbd {
+  @apply inline-flex shrink-0 items-center rounded border px-1.5 whitespace-nowrap;
+  border-color: var(--color-line);
+  background-color: var(--color-surface-inset);
+  color: var(--color-content-secondary);
+  font-family: inherit;
+  font-size: var(--text-caption);
+  line-height: 1.125rem;
+}
+
+/* The icon button that stands in for the field on narrow screens. */
+.lib-search-action-trigger,
+.lib-search-action-back {
+  @apply inline-flex shrink-0 items-center justify-center border;
+  width: var(--search-action-height);
+  height: var(--search-action-height);
+  border-color: var(--color-line-strong);
+  border-radius: var(--radius-field);
+  background-color: var(--color-surface-solid);
+  color: var(--color-content-primary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--state-hover);
+  }
+
+  &:focus-visible {
+    @apply outline-hidden ring-[length:var(--focus-ring-width)];
+    --tw-ring-color: var(--color-focus-ring);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.lib-search-action-back {
+  @apply size-11 border-0 bg-transparent;
+}
+
+/* The floating surface: the inline results, or the compact field with its results. */
+.lib-search-action-popover {
+  @apply flex flex-col overflow-hidden border;
+  width: var(--search-action-width-open);
+  max-width: calc(100vw - 1rem);
+  border-color: var(--color-line);
+  border-radius: var(--radius-control);
+  background-color: var(--popover-bg);
+  box-shadow: var(--shadow-overlay);
+  color: var(--color-content-primary);
+  font-size: var(--text-body);
+
+  &.is-compact {
+    @apply gap-1 p-1.5;
+  }
+}
+
+.lib-search-action-panel {
+  @apply flex min-h-0 flex-col;
+
+  &.is-sheet {
+    @apply flex-1 overflow-y-auto px-1.5;
+  }
+}
+
+.lib-search-action-scopes {
+  @apply flex flex-wrap gap-1.5 px-2 pt-2 pb-1;
+}
+
+.lib-search-action-chip {
+  @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5;
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-content-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-ui);
+
+  &:hover {
+    background-color: var(--state-hover);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-line-selected);
+    background-color: var(--color-accent-weak);
+    color: var(--color-content-primary);
+  }
+}
+
+.lib-search-action-chip-count {
+  font-weight: var(--font-weight-strong);
+}
+
+.lib-search-action-listbox {
+  @apply overflow-y-auto p-1.5;
+  max-height: min(60vh, 28rem);
+}
+
+.lib-search-action-panel.is-sheet .lib-search-action-listbox {
+  max-height: none;
+  overflow: visible;
+}
+
+.lib-search-action-group + .lib-search-action-group {
+  @apply mt-1;
+}
+
+.lib-search-action-group-header {
+  @apply flex items-baseline gap-2 px-2.5 pt-2 pb-1;
+  color: var(--color-content-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-emphasis);
+}
+
+.lib-search-action-group-note {
+  @apply ml-auto;
+  font-weight: normal;
+}
+
+.lib-search-action-option {
+  @apply flex items-center gap-2.5 px-2.5 py-1.5;
+  min-height: 2.25rem;
+  border-radius: var(--radius-field);
+  cursor: pointer;
+
+  /* The active row is filled and outlined, so it does not rest on colour alone. */
+  &.is-active {
+    background-color: var(--state-selected);
+    box-shadow: inset 0 0 0 1px var(--color-line-selected);
+  }
+
+  &[aria-disabled='true'] {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  &.is-placeholder {
+    cursor: default;
+  }
+}
+
+/* 44px rows on touch screens. */
+.lib-search-action-panel.is-sheet .lib-search-action-option {
+  min-height: 2.75rem;
+}
+
+.lib-search-action-option-icon {
+  @apply w-4 shrink-0 text-center;
+  color: var(--color-content-secondary);
+}
+
+.lib-search-action-option-text {
+  @apply flex min-w-0 flex-1 flex-col gap-0.5;
+}
+
+.lib-search-action-option-label {
+  @apply truncate;
+}
+
+.lib-search-action-option-description,
+.lib-search-action-option-meta {
+  @apply truncate;
+  color: var(--color-content-secondary);
+  font-size: var(--text-caption);
+}
+
+.lib-search-action-option-meta {
+  @apply shrink-0;
+}
+
+/* The match is bold and underlined, never shown by colour alone. */
+.lib-search-action-match {
+  background-color: transparent;
+  color: inherit;
+  font-weight: var(--font-weight-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lib-search-action-empty {
+  @apply flex flex-col items-center gap-1.5 px-3 pt-5 pb-4 text-center;
+}
+
+.lib-search-action-empty-icon {
+  color: var(--color-content-secondary);
+  font-size: var(--text-title);
+}
+
+.lib-search-action-empty-hint {
+  color: var(--color-content-secondary);
+  font-size: var(--text-caption);
+}
+
+.lib-search-action-footer {
+  @apply flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-2;
+  border-color: var(--color-line);
+  color: var(--color-content-secondary);
+  font-size: var(--text-caption);
+}
+
+.lib-search-action-footer-end {
+  @apply ml-auto;
+}
+
+/* Below sheetBelow: the whole screen. Fixed inside the overlay pane, which sits in the top-level
+   overlay container, so no toolbar transform or backdrop filter can trap it. */
+.lib-search-action-sheet {
+  @apply fixed inset-0 flex flex-col;
+  z-index: 1;
+  background-color: var(--modal-bg);
+  color: var(--color-content-primary);
+  font-size: var(--text-body);
+}
+
+.lib-search-action-sheet-bar {
+  @apply flex items-center gap-1.5 border-b p-2;
+  border-color: var(--color-line);
+
+  .lib-search-action-field {
+    @apply h-10 flex-1;
+  }
+}

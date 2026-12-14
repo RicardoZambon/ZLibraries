@@ -17,6 +17,8 @@ export { MultiEditorComponent } from './multi-editor/multi-editor.component';
 export { MultiSelectComponent } from './multi-select/multi-select.component';
 export { MultiSelectResultGridComponent } from './multi-select/result-grid/result-grid.component';
 export { NumberInputComponent } from './number-input/number-input.component';
+export { highlightSegments, SearchActionComponent, type SearchActionItemContext } from './search-action/search-action.component';
+export * from './search-action/search-action.models';
 export { SidebarComponent } from './sidebar/sidebar.component';
 export { RibbonButtonComponent } from './ribbon-button/ribbon-button.component';
 export { RibbonComponent } from './ribbon/ribbon.component';

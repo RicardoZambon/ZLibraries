@@ -1,0 +1,268 @@
+<span class="lib-search-action-live visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</span>
+
+@if (mode() === 'inline') {
+  <div
+    class="lib-search-action-field"
+    cdkOverlayOrigin
+    #fieldOrigin="cdkOverlayOrigin"
+    (mousedown)="onSurfaceMousedown($event)"
+    (click)="onFieldClick()"
+  >
+    <ng-container *ngTemplateOutlet="fieldContent" />
+  </div>
+
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="fieldOrigin"
+    [cdkConnectedOverlayOpen]="expanded()"
+    [cdkConnectedOverlayPositions]="inlinePositions"
+    [cdkConnectedOverlayDisableClose]="true"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayViewportMargin]="8"
+  >
+    <div class="lib-search-action-popover" [id]="surfaceId" (mousedown)="onSurfaceMousedown($event)">
+      <ng-container *ngTemplateOutlet="panel" />
+    </div>
+  </ng-template>
+} @else {
+  <button
+    #trigger
+    type="button"
+    class="lib-search-action-trigger"
+    cdkOverlayOrigin
+    #triggerOrigin="cdkOverlayOrigin"
+    [attr.aria-label]="triggerLabel()"
+    [attr.aria-keyshortcuts]="ariaKeyShortcuts()"
+    [attr.aria-haspopup]="mode() === 'sheet' ? 'dialog' : 'true'"
+    [attr.aria-expanded]="opened()"
+    [disabled]="disabled()"
+    (click)="onTriggerClick()"
+  >
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+  </button>
+
+  <!-- Between sheetBelow and compactBelow: the field and its results in a popover over the button. -->
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="triggerOrigin"
+    [cdkConnectedOverlayOpen]="opened() && mode() === 'compact'"
+    [cdkConnectedOverlayPositions]="compactPositions"
+    [cdkConnectedOverlayDisableClose]="true"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayViewportMargin]="8"
+  >
+    <div class="lib-search-action-popover is-compact" [id]="surfaceId" (mousedown)="onSurfaceMousedown($event)">
+      <div class="lib-search-action-field is-open">
+        <ng-container *ngTemplateOutlet="fieldContent" />
+      </div>
+      @if (expanded()) {
+        <ng-container *ngTemplateOutlet="panel" />
+      }
+    </div>
+  </ng-template>
+
+  <!-- Below sheetBelow: a full-screen modal sheet. -->
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="triggerOrigin"
+    [cdkConnectedOverlayOpen]="opened() && mode() === 'sheet'"
+    [cdkConnectedOverlayPositions]="compactPositions"
+    [cdkConnectedOverlayDisableClose]="true"
+  >
+    <div
+      class="lib-search-action-sheet"
+      role="dialog"
+      aria-modal="true"
+      cdkTrapFocus
+      [id]="surfaceId"
+      [attr.aria-label]="accessibleName()"
+      (mousedown)="onSurfaceMousedown($event)"
+    >
+      <div class="lib-search-action-sheet-bar">
+        <button type="button" class="lib-search-action-back" [attr.aria-label]="text().close" (click)="close(true)">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </button>
+        <div class="lib-search-action-field is-open">
+          <ng-container *ngTemplateOutlet="fieldContent" />
+        </div>
+      </div>
+      <ng-container *ngTemplateOutlet="panel" />
+    </div>
+  </ng-template>
+}
+
+<ng-template #fieldContent>
+  <i class="lib-search-action-icon" [class]="fieldIcon()" aria-hidden="true"></i>
+  @if (activeScope(); as scope) {
+    <span class="lib-search-action-scope-pill" [id]="scopePillId">{{ scope.label }}</span>
+  }
+  <input
+    class="lib-search-action-input"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    spellcheck="false"
+    aria-autocomplete="list"
+    [id]="inputId"
+    [value]="query()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [attr.aria-label]="accessibleName()"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="expanded() && hasListbox() ? listboxId : null"
+    [attr.aria-activedescendant]="activeOptionId()"
+    [attr.aria-describedby]="activeScope() ? scopePillId : null"
+    [attr.aria-keyshortcuts]="ariaKeyShortcuts()"
+    (focus)="onInputFocus()"
+    (click)="onInputFocus()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    (focusout)="onFocusOut($event)"
+  />
+  @if (opened() && mode() !== 'sheet') {
+    <kbd class="lib-search-action-kbd" aria-hidden="true">Esc</kbd>
+  } @else if (shortcutHint() && mode() !== 'sheet') {
+    <kbd class="lib-search-action-kbd" aria-hidden="true">{{ shortcutHint() }}</kbd>
+  }
+</ng-template>
+
+<ng-template #panel>
+  <div class="lib-search-action-panel" [class.is-sheet]="mode() === 'sheet'">
+    @if (scopes().length > 0) {
+      <div class="lib-search-action-scopes" role="group" [attr.aria-label]="text().scopes">
+        <button
+          type="button"
+          tabindex="-1"
+          class="lib-search-action-chip"
+          [attr.aria-pressed]="activeScopeId() === null"
+          (click)="setScope(null)"
+        >
+          {{ text().allScope }}
+        </button>
+        @for (scope of scopes(); track scope.id) {
+          <button
+            type="button"
+            tabindex="-1"
+            class="lib-search-action-chip"
+            [attr.aria-pressed]="activeScopeId() === scope.id"
+            (click)="setScope(scope.id)"
+          >
+            {{ scope.label }}
+            @if (scope.count !== undefined) {
+              <span class="lib-search-action-chip-count">{{ scope.count }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
+
+    @if (hasListbox()) {
+      <div
+        class="lib-search-action-listbox"
+        role="listbox"
+        [id]="listboxId"
+        [attr.aria-label]="accessibleName()"
+        [attr.aria-busy]="isLoading() || null"
+      >
+        @for (group of view(); track group.group.id) {
+          <div class="lib-search-action-group" role="group" [attr.aria-labelledby]="group.headerId">
+            <div class="lib-search-action-group-header" [id]="group.headerId">
+              {{ group.group.label }}
+              @if (group.group.loading) {
+                <span class="lib-search-action-group-note">{{ text().searching }}</span>
+              } @else if (group.hidden > 0) {
+                <span class="lib-search-action-group-note">{{ text().more(group.hidden) }}</span>
+              }
+            </div>
+
+            @for (option of group.options; track option.id) {
+              <div
+                class="lib-search-action-option"
+                role="option"
+                [id]="option.id"
+                [class.is-active]="option.index === activeIndex()"
+                [attr.aria-selected]="option.index === activeIndex()"
+                [attr.aria-disabled]="option.item.disabled || null"
+                (click)="onOptionClick($event, option)"
+                (pointermove)="onOptionHover(option)"
+              >
+                @if (itemTemplate(); as template) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      template;
+                      context: { $implicit: option.item, query: query(), active: option.index === activeIndex() }
+                    "
+                  />
+                } @else {
+                  @if (option.item.icon) {
+                    <i class="lib-search-action-option-icon" [class]="option.item.icon" aria-hidden="true"></i>
+                  }
+                  <span class="lib-search-action-option-text">
+                    <span class="lib-search-action-option-label">
+                      @for (segment of option.segments; track $index) {
+                        @if (segment.match) {
+                          <mark class="lib-search-action-match">{{ segment.text }}</mark>
+                        } @else {
+                          <span>{{ segment.text }}</span>
+                        }
+                      }
+                    </span>
+                    @if (option.item.description) {
+                      <span class="lib-search-action-option-description">{{ option.item.description }}</span>
+                    }
+                  </span>
+                  @if (option.item.meta) {
+                    <span class="lib-search-action-option-meta">{{ option.item.meta }}</span>
+                  }
+                  @if (option.item.shortcut) {
+                    <kbd class="lib-search-action-kbd">{{ option.item.shortcut }}</kbd>
+                  }
+                }
+              </div>
+            }
+
+            @if (group.group.loading && group.options.length === 0) {
+              @for (row of [1, 2]; track row) {
+                <div class="lib-search-action-option is-placeholder" aria-hidden="true">
+                  <lib-skeleton shape="circle" width="0.875rem" />
+                  <span class="lib-search-action-option-text">
+                    <lib-skeleton [width]="row === 1 ? '55%' : '45%'" />
+                    <lib-skeleton width="35%" height="0.5rem" />
+                  </span>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (showEmpty()) {
+      <div class="lib-search-action-empty">
+        <ng-content select="[searchActionEmpty]">
+          <i class="fa-solid fa-magnifying-glass lib-search-action-empty-icon" aria-hidden="true"></i>
+          <strong class="lib-search-action-empty-title">{{ text().noResults(query().trim()) }}</strong>
+          <span class="lib-search-action-empty-hint">{{ text().noResultsHint }}</span>
+        </ng-content>
+      </div>
+    }
+
+    @if (mode() !== 'sheet') {
+      <div class="lib-search-action-footer">
+        <ng-content select="[searchActionFooter]">
+          <span><kbd class="lib-search-action-kbd">↑↓</kbd> {{ text().hintMove }}</span>
+          <span><kbd class="lib-search-action-kbd">Enter</kbd> {{ text().hintSelect }}</span>
+          <span><kbd class="lib-search-action-kbd">{{ newTabHint }}</kbd> {{ text().hintNewTab }}</span>
+          @if (view().length > 1) {
+            <span><kbd class="lib-search-action-kbd">Tab</kbd> {{ text().hintNextGroup }}</span>
+          }
+          @for (scope of scopes(); track scope.id) {
+            @if (scope.prefix && activeScopeId() === null) {
+              <span class="lib-search-action-footer-end">{{ text().hintPrefix(scope.prefix, scope.label) }}</span>
+            }
+          }
+        </ng-content>
+      </div>
+    }
+  </div>
+</ng-template>

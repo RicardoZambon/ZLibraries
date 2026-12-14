@@ -109,5 +109,10 @@
     /* Menus and popovers: the floating lists of the ribbon, the catalog select, the top bar and the
        static dropdown. Separate from the modal, because they float over it as well as the page. */
     --popover-bg: var(--color-surface-solid);
+
+    /* Search/action field. Its size only: its colours read the role tokens and --popover-bg. */
+    --search-action-width: 27.5rem;
+    --search-action-width-open: 35rem;
+    --search-action-height: 2.25rem;
   }
 }
