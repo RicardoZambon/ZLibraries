@@ -74,7 +74,8 @@ because the sheet changes what the component is, a modal dialog, and not only it
 
 ### From code
 
-`setQuery(text, scopeId?)` sets the text, as if the user had typed it, and emits `queryChange` at once.
+`setQuery(text, scopeId?)` sets the text, as if the user had typed it, and emits `queryChange` at once:
+neither the debounce nor `minChars` applies, and a query still waiting out the debounce is dropped.
 Pass `scopeId` to switch scope in the same step, or `null` for all; leave it out to keep the scope.
 `setScope(scopeId)` switches scope alone, as a chip does. Both emit `scopeChange` when the scope
 changes.
@@ -100,7 +101,9 @@ them; `close(true)` also returns focus to where it was before the shortcut.
 - An element with the `searchActionEmpty` attribute replaces the no-results block.
 - An element with the `searchActionFooter` attribute replaces the keyboard hints under the results.
 - Buttons and links in those two slots join the field's Tab order: after the last group, Tab moves
-  through them and back to the field, and Esc there returns to the field with the text kept.
+  through them and then on to the page after the component, closing the results. Shift+Tab walks
+  back to the field, and Esc there returns to the field with the text kept. In the full-screen sheet
+  the focus trap takes them in page order, with the back button.
 - `placeholder` and `ariaLabel` set the field's texts. `labels` sets every other text: pass only the
   keys you translate, and the rest keep their English defaults (`SEARCH_ACTION_DEFAULT_LABELS`).
   Counts are functions, so you can handle plurals.
@@ -109,16 +112,16 @@ them; `close(true)` also returns focus to where it was before the shortcut.
 
 ## Keyboard
 
-| Keys                              | What happens                                                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Ctrl+K (⌘K on Apple), or `/`      | Focuses the field from anywhere. `/` does nothing inside another field.                                                               |
-| ↑ ↓                               | Move through the results, across groups, wrapping at the ends.                                                                        |
-| Home, End                         | First and last result.                                                                                                                |
-| Tab, Shift+Tab                    | Next or previous group. After the last group, Tab moves through any buttons in the slots and back to the field; with none, it leaves. |
-| Enter                             | Chooses the result.                                                                                                                   |
-| Ctrl+Enter (⌘+Enter)              | Chooses the result for a new tab.                                                                                                     |
-| The scope prefix, first character | Turns that scope on. Backspace in the empty field turns it off.                                                                       |
-| Esc                               | Clears the field. A second Esc closes and returns focus.                                                                              |
+| Keys                              | What happens                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Ctrl+K (⌘K on Apple), or `/`      | Focuses the field from anywhere. `/` does nothing inside another field.                                |
+| ↑ ↓                               | Move through the results, across groups, wrapping at the ends.                                         |
+| Home, End                         | First and last result.                                                                                 |
+| Tab, Shift+Tab                    | Next or previous group. After the last group, Tab moves through any buttons in the slots, then leaves. |
+| Enter                             | Chooses the result.                                                                                    |
+| Ctrl+Enter (⌘+Enter)              | Chooses the result for a new tab.                                                                      |
+| The scope prefix, first character | Turns that scope on. Backspace in the empty field turns it off.                                        |
+| Esc                               | Clears the field. A second Esc closes and returns focus.                                               |
 
 `shortcut` changes the combination, as `mod+k` or `mod+shift+f`; `mod` is ⌘ on Apple platforms and
 Ctrl elsewhere. An empty string turns it off. `slashFocus` turns `/` off. Disabled rows are skipped.

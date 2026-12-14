@@ -1,4 +1,4 @@
-import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { CdkTrapFocus, InteractivityChecker } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -379,6 +379,7 @@ export class SearchActionComponent {
   );
 
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly interactivity: InteractivityChecker = inject(InteractivityChecker);
   private readonly injector: Injector = inject(Injector);
   private debounceHandle: ReturnType<typeof setTimeout> | undefined;
   private lastEmitted: string | null = null;
@@ -435,7 +436,7 @@ export class SearchActionComponent {
   /**
    * Sets the query from code, as if the user had typed it, and emits `queryChange` at once, without
    * the debounce. Pass `scopeId` to switch scope in the same step (`null` for all); leave it out to
-   * keep the current one. A prefix in `text` is taken literally. Called from content in the
+   * keep the current one. A prefix in `text` is taken literally, and `minChars` does not apply. Called from content in the
    * results, such as a button in a slot, it keeps the results open and moves focus to the field.
    */
   public setQuery(text: string, scopeId?: string | null): void {
@@ -530,8 +531,19 @@ export class SearchActionComponent {
       event.stopPropagation();
       this.inputElement()?.focus();
     } else if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      // The sheet's focus trap already cycles through the field, the slots and the back button.
+      if (this.mode() === 'sheet') {
+        return;
+      }
       event.preventDefault();
-      (slots[index + (event.shiftKey ? -1 : 1)] ?? this.inputElement())?.focus();
+      const next: HTMLElement | undefined = slots[index + (event.shiftKey ? -1 : 1)];
+      if (next) {
+        next.focus();
+      } else if (event.shiftKey) {
+        this.inputElement()?.focus();
+      } else {
+        this.leaveForward();
+      }
     }
   }
 
@@ -595,8 +607,10 @@ export class SearchActionComponent {
           return;
         }
         // Past the last group, Tab moves into the empty-state and footer slots. The panel renders
-        // outside the page flow, so the browser's own Tab order would skip them.
-        const first: HTMLElement | undefined = event.shiftKey ? undefined : this.slotFocusables()[0];
+        // outside the page flow, so the browser's own Tab order would skip them. In the sheet the
+        // slots follow the field in the page, and its focus trap moves through them on its own.
+        const first: HTMLElement | undefined =
+          event.shiftKey || this.mode() === 'sheet' ? undefined : this.slotFocusables()[0];
         if (first) {
           event.preventDefault();
           first.focus();
@@ -798,6 +812,29 @@ export class SearchActionComponent {
     const input: HTMLInputElement | null = this.inputElement();
     if (input && active !== input) {
       input.focus();
+    }
+  }
+
+  /**
+   * Tab past the last slot element: closes the results and moves focus to the first tabbable element
+   * after the component, where Tab past the last group goes. With none, the field loses focus.
+   */
+  private leaveForward(): void {
+    const host: HTMLElement = this.host.nativeElement;
+    const surface: HTMLElement | null = document.getElementById(this.surfaceId);
+    const after: HTMLElement | undefined = Array.from(document.body.querySelectorAll<HTMLElement>('*')).find(
+      (element: HTMLElement) =>
+        (host.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+        !host.contains(element) &&
+        !surface?.contains(element) &&
+        this.interactivity.isFocusable(element) &&
+        this.interactivity.isTabbable(element),
+    );
+    this.close(false);
+    if (after) {
+      after.focus();
+    } else {
+      this.inputElement()?.blur();
     }
   }
 

@@ -375,7 +375,7 @@ export const EXAMPLES: readonly ExampleEntry[] = [
   {
     id: 'group-accordion-columns',
     title: 'Columns',
-    description: 'Field groups in columns that follow the accordion width: one, two from 640px, three from 960px.',
+    description: 'Field groups in columns that follow the accordion width: one, two from 636px, three from 960px.',
     load: () =>
       import('./examples/group-accordion/group-accordion-columns.example').then((m) => m.GroupAccordionColumnsExample),
     files: [file('group-accordion/group-accordion-columns.example.ts')],

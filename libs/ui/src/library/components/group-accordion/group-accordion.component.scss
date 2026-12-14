@@ -42,13 +42,13 @@
 
 /*
  * The fields sit in columns that follow the accordion's own width, not the viewport's: one column
- * under 40rem (640px), two from 40rem, three from 60rem (960px). In a narrow pane on a wide screen
- * the fields keep a usable width. These two thresholds are the one exception to the 36rem rule for
- * container queries: they are column breakpoints for form fields, not a narrow-screen switch.
+ * under 39.75rem (636px), two from there, three from 60rem (960px), never more. Each column is at
+ * least 19.5rem or a third of the row, whichever is wider, so auto-fill cannot fit a fourth. A grid
+ * rule rather than a container query: inline-size containment collapsed the accordion in a parent
+ * that takes its width from its content.
  */
 .content {
   @apply grow overflow-y-hidden px-1 box-content;
-  container: group-accordion / inline-size;
 
   &.animate {
     @apply transition-[max-height];
@@ -57,17 +57,11 @@
   div {
     @apply pb-1 h-full;
   }
-}
 
-@container group-accordion (min-width: 40rem) {
-  .content > div {
-    @apply grid grid-cols-2 gap-3;
-  }
-}
-
-@container group-accordion (min-width: 60rem) {
-  .content > div {
-    @apply grid-cols-3;
+  > div {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(19.5rem, (100% - 1.5rem) / 3)), 1fr));
   }
 }
 

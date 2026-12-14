@@ -33,7 +33,7 @@ input to set the state from outside.
 ### Columns
 
 The content sits in columns that follow the accordion's own width, not the screen's: one column
-under 640px, two from 640px and three from 960px. Each direct child, such as a `lib-form-group`,
+under 636px, two from 636px and three from 960px, never more. Each direct child, such as a `lib-form-group`,
 takes one cell. In a narrow pane on a wide screen the fields keep a usable width.
 
 <!-- example: group-accordion-columns -->

@@ -1,5 +1,7 @@
+import { InteractivityChecker } from '@angular/cdk/a11y';
 import { Component, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { highlightSegments, SearchActionComponent } from './search-action.component';
 import {
   SearchActionGroup,
@@ -327,6 +329,25 @@ describe('SearchActionComponent', () => {
       expect(host.queries).toEqual([{ query: 'harb', scopeId: null }]);
     });
 
+    it('emits setQuery at once and cancels a typed query still waiting out the debounce', async () => {
+      host.debounce.set(50);
+      await fixture.whenStable();
+      await open();
+      await type('ha');
+      expect(host.queries).toEqual([]);
+
+      const search: SearchActionComponent = fixture.debugElement.query(
+        By.directive(SearchActionComponent),
+      ).componentInstance;
+      search.setQuery('harbor');
+      await fixture.whenStable();
+      expect(host.queries).toEqual([{ query: 'harbor', scopeId: null }]);
+
+      await new Promise((resolve: (value: unknown) => void) => setTimeout(resolve, 100));
+      expect(host.queries).toEqual([{ query: 'harbor', scopeId: null }]);
+      expect(input().value).toBe('harbor');
+    });
+
     it('waits for minChars, but always reports a cleared field', async () => {
       host.minChars.set(3);
       await fixture.whenStable();
@@ -497,8 +518,8 @@ describe('SearchActionComponent', () => {
       [groups]="groups()"
       [scopes]="scopes"
       [debounce]="0"
-      [compactBelow]="0"
-      [sheetBelow]="0"
+      [compactBelow]="sheetBelow()"
+      [sheetBelow]="sheetBelow()"
       (queryChange)="queries.push($event)"
       (scopeChange)="scopeChanges.push($event)"
     >
@@ -512,9 +533,12 @@ describe('SearchActionComponent', () => {
         <a href="#settings" class="footer-second">Settings</a>
       </div>
     </lib-search-action>
+    <span>Not focusable</span>
+    <button type="button" class="after">After the search</button>
   `,
 })
 class SlotHostComponent {
+  public readonly sheetBelow: WritableSignal<number> = signal(0);
   public readonly groups: WritableSignal<SearchActionGroup[]> = signal([GROUPS[0]]);
   public readonly scopes: SearchActionScope[] = SCOPES;
   public readonly queries: SearchActionQuery[] = [];
@@ -540,7 +564,19 @@ describe('SearchActionComponent slot keyboard', () => {
   };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [SlotHostComponent] }).compileComponents();
+    // jsdom has no layout, so the CDK checker would find nothing visible. Tab order is what is under test.
+    await TestBed.configureTestingModule({
+      imports: [SlotHostComponent],
+      providers: [
+        {
+          provide: InteractivityChecker,
+          useValue: {
+            isFocusable: (element: HTMLElement): boolean => !element.hasAttribute('disabled'),
+            isTabbable: (element: HTMLElement): boolean => element.tabIndex >= 0,
+          },
+        },
+      ],
+    }).compileComponents();
     fixture = TestBed.createComponent(SlotHostComponent);
     await fixture.whenStable();
     input().focus();
@@ -549,7 +585,7 @@ describe('SearchActionComponent slot keyboard', () => {
 
   afterEach(() => fixture.destroy());
 
-  it('tabs from the field into the footer slot, through it, and back to the field', async () => {
+  it('tabs from the field into the footer slot, through it, and on to the page after the component', async () => {
     expect((await key('Tab')).defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(byClass('footer-first'));
 
@@ -557,8 +593,43 @@ describe('SearchActionComponent slot keyboard', () => {
     expect(document.activeElement).toBe(byClass('footer-second'));
 
     await key('Tab');
-    expect(document.activeElement).toBe(input());
-    expect(input().getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(byClass('after'));
+    expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  describe('in the full-screen sheet', () => {
+    beforeEach(() => {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (): Partial<MediaQueryList> => ({
+          matches: true,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }),
+      });
+    });
+
+    afterEach(() => {
+      delete (window as { matchMedia?: unknown }).matchMedia;
+    });
+
+    it('leaves Tab to the focus trap, from the field and from the slot', async () => {
+      fixture.componentInstance.groups.set([]);
+      fixture.componentInstance.sheetBelow.set(100000);
+      await fixture.whenStable();
+      document.querySelector<HTMLButtonElement>('.lib-search-action-trigger')!.click();
+      await fixture.whenStable();
+      await fixture.whenStable();
+      input().value = 'xqzt';
+      input().dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+      expect(document.querySelector('[role="dialog"] .empty-action')).not.toBeNull();
+
+      expect((await key('Tab')).defaultPrevented).toBe(false);
+      byClass('empty-action').focus();
+      expect((await key('Tab')).defaultPrevented).toBe(false);
+      expect((await key('Tab', { shiftKey: true })).defaultPrevented).toBe(false);
+    });
   });
 
   it('goes back with Shift+Tab, from the first slot element to the field', async () => {

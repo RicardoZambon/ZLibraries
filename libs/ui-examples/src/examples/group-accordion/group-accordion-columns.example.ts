@@ -9,7 +9,7 @@ import {
 
 /**
  * Field groups in an accordion. The groups sit in columns that follow the accordion's own width:
- * one under 640px, two from 640px and three from 960px. Narrow the pane and the columns drop,
+ * one under 636px, two from 636px and three from 960px. Narrow the pane and the columns drop,
  * whatever the width of the screen.
  */
 @Component({

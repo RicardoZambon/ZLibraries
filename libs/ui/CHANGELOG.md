@@ -18,9 +18,9 @@ packages are listed under [Package history](#package-history) at the end.
 ### Added
 
 - `lib-search-action` has two public methods. `setQuery(text, scopeId?)` sets the text and, if given,
-  the scope, and emits `queryChange` at once. `setScope(scopeId)` switches the scope as a chip does;
-  `null` returns to all. Called from a button in a slot, both keep the results open and put focus
-  back in the field.
+  the scope, and emits `queryChange` at once, without the debounce or `minChars`.
+  `setScope(scopeId)` switches the scope as a chip does; `null` returns to all. Called from a button
+  in a slot, both keep the results open and put focus back in the field.
 - `lib-data-grid` has a `striped` input. It defaults to `true`, as today; set it to `false` for
   plain rows. Hover and selection look the same either way.
 - `--button-height`, a component token for the minimum height of `lib-button` and the side of an
@@ -29,9 +29,10 @@ packages are listed under [Package history](#package-history) at the end.
 ### Changed
 
 - `lib-group-accordion` sets its columns from its own width instead of the viewport's: one column
-  under 640px, two from 640px, three from 960px. Before, they switched at a viewport of 1024px and
-  1280px. In a wide pane the columns can now appear on a smaller screen, and in a narrow pane on a
-  wide screen there are fewer of them. Nothing to change in your code.
+  under 636px, two from 636px, three from 960px, never more. Before, they switched at a viewport of
+  1024px and 1280px. In a wide pane the columns can now appear on a smaller screen, and in a narrow
+  pane on a wide screen there are fewer of them. A single column now has a 0.75rem gap between its
+  children, as the columns always had. Nothing to change in your code.
 
 ### Deprecated
 
@@ -40,9 +41,10 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 - Buttons and links an app puts in the `lib-search-action` no-results and footer slots can be reached
-  from the keyboard. Tab from the field moves through them and back to the field, and Esc there
-  returns to the field with the text kept. Before, Tab skipped them, because the panel renders
-  outside the page flow.
+  from the keyboard. After the last result group, Tab from the field moves through them and then on
+  to the page, closing the results; Shift+Tab walks back to the field, and Esc there returns to the
+  field with the text kept. In the full-screen sheet the focus trap takes them in page order. Before,
+  Tab skipped them, because the panel renders outside the page flow.
 - Opening the `lib-search-action` popover or full-screen sheet again selects the earlier text, as
   Ctrl+K already did, so typing replaces it.
 - The `lib-search-action` field, its icon button and the sheet's back button show the library's focus
