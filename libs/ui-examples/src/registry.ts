@@ -468,6 +468,31 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     files: [file('ribbon/ribbon-content-sized-parent.example.ts'), file('ribbon/ribbon-item.component.ts')],
   },
 
+  // Search action
+  {
+    id: 'search-action-overview',
+    title: 'In a toolbar',
+    description: 'Records, actions and recent items in groups. Type > for actions; Ctrl+K or / focuses the field.',
+    load: () =>
+      import('./examples/search-action/search-action-overview.example').then((m) => m.SearchActionOverviewExample),
+    files: [file('search-action/search-action-overview.example.ts'), file('search-action/search-action-data.ts')],
+  },
+  {
+    id: 'search-action-async',
+    title: 'Results from a server',
+    description: 'Local actions show at once; the records group shows placeholders until the server answers.',
+    load: () => import('./examples/search-action/search-action-async.example').then((m) => m.SearchActionAsyncExample),
+    files: [file('search-action/search-action-async.example.ts'), file('search-action/search-action-data.ts')],
+  },
+  {
+    id: 'search-action-custom',
+    title: 'Custom rows and texts',
+    description: 'An item template, a no-results block of your own and translated labels.',
+    load: () =>
+      import('./examples/search-action/search-action-custom.example').then((m) => m.SearchActionCustomExample),
+    files: [file('search-action/search-action-custom.example.ts'), file('search-action/search-action-data.ts')],
+  },
+
   // Sidebar
   {
     id: 'sidebar-overview',

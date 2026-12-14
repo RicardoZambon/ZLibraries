@@ -80,7 +80,7 @@ interface ParsedShortcut {
   shift: boolean;
 }
 
-let nextId: number = 0;
+let nextId = 0;
 
 /** Popup positions under the field: aligned to its start, then to its end, then above it. */
 const INLINE_POSITIONS: ConnectedPosition[] = [
@@ -242,7 +242,7 @@ export class SearchActionComponent {
   protected readonly view: Signal<ViewGroup[]> = computed(() => {
     const limit: number = this.activeScopeId() === null ? this.maxPerGroup() : 0;
     const query: string = this.query().trim();
-    let index: number = 0;
+    let index = 0;
 
     return this.groups()
       .filter((group: SearchActionGroup) => group.items.length > 0 || group.loading)
@@ -358,7 +358,7 @@ export class SearchActionComponent {
   });
 
   /** The new-tab keys as the footer shows them. */
-  protected readonly newTabHint: string = this.isApple ? "⌘ Enter" : "Ctrl Enter";
+  protected readonly newTabHint: string = this.isApple ? '⌘ Enter' : 'Ctrl Enter';
 
   /** Accessible name of the icon button, with the shortcut when there is one. */
   protected readonly triggerLabel: Signal<string> = computed(() =>
@@ -404,7 +404,7 @@ export class SearchActionComponent {
   }
 
   /** Closes the results. With `restoreFocus`, focus goes back to where it was before the shortcut. */
-  public close(restoreFocus: boolean = false): void {
+  public close(restoreFocus = false): void {
     if (!this.opened()) {
       return;
     }
@@ -488,9 +488,7 @@ export class SearchActionComponent {
           return;
         }
         event.preventDefault();
-        this.setActive(
-          event.key === 'Home' ? nextEnabled(options, -1, 1) : nextEnabled(options, options.length, -1),
-        );
+        this.setActive(event.key === 'Home' ? nextEnabled(options, -1, 1) : nextEnabled(options, options.length, -1));
         return;
       }
       case 'Tab': {
@@ -645,7 +643,9 @@ export class SearchActionComponent {
       index >= 0 && index < groups.length;
       index += direction
     ) {
-      const option: ViewOption | undefined = groups[index].options.find((candidate: ViewOption) => !candidate.item.disabled);
+      const option: ViewOption | undefined = groups[index].options.find(
+        (candidate: ViewOption) => !candidate.item.disabled,
+      );
       if (option) {
         return option.index;
       }
@@ -688,7 +688,8 @@ export class SearchActionComponent {
     if (this.host.nativeElement.contains(node)) {
       return true;
     }
-    const surface: HTMLElement | null = typeof document !== 'undefined' ? document.getElementById(this.surfaceId) : null;
+    const surface: HTMLElement | null =
+      typeof document !== 'undefined' ? document.getElementById(this.surfaceId) : null;
     return !!surface?.contains(node);
   }
   //#endregion
@@ -702,7 +703,7 @@ export function highlightSegments(text: string, query: string): LabelSegment[] {
   }
   const haystack: string = text.toLowerCase();
   const segments: LabelSegment[] = [];
-  let from: number = 0;
+  let from = 0;
   let at: number = haystack.indexOf(needle);
   while (at !== -1) {
     if (at > from) {
@@ -719,12 +720,12 @@ export function highlightSegments(text: string, query: string): LabelSegment[] {
 }
 
 /** The next enabled option from `start` in `direction`, wrapping only when asked; -1 when none. */
-function nextEnabled(options: ViewOption[], start: number, direction: 1 | -1, wrap: boolean = false): number {
+function nextEnabled(options: ViewOption[], start: number, direction: 1 | -1, wrap = false): number {
   const count: number = options.length;
   if (count === 0) {
     return -1;
   }
-  for (let step: number = 1; step <= count; step++) {
+  for (let step = 1; step <= count; step++) {
     let index: number = start + direction * step;
     if (wrap) {
       index = ((index % count) + count) % count;

@@ -61,6 +61,7 @@ components:
     pages:
       - main-layout
       - sidebar
+      - search-action
       - tabs
       - theme-switch
       - login

@@ -97,8 +97,17 @@ describe('SearchActionComponent', () => {
   const activeLabel = (): string | undefined =>
     document.getElementById(input().getAttribute('aria-activedescendant') ?? '')?.textContent?.trim();
 
-  const key = async (keyName: string, init: KeyboardEventInit = {}, target: EventTarget = input()): Promise<KeyboardEvent> => {
-    const event: KeyboardEvent = new KeyboardEvent('keydown', { key: keyName, bubbles: true, cancelable: true, ...init });
+  const key = async (
+    keyName: string,
+    init: KeyboardEventInit = {},
+    target: EventTarget = input(),
+  ): Promise<KeyboardEvent> => {
+    const event: KeyboardEvent = new KeyboardEvent('keydown', {
+      key: keyName,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
     target.dispatchEvent(event);
     await fixture.whenStable();
     return event;
@@ -150,11 +159,11 @@ describe('SearchActionComponent', () => {
       expect(input().getAttribute('aria-expanded')).toBe('true');
       expect(input().getAttribute('aria-controls')).toBe(listbox()!.id);
       const groups: HTMLElement[] = Array.from(listbox()!.querySelectorAll<HTMLElement>('[role="group"]'));
-      expect(groups.map((group: HTMLElement) => document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent?.trim())).toEqual([
-        'Records',
-        'Actions',
-        'Recent',
-      ]);
+      expect(
+        groups.map((group: HTMLElement) =>
+          document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent?.trim(),
+        ),
+      ).toEqual(['Records', 'Actions', 'Recent']);
       expect(options().length).toBe(5);
       expect(activeLabel()).toContain('Harbor Expansion');
       expect(host.openedChanges).toEqual([true]);
@@ -335,7 +344,9 @@ describe('SearchActionComponent', () => {
       await open();
       await type('harb');
 
-      const marks: string[] = Array.from(options()[0].querySelectorAll('mark')).map((mark: Element) => mark.textContent!);
+      const marks: string[] = Array.from(options()[0].querySelectorAll('mark')).map(
+        (mark: Element) => mark.textContent!,
+      );
       expect(marks).toEqual(['Harb']);
     });
 
@@ -418,7 +429,9 @@ describe('SearchActionComponent', () => {
       await open();
       expect(options().length).toBe(3);
 
-      const chips: HTMLButtonElement[] = Array.from(document.querySelectorAll<HTMLButtonElement>('.lib-search-action-chip'));
+      const chips: HTMLButtonElement[] = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('.lib-search-action-chip'),
+      );
       expect(chips.map((chip: HTMLButtonElement) => chip.textContent?.trim().replace(/\s+/g, ' '))).toEqual([
         'All',
         'Records 2',
@@ -430,7 +443,9 @@ describe('SearchActionComponent', () => {
       await fixture.whenStable();
       expect(options().length).toBe(5);
       expect(host.scopeChanges).toEqual(['records']);
-      expect(document.querySelectorAll<HTMLButtonElement>('.lib-search-action-chip')[1].getAttribute('aria-pressed')).toBe('true');
+      expect(
+        document.querySelectorAll<HTMLButtonElement>('.lib-search-action-chip')[1].getAttribute('aria-pressed'),
+      ).toBe('true');
     });
   });
 

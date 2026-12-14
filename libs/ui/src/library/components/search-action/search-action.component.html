@@ -1,6 +1,8 @@
 <span class="lib-search-action-live visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</span>
 
 @if (mode() === 'inline') {
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus --
+  A click on the icon or the hint focuses the input. Keyboard users reach the input itself. -->
   <div
     class="lib-search-action-field"
     cdkOverlayOrigin
@@ -176,6 +178,9 @@
             </div>
 
             @for (option of group.options; track option.id) {
+              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus --
+              Options are not focusable by design. The input owns the keys and points at the
+              active option through aria-activedescendant. -->
               <div
                 class="lib-search-action-option"
                 role="option"
@@ -252,7 +257,9 @@
         <ng-content select="[searchActionFooter]">
           <span><kbd class="lib-search-action-kbd">↑↓</kbd> {{ text().hintMove }}</span>
           <span><kbd class="lib-search-action-kbd">Enter</kbd> {{ text().hintSelect }}</span>
-          <span><kbd class="lib-search-action-kbd">{{ newTabHint }}</kbd> {{ text().hintNewTab }}</span>
+          <span
+            ><kbd class="lib-search-action-kbd">{{ newTabHint }}</kbd> {{ text().hintNewTab }}</span
+          >
           @if (view().length > 1) {
             <span><kbd class="lib-search-action-kbd">Tab</kbd> {{ text().hintNextGroup }}</span>
           }

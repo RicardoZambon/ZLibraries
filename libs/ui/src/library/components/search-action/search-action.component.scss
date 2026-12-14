@@ -7,7 +7,7 @@
  * they are styled by class rather than through :host.
  */
 :host {
-  @apply relative inline-flex max-w-full align-middle;
+  @apply relative inline-flex max-w-full min-w-0 align-middle;
 }
 
 :host(.mode-inline) {
