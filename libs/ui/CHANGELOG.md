@@ -17,10 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `lib-sidebar` has a `navLabel` input, the accessible name of its `<nav>` landmark. It defaults to
-  "Main navigation"; pass it translated. An empty string leaves the landmark unnamed.
-- The `lib-sidebar` collapse button reports with `aria-expanded` whether the sidebar is expanded.
-
 ### Changed
 
 ### Deprecated
@@ -30,6 +26,14 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 ### ⚠ Breaking Changes / Migration
+
+## [1.18.0] - 2026-12-14
+
+### Added
+
+- `lib-sidebar` has a `navLabel` input, the accessible name of its `<nav>` landmark. It defaults to
+  "Main navigation"; pass it translated. An empty string leaves the landmark unnamed.
+- The `lib-sidebar` collapse button reports with `aria-expanded` whether the sidebar is expanded.
 
 ## [1.17.0] - 2026-12-14
 
@@ -3102,7 +3106,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.17.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.18.0...HEAD
+[1.18.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.18.0
 [1.17.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.17.0
 [1.16.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.16.1
 [1.16.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.16.0
