@@ -17,14 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `fullWidth` on `lib-button`: the button stretches across its container. Before, only the
-  element around the button could be widened; the visible button kept the width of its label.
-- `ariaExpanded` and `ariaHasPopup` on `lib-button`, for a button that opens a menu or a panel.
-  They set `aria-expanded` and `aria-haspopup` on the native button.
-- `focus()` on `lib-button`: moves focus to the native button, for example when a menu closes.
-- `toggleLabel` on `lib-sidebar`: the accessible name of the collapse button, so it can be
-  translated. It defaults to "Toggle navigation", as before.
-
 ### Changed
 
 ### Deprecated
@@ -34,6 +26,18 @@ packages are listed under [Package history](#package-history) at the end.
 ### Fixed
 
 ### ⚠ Breaking Changes / Migration
+
+## [1.17.0] - 2026-12-14
+
+### Added
+
+- `fullWidth` on `lib-button`: the button stretches across its container. Before, only the
+  element around the button could be widened; the visible button kept the width of its label.
+- `ariaExpanded` and `ariaHasPopup` on `lib-button`, for a button that opens a menu or a panel.
+  They set `aria-expanded` and `aria-haspopup` on the native button.
+- `focus()` on `lib-button`: moves focus to the native button, for example when a menu closes.
+- `toggleLabel` on `lib-sidebar`: the accessible name of the collapse button, so it can be
+  translated. It defaults to "Toggle navigation", as before.
 
 ## [1.16.1] - 2026-12-11
 
@@ -3094,7 +3098,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.16.1...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.17.0...HEAD
+[1.17.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.17.0
 [1.16.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.16.1
 [1.16.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.16.0
 [1.15.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.15.0
