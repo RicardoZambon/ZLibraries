@@ -110,7 +110,7 @@
     [placeholder]="placeholder()"
     [disabled]="disabled()"
     [attr.aria-label]="accessibleName()"
-    [attr.aria-expanded]="expanded()"
+    [attr.aria-expanded]="expanded() && hasListbox()"
     [attr.aria-controls]="expanded() && hasListbox() ? listboxId : null"
     [attr.aria-activedescendant]="activeOptionId()"
     [attr.aria-describedby]="activeScope() ? scopePillId : null"

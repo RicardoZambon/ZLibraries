@@ -373,8 +373,9 @@ describe('SearchActionComponent', () => {
       await open();
       await type('xqzt');
 
+      // No listbox to control, so the combobox reports collapsed; the block is shown and announced.
       expect(listbox()).toBeNull();
-      expect(input().getAttribute('aria-expanded')).toBe('true');
+      expect(input().getAttribute('aria-expanded')).toBe('false');
       expect(input().getAttribute('aria-controls')).toBeNull();
       expect(document.querySelector('.lib-search-action-empty')?.textContent).toContain('No results for “xqzt”');
       expect(live()).toBe('No results for “xqzt”');
