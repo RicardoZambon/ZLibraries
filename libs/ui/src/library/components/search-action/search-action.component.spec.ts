@@ -1,4 +1,4 @@
-import { Component, signal, WritableSignal } from '@angular/core';
+import { Component, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { highlightSegments, SearchActionComponent } from './search-action.component';
 import {
@@ -492,8 +492,21 @@ describe('SearchActionComponent', () => {
 @Component({
   imports: [SearchActionComponent],
   template: `
-    <lib-search-action [groups]="groups()" [debounce]="0" [compactBelow]="0" [sheetBelow]="0">
-      <div searchActionEmpty><button type="button" class="empty-action">Search everywhere</button></div>
+    <lib-search-action
+      #searchField
+      [groups]="groups()"
+      [scopes]="scopes"
+      [debounce]="0"
+      [compactBelow]="0"
+      [sheetBelow]="0"
+      (queryChange)="queries.push($event)"
+      (scopeChange)="scopeChanges.push($event)"
+    >
+      <div searchActionEmpty>
+        <button type="button" class="empty-action" (click)="searchField.setQuery('', 'actions')">
+          Show all actions
+        </button>
+      </div>
       <div searchActionFooter>
         <button type="button" class="footer-first">Help</button>
         <a href="#settings" class="footer-second">Settings</a>
@@ -503,6 +516,10 @@ describe('SearchActionComponent', () => {
 })
 class SlotHostComponent {
   public readonly groups: WritableSignal<SearchActionGroup[]> = signal([GROUPS[0]]);
+  public readonly scopes: SearchActionScope[] = SCOPES;
+  public readonly queries: SearchActionQuery[] = [];
+  public readonly scopeChanges: (string | null)[] = [];
+  public readonly search: Signal<SearchActionComponent> = viewChild.required(SearchActionComponent);
 }
 
 describe('SearchActionComponent slot keyboard', () => {
@@ -582,6 +599,63 @@ describe('SearchActionComponent slot keyboard', () => {
     expect(document.activeElement).toBe(byClass('empty-action'));
     await key('Tab');
     expect(document.activeElement).toBe(byClass('footer-first'));
+  });
+
+  describe('setQuery and setScope', () => {
+    const host = (): SlotHostComponent => fixture.componentInstance;
+
+    it('sets the text and scope from a slot button, emits once, and keeps the results open with focus in the field', async () => {
+      host().groups.set([]);
+      input().value = 'xqzt';
+      input().dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+      const before: number = host().queries.length;
+
+      await key('Tab');
+      expect(document.activeElement).toBe(byClass('empty-action'));
+      byClass('empty-action').click();
+      host().groups.set([GROUPS[1]]);
+      await fixture.whenStable();
+
+      expect(host().queries.slice(before)).toEqual([{ query: '', scopeId: 'actions' }]);
+      expect(host().scopeChanges).toEqual(['actions']);
+      expect(input().value).toBe('');
+      expect(document.activeElement).toBe(input());
+      expect(input().getAttribute('aria-expanded')).toBe('true');
+      expect(document.getElementById(input().getAttribute('aria-describedby')!)?.textContent).toBe('Actions');
+
+      // The arrows work at once: the first enabled action is active, and the disabled one is skipped.
+      const active = (): string | undefined =>
+        document.getElementById(input().getAttribute('aria-activedescendant') ?? '')?.textContent?.trim();
+      expect(active()).toContain('Export Harbor');
+      await key('ArrowDown');
+      expect(active()).toContain('Export Harbor');
+    });
+
+    it('keeps the scope when setQuery leaves it out, and setScope(null) returns to all', async () => {
+      host().search().setScope('actions');
+      await fixture.whenStable();
+      host().search().setQuery('exp');
+      await fixture.whenStable();
+      expect(host().queries.at(-1)).toEqual({ query: 'exp', scopeId: 'actions' });
+      expect(input().value).toBe('exp');
+
+      host().search().setScope(null);
+      await fixture.whenStable();
+      expect(host().queries.at(-1)).toEqual({ query: 'exp', scopeId: null });
+      expect(host().scopeChanges).toEqual(['actions', null]);
+    });
+
+    it('does not take focus when called while focus is elsewhere on the page', async () => {
+      input().blur();
+      document.body.focus();
+      host().search().setQuery('harb', 'records');
+      await fixture.whenStable();
+
+      expect(document.activeElement).not.toBe(input());
+      expect(host().queries.at(-1)).toEqual({ query: 'harb', scopeId: 'records' });
+      expect(input().value).toBe('harb');
+    });
   });
 
   it('closes when focus leaves the slot for the page', async () => {

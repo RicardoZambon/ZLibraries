@@ -432,6 +432,41 @@ export class SearchActionComponent {
     }
   }
 
+  /**
+   * Sets the query from code, as if the user had typed it, and emits `queryChange` at once, without
+   * the debounce. Pass `scopeId` to switch scope in the same step (`null` for all); leave it out to
+   * keep the current one. A prefix in `text` is taken literally. Called from content in the
+   * results, such as a button in a slot, it keeps the results open and moves focus to the field.
+   */
+  public setQuery(text: string, scopeId?: string | null): void {
+    const input: HTMLInputElement | null = this.inputElement();
+    if (input) {
+      input.value = text;
+    }
+    this.query.set(text);
+    if (scopeId !== undefined && scopeId !== this.activeScopeId()) {
+      this.activeScopeId.set(scopeId);
+      this.scopeChange.emit(scopeId);
+    }
+    this.keepFocusInField();
+    this.emitQuery();
+  }
+
+  /**
+   * Turns a scope on from code, as its chip does, and emits `scopeChange` and `queryChange`.
+   * `null` returns to all. Called from content in the results, it keeps them open and moves focus
+   * to the field.
+   */
+  public setScope(scopeId: string | null): void {
+    this.keepFocusInField();
+    if (this.activeScopeId() === scopeId) {
+      return;
+    }
+    this.activeScopeId.set(scopeId);
+    this.scopeChange.emit(scopeId);
+    this.emitQuery();
+  }
+
   /** Closes the results. With `restoreFocus`, focus goes back to where it was before the shortcut. */
   public close(restoreFocus = false): void {
     if (!this.opened()) {
@@ -641,14 +676,6 @@ export class SearchActionComponent {
     this.focus();
   }
 
-  protected setScope(scopeId: string | null): void {
-    if (this.activeScopeId() === scopeId) {
-      return;
-    }
-    this.activeScopeId.set(scopeId);
-    this.scopeChange.emit(scopeId);
-    this.emitQuery();
-  }
   //#endregion
 
   //#region Private methods
@@ -756,6 +783,22 @@ export class SearchActionComponent {
       FOCUSABLE.map((focusable: string) => slot + ' ' + focusable),
     ).join(', ');
     return Array.from(surface.querySelectorAll<HTMLElement>(selector));
+  }
+
+  /**
+   * When focus is in the component, such as on a slot button that called `setQuery`, keeps the results
+   * open and puts focus back in the field, so the arrow keys work at once. Leaves focus elsewhere alone.
+   */
+  private keepFocusInField(): void {
+    const active: Element | null = typeof document !== 'undefined' ? document.activeElement : null;
+    if (!active || !this.isInside(active)) {
+      return;
+    }
+    this.open();
+    const input: HTMLInputElement | null = this.inputElement();
+    if (input && active !== input) {
+      input.focus();
+    }
   }
 
   private inputElement(): HTMLInputElement | null {

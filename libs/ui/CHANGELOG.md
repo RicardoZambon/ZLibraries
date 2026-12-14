@@ -17,6 +17,10 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `lib-search-action` has two public methods. `setQuery(text, scopeId?)` sets the text and, if given,
+  the scope, and emits `queryChange` at once. `setScope(scopeId)` switches the scope as a chip does;
+  `null` returns to all. Called from a button in a slot, both keep the results open and put focus
+  back in the field.
 - `lib-data-grid` has a `striped` input. It defaults to `true`, as today; set it to `false` for
   plain rows. Hover and selection look the same either way.
 - `--button-height`, a component token for the minimum height of `lib-button` and the side of an

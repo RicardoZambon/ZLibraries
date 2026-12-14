@@ -72,6 +72,27 @@ The thresholds are viewport widths in pixels:
 Set a threshold to `0` to turn that step off. They are viewport widths, not the toolbar's width,
 because the sheet changes what the component is, a modal dialog, and not only its layout.
 
+### From code
+
+`setQuery(text, scopeId?)` sets the text, as if the user had typed it, and emits `queryChange` at once.
+Pass `scopeId` to switch scope in the same step, or `null` for all; leave it out to keep the scope.
+`setScope(scopeId)` switches scope alone, as a chip does. Both emit `scopeChange` when the scope
+changes.
+
+Called from a button in a slot, both keep the results open and put focus back in the field, so the
+arrow keys work at once. Called while focus is elsewhere on the page, they leave it there.
+
+```html
+<lib-search-action #search [groups]="groups()" [scopes]="scopes" (queryChange)="find($event)">
+  <div searchActionEmpty>
+    <lib-button intent="secondary" (click)="search.setQuery('', 'actions')">Show all actions</lib-button>
+  </div>
+</lib-search-action>
+```
+
+`focus()` opens the results and moves focus into the field, as the shortcut does. `close()` closes
+them; `close(true)` also returns focus to where it was before the shortcut.
+
 ### Your own rows and texts
 
 - An `<ng-template #item let-item let-query="query">` replaces the content of each row. The row

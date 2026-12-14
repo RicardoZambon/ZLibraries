@@ -223,7 +223,9 @@ export const KeyboardFocusSheetDark: Story = {
 
 /**
  * A button in the no-results slot joins the field's Tab order: Tab from the field reaches it, and Esc
- * returns to the field with the text kept. The play function walks it.
+ * returns to the field with the text kept. Pressing it calls `setQuery('', 'actions')`: the text clears,
+ * the Actions scope turns on, and focus is back in the field with the results open. The play function
+ * walks it.
  */
 export const SlotKeyboard: Story = {
   render: CustomTemplates.render,
@@ -236,6 +238,14 @@ export const SlotKeyboard: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(field()).toHaveFocus();
     await expect(field().value).toBe('xqzt');
+
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await settle();
+    await expect(field()).toHaveFocus();
+    await expect(field().value).toBe('');
+    await expect(field()).toHaveAttribute('aria-expanded', 'true');
+    await expect(document.querySelector('.lib-search-action-scope-pill')).toHaveTextContent('Actions');
   },
 };
 
