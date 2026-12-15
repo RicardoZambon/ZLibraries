@@ -36,24 +36,28 @@
     }
   }
 
-  // Match the notifications dropdown chrome (border, radius, background, shadow) for consistency.
+  // The frame, its gap to the button and its layer follow the shared floating-surface tokens (see
+  // variables.scss), like the notifications panel beside it.
   ul {
-    @apply min-w-[11rem] mt-1 p-1 z-50;
-    @apply border backdrop-blur-none;
-    border-radius: var(--radius-control);
-    border-color: var(--color-line);
+    @apply min-w-[11rem];
+    @apply backdrop-blur-none;
+    margin-top: var(--popover-offset);
+    z-index: var(--z-popover);
+    padding: var(--popover-padding);
+    border: var(--popover-border);
+    border-radius: var(--popover-radius);
     background-color: var(--popover-bg);
-    box-shadow: var(--shadow-overlay);
+    box-shadow: var(--popover-shadow);
 
     .dropdown-item {
-      @apply flex items-center gap-2 w-full px-3 py-2 rounded-sm cursor-pointer select-none;
+      @apply flex items-center gap-2 w-full px-3 py-2 cursor-pointer select-none;
       @apply text-left;
+      min-height: var(--popover-item-min-height);
+      border-radius: var(--popover-item-radius);
       font-size: var(--text-body);
       color: var(--color-content-primary);
 
-      &:hover,
-      &:focus-visible {
-        @apply outline-hidden;
+      &:hover {
         background-color: var(--state-hover);
       }
 
@@ -69,6 +73,13 @@
         &:hover {
           background-color: var(--state-selected);
         }
+      }
+
+      // The keyboard-focused row is filled and outlined, as in every list, the chosen row included.
+      &:focus-visible {
+        @apply outline-hidden;
+        background-color: var(--state-selected);
+        box-shadow: inset 0 0 0 1px var(--color-focus-ring);
       }
     }
   }

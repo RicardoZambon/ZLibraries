@@ -41,6 +41,7 @@ import {
   toIsoDate,
   toIsoDateTime,
 } from '../../helpers/locale-format';
+import { readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { LocaleService } from '../../services/locale.service';
 import { CalendarComponent } from '../calendar/calendar.component';
 
@@ -343,11 +344,16 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
         .flexibleConnectedTo(container)
         .withPush(true)
         .withViewportMargin(8)
-        .withPositions([
-          { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
-          { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
-          { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
-        ]),
+        .withPositions(
+          withPopoverOffset(
+            [
+              { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+              { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+              { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+            ],
+            readPopoverOffset(container),
+          ),
+        ),
     });
     this.overlayRef.backdropClick().subscribe(() => this.close(false));
     this.overlayRef.attach(new TemplatePortal(template, this.viewContainerRef));

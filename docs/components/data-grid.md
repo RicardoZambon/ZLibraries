@@ -626,4 +626,5 @@ for the row under the pointer, and `--state-selected` with `--color-line-selecte
 `--color-content-secondary`, `--state-hover` on hover, `--color-danger` for `danger`, and
 `--color-focus-ring` for the keyboard focus ring. Pinned cells use `--color-surface-solid` under
 the row's tint, and `--color-line-strong` for the line at their end. Its corner radius is
-`--surface-radius`, which falls back to `0.5rem`. See [Theming](../guides/design-tokens.md).
+`--surface-radius`, which falls back to `0.5rem`. The column chooser takes its frame and gap from the
+shared floating-surface tokens; see [Floating surfaces](../guides/design-tokens.md#floating-surfaces). See [Theming](../guides/design-tokens.md).

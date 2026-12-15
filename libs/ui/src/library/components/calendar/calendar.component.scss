@@ -11,6 +11,15 @@
   font-size: var(--text-body);
 }
 
+/* Floating under lib-date-input, the frame follows the shared floating-surface tokens (see
+   variables.scss), shadow included. A calendar placed inline keeps the flat frame above. */
+:host(.date-input-calendar) {
+  border: var(--popover-border);
+  border-radius: var(--popover-radius);
+  background-color: var(--popover-bg);
+  box-shadow: var(--popover-shadow);
+}
+
 .calendar-header {
   @apply flex items-center justify-between gap-2;
 }

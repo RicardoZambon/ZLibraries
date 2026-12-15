@@ -18,6 +18,8 @@ import { SidebarService } from '../../services';
 import { BaseComponent } from '../base.component';
 import { SidebarItemComponent } from '../sidebar-item/sidebar-item.component';
 
+let nextSidebarId = 0;
+
 /**
  * The application's navigation sidebar. Loads its menus through `SidebarService`, groups them
  * into regions and closes itself on navigation, Escape or a click outside it on small screens.
@@ -46,6 +48,14 @@ export class SidebarComponent extends BaseComponent implements AfterViewInit, On
    * Defaults to `Main navigation`.
    */
   public readonly navLabel: InputSignal<string> = input('Main navigation');
+
+  /**
+   * Whether the sidebar draws its own collapse button. Defaults to `true`. Set it to `false` when
+   * the application has its own button, for example in a toolbar on small screens. That button
+   * calls `collapse()`, points `aria-controls` at `navId` and binds `aria-expanded` to
+   * `isExpanded()`. Collapsing and its transitions work the same either way.
+   */
+  public readonly showToggle: InputSignal<boolean> = input(true);
   //#endregion
 
   //#region Host listeners
@@ -98,6 +108,12 @@ export class SidebarComponent extends BaseComponent implements AfterViewInit, On
   //#endregion
 
   //#region Properties
+  /** The id of the sidebar's `<nav>`. Point a collapse button's `aria-controls` at it. */
+  public readonly navId: string = `lib-sidebar-nav-${nextSidebarId++}`;
+
+  /** Whether the sidebar is expanded. Bind a collapse button's `aria-expanded` to it. */
+  public readonly isExpanded: Signal<boolean> = computed(() => !this.sidebarService.isCollapsed);
+
   protected get isActive(): boolean {
     return this.sidebarService.isActive;
   }

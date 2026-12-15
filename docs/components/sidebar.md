@@ -99,6 +99,33 @@ Choosing a menu with a URL emits `menuUrlSelected` on the service, or `menuExter
 an external address. The sidebar does not navigate by itself. The [main layout](./main-layout.md)
 listens and opens the tab; outside it, subscribe to these events yourself.
 
+### Your own menu button
+
+Set `[showToggle]="false"` to hide the sidebar's collapse handle, for example when a toolbar button
+takes its place on small screens. Collapsing and its transitions work the same.
+
+Give your button the same wiring as the handle:
+
+- `(click)="sidebar.collapse()"` collapses or expands the sidebar.
+- `[attr.aria-controls]="sidebar.navId"` points at the sidebar's `<nav>`.
+- `[attr.aria-expanded]="sidebar.isExpanded()"` reports whether it is expanded. `isExpanded` is a
+  signal, so the attribute follows every change, whoever collapses the sidebar. Below 768px,
+  "expanded" means the icon rail is showing, not the full-width menu, as with the handle.
+
+```html
+<button
+  type="button"
+  [attr.aria-controls]="sidebar.navId"
+  [attr.aria-expanded]="sidebar.isExpanded()"
+  (click)="sidebar.collapse()"
+>
+  Menu
+</button>
+<lib-sidebar #sidebar [showToggle]="false"></lib-sidebar>
+```
+
+<!-- example: sidebar-external-toggle -->
+
 ### Loading and errors
 
 The sidebar shows `loadingText` until the top-level menus arrive. A top-level request that fails,
@@ -115,7 +142,8 @@ in that case. A failed submenu load marks only that menu.
 - Escape closes a sidebar held open on a small screen.
 - The collapse button is named "Toggle navigation". The library ships no translations: set
   `toggleLabel` to give it a name in the user's language. It reports with `aria-expanded` whether
-  the sidebar is expanded.
+  the sidebar is expanded, and points `aria-controls` at the `<nav>`. A button of your own takes the
+  same two attributes; see "Your own menu button".
 - Parent rows do not report whether they are open (`aria-expanded`).
 
 ## Theming

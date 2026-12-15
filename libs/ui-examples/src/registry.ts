@@ -509,6 +509,14 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     load: () => import('./examples/sidebar/sidebar-overview.example').then((m) => m.SidebarOverviewExample),
     files: [file('sidebar/sidebar-overview.example.ts')],
   },
+  {
+    id: 'sidebar-external-toggle',
+    title: 'Your own menu button',
+    description: 'The sidebar handle hidden, and a toolbar button that collapses the sidebar instead.',
+    load: () =>
+      import('./examples/sidebar/sidebar-external-toggle.example').then((m) => m.SidebarExternalToggleExample),
+    files: [file('sidebar/sidebar-external-toggle.example.ts')],
+  },
 
   // Skeleton
   {

@@ -135,33 +135,51 @@
    dropdown-static rules that used to dress it no longer reach it. They are restated here without
    the positioning: the overlay places the list against the button and flips it when there is no
    room below, which is what the ribbon's `[right]` variant used to approximate by hand. */
+/* The frame and the rows follow the shared floating-surface tokens (see variables.scss): the same
+   frame, padding, row height and states as every other menu. */
 ul.options-dropdown {
-  @apply block min-w-fit select-none py-1;
-  @apply border;
-  border-radius: var(--radius-control);
-  border-color: var(--color-line);
+  @apply block min-w-fit select-none;
+  padding: var(--popover-padding);
+  border: var(--popover-border);
+  border-radius: var(--popover-radius);
   background-color: var(--popover-bg);
-  box-shadow: var(--shadow-overlay);
+  box-shadow: var(--popover-shadow);
   backdrop-filter: blur(var(--blur-popover));
   -webkit-backdrop-filter: blur(var(--blur-popover));
 
   li {
-    @apply py-2 px-4 whitespace-nowrap cursor-pointer;
+    @apply flex items-center gap-2 whitespace-nowrap cursor-pointer;
+    min-height: var(--popover-item-min-height);
+    padding: var(--popover-item-padding);
+    border-radius: var(--popover-item-radius);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-ui);
+    line-height: 1.25rem;
 
-    &.default-option {
-      @apply hidden;
+    /* Restated here: the row's own display above would win over a utility class. */
+    &.default-option,
+    &.hidden {
+      display: none;
     }
 
     &.disabled {
-      @apply pointer-events-none opacity-[.60];
+      @apply pointer-events-none;
+      opacity: var(--opacity-disabled);
     }
 
     &:hover {
-      background-color: var(--state-selected);
+      background-color: var(--state-hover);
     }
 
-    i {
-      @apply mr-1;
+    /* Each row is a Tab stop. The keyboard-active row is filled and outlined, as in every list. */
+    &:focus-visible {
+      outline: none;
+      background-color: var(--state-selected);
+      box-shadow: inset 0 0 0 1px var(--color-focus-ring);
+    }
+
+    &:active {
+      background-color: var(--state-pressed);
     }
   }
 }

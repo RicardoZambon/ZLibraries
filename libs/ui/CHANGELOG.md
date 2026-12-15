@@ -17,7 +17,61 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- Floating-surface tokens. Every panel that opens from a trigger shares one frame: the ribbon
+  button menu, the catalog select list, the search action results, the notifications panel, the
+  language menu, the static dropdown, the data grid column chooser and the date input calendar.
+  New tokens, with their defaults:
+  - `--popover-border`: `1px solid var(--color-line)`
+  - `--popover-radius`: `var(--radius-control)`
+  - `--popover-shadow`: `var(--shadow-overlay)`
+  - `--popover-offset`: `0.25rem`, the gap to the trigger. The overlays read it when they open;
+    use `px` or `rem`.
+  - `--popover-padding`: `0.25rem`, between the frame and its rows
+  - `--popover-item-min-height`: `2.25rem`. Raise it to `2.75rem` for touch screens.
+  - `--popover-item-padding`: `0.5rem 0.625rem`
+  - `--popover-item-radius`: `var(--radius-field)`
+
+  The theming guide lists which part each surface reads.
+
+- Stacking tokens: `--z-modal` (`50`) for the modal, and `--z-popover` (`1000`) for the panels
+  that open inside the top bar, the notifications panel and the language menu. The modal keeps its
+  value. The two panels go from 50 to 1000, which changes nothing on screen: they sit inside the top
+  bar's own stacking context. The other floating surfaces are CDK overlays. They open in the
+  browser's top layer, above the modal and the page, in the order they opened, and no token moves
+  them.
+- `lib-sidebar` has a `showToggle` input. It defaults to `true`; `false` hides the collapse handle
+  for an application that draws its own button. Two new public members wire that button: `navId`,
+  the id of the sidebar's `<nav>` for `aria-controls`, and `isExpanded()`, a signal for
+  `aria-expanded`. The handle now points `aria-controls` at the `<nav>` too.
+
 ### Changed
+
+These follow the floating-surface rules, so some defaults change.
+
+- **Ribbon button menu:**
+  - It opens 4px below the button instead of touching it.
+  - The list padding is 4px on every side, not only at the top and bottom.
+  - Rows are 36px instead of 40px, with 14px text, line height 20px and weight 500. Before, they
+    used 16px text. Side padding is 10px instead of 16px. Corners are 6px instead of square.
+  - Hover uses `--state-hover` instead of the selection colour.
+  - Disabled rows use `--opacity-disabled`. The value is the same, 0.6.
+  - A row focused by keyboard is filled and outlined, as in every other list. Pressed rows use
+    `--state-pressed`.
+- **Catalog select list:**
+  - It opens 4px below the field instead of touching it, with 4px of padding.
+  - Rows have 6px corners and no stripes.
+  - Hover uses `--state-hover` instead of the accent at 25%. It no longer covers the chosen or
+    keyboard-active entry. Rows keep their 2rem height.
+  - The keyboard-active entry gets a 1px focus ring on its fill, so it no longer looks like the
+    chosen one.
+- **Search action results:** the list padding is 4px instead of 6px. The phone sheet is unchanged.
+- **Date input calendar:** it gets the floating-surface shadow. It was the only floating surface
+  without one.
+- **Language menu:** rows have 6px corners instead of 4px. A row focused by keyboard is filled and
+  outlined, as in every other list; before, it showed only the hover tint.
+- The data grid column chooser, the date input calendar and the toast read `--popover-bg`. The
+  value is the same unless you override it. A translucent `--popover-bg` therefore gives
+  translucent toasts, without the menus' backdrop blur.
 
 ### Deprecated
 

@@ -92,5 +92,7 @@ it in a block, a grid cell or a stretched flex item.
 The ribbon has no component tokens. The bar reads `--color-surface-inset`, `--color-line` and
 `--radius-control`. Buttons read `--state-hover`, `--state-pressed`, `--state-selected` and the
 `--color-success-surface`, `--color-warning-surface` and `--color-danger-surface` tokens for their
-result states. The icon colour is a Tailwind text class, set through `color` (default
+result states. A split button's menu takes its frame, gap, padding and rows from the shared
+floating-surface tokens; see [Floating surfaces](../guides/design-tokens.md#floating-surfaces).
+The icon colour is a Tailwind text class, set through `color` (default
 `text-action-icon`, which reads `--color-action-icon`). See [Theming](../guides/design-tokens.md).

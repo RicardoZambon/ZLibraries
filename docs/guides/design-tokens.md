@@ -18,7 +18,8 @@ transparent.
 ## Two kinds of token
 
 - **Component tokens** (`--sidebar-*`, `--tabs-*`, `--group-container-title-*`, `--button-*`, `--modal-*`, `--search-action-*`,
-  `--popover-*`, `--app-backdrop`) style one component each.
+  `--popover-*`, `--z-*`, `--app-backdrop`) style one component each. `--popover-*` and `--z-*` are
+  the exception: they style every floating surface.
   They are the published contract. Override these.
 - **Core tokens** name a role, such as a surface, a piece of text or a line. Component tokens
   derive from them. The core is an implementation detail and may gain or lose tokens.
@@ -145,11 +146,57 @@ These style `lib-button`.
 | `--modal-bg`    | `var(--color-surface-solid)`   | Dialog background. Lets a theme set the dialog apart from the grids and panels beneath it. |
 | `--modal-close` | `var(--color-content-primary)` | Close icon in the header. Shown at 60% opacity.                                            |
 
-### Menus and popovers
+### Floating surfaces
 
-| Token          | Default                      | Role                                                                                                                                            |
-| -------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--popover-bg` | `var(--color-surface-solid)` | Background of floating lists: ribbon button menus, the catalog select list, the notifications panel, the language menu and the static dropdown. |
+Everything that opens over the page from a trigger shares one frame: ribbon button menus, the
+catalog select list, the search action results, the notifications panel, the language menu, the
+static dropdown, the data grid's column chooser and the date input's calendar. Set these on `:root`
+and every one of them follows.
+
+| Token                       | Default                       | Role                                                                                     |
+| --------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------- |
+| `--popover-bg`              | `var(--color-surface-solid)`  | Background. Toasts read it too, so a translucent value gives translucent toasts.         |
+| `--popover-border`          | `1px solid var(--color-line)` | Frame border, as a `border` shorthand.                                                   |
+| `--popover-radius`          | `var(--radius-control)`       | Frame corner.                                                                            |
+| `--popover-shadow`          | `var(--shadow-overlay)`       | Elevation.                                                                               |
+| `--popover-offset`          | `0.25rem`                     | Gap between the trigger and the surface. Read when the surface opens; use `px` or `rem`. |
+| `--popover-padding`         | `0.25rem`                     | Space between the frame and its rows.                                                    |
+| `--popover-item-min-height` | `2.25rem`                     | Minimum height of a menu or list row. Raise it to `2.75rem` for touch screens.           |
+| `--popover-item-padding`    | `0.5rem 0.625rem`             | Padding of a menu row.                                                                   |
+| `--popover-item-radius`     | `var(--radius-field)`         | Corner of a row.                                                                         |
+
+Rows use the core states: `--state-hover` under the pointer, `--state-selected` for the chosen or
+keyboard-active row, `--state-pressed` while pressed and `--opacity-disabled` when disabled. Hover
+never uses the selection colour, so the chosen row stays visible.
+
+Each surface reads the part of the frame that fits it:
+
+| Surface               | Frame | Offset | Padding      | Row height | Row padding | Row corner |
+| --------------------- | ----- | ------ | ------------ | ---------- | ----------- | ---------- |
+| Ribbon button menu    | yes   | yes    | yes          | yes        | yes         | yes        |
+| Catalog select list   | yes   | yes    | yes          | own, 2rem  | own         | yes        |
+| Search action results | yes   | yes    | yes          | yes        | own         | yes        |
+| Language menu         | yes   | yes    | yes          | yes        | own         | yes        |
+| Notifications panel   | yes   | yes    | own, none    | own        | own         | own        |
+| Grid column chooser   | yes   | yes    | own, 0.5rem  | own        | own         | own        |
+| Date input calendar   | yes   | yes    | own, 0.75rem | days       | n/a         | own        |
+| Static dropdown       | yes   | n/a    | own          | own        | own         | own        |
+
+A choice list in a dense form, a panel with a header and the calendar keep their own inner layout.
+The search action sheet on a phone fills the screen and keeps its own frame. The tooltip is an
+inverted label, not a surface, and reads none of these.
+
+### Stacking order
+
+| Token         | Default | Role                                                                          |
+| ------------- | ------- | ----------------------------------------------------------------------------- |
+| `--z-modal`   | `50`    | The modal, over the page and its top bar.                                     |
+| `--z-popover` | `1000`  | The panels that open inside the top bar: notifications and the language menu. |
+
+The other floating surfaces are CDK overlays: ribbon menus, the catalog list, the search action
+results, the column chooser, the calendar, tooltips and toasts. They open in the browser's top
+layer, where `z-index` does not apply. They always sit above the modal and the page, and stack in
+the order they opened, so a list opened from a dialog covers the dialog.
 
 ### Search action
 

@@ -152,5 +152,6 @@ The component has three tokens of its own, for its size:
 
 Its colours read the role tokens: `--color-surface-solid`, `--color-line-strong`,
 `--color-focus-ring` and `--state-selected` for the field and rows,
-`--popover-bg` and `--shadow-overlay` for the results, and `--modal-bg` for the sheet. See
-[Theming](../guides/design-tokens.md).
+`--popover-bg` and `--shadow-overlay` for the results, and `--modal-bg` for the sheet. The results
+take their frame, gap, list padding and row height from the shared floating-surface tokens; see
+[Floating surfaces](../guides/design-tokens.md#floating-surfaces). The sheet does not.

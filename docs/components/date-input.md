@@ -141,8 +141,8 @@ Closing the calendar returns focus to the date field.
 
 The field has no component tokens. It matches `lib-form-input`: `--color-line-strong`,
 `--radius-field`, `--color-surface-solid` and `--color-focus-ring`, with `--color-danger` when
-invalid. The calendar uses `--color-accent` for the chosen day and `--state-hover` on hover. See
-[Theming](../guides/design-tokens.md).
+invalid. The calendar uses `--color-accent` for the chosen day and `--state-hover` on hover. Its
+frame and its gap to the field come from the shared floating-surface tokens. See [Floating surfaces](../guides/design-tokens.md#floating-surfaces).
 
 ## Why not the native input
 
