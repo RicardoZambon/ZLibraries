@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
@@ -64,6 +65,84 @@ describe(SidebarComponent.name, () => {
       toggle(fixture).click();
       await fixture.whenStable();
       expect(toggle(fixture).getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('points aria-controls at the navigation it collapses', async () => {
+      const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
+      await fixture.whenStable();
+
+      const navId: string = fixture.componentInstance.navId;
+      expect(navId).toMatch(/^lib-sidebar-nav-\d+$/);
+      expect(toggle(fixture).getAttribute('aria-controls')).toBe(navId);
+      expect(fixture.nativeElement.querySelector('nav').id).toBe(navId);
+    });
+
+    it('is not drawn when showToggle is false, and comes back when it is true again', async () => {
+      const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
+      fixture.componentRef.setInput('showToggle', false);
+      await fixture.whenStable();
+      expect(toggle(fixture)).toBeNull();
+      expect(fixture.nativeElement.querySelector('.sidebar-toolbar')).toBeNull();
+
+      fixture.componentRef.setInput('showToggle', true);
+      await fixture.whenStable();
+      expect(toggle(fixture)).not.toBeNull();
+    });
+
+    it('still collapses through collapse() with the button hidden, and isExpanded follows', async () => {
+      const fixture: ComponentFixture<SidebarComponent> = TestBed.createComponent(SidebarComponent);
+      fixture.componentRef.setInput('showToggle', false);
+      await fixture.whenStable();
+      const host: HTMLElement = fixture.nativeElement;
+      expect(fixture.componentInstance.isExpanded()).toBe(true);
+      expect(host.classList).toContain('expanded');
+
+      fixture.componentInstance.collapse();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.isExpanded()).toBe(false);
+      expect(host.classList).not.toContain('expanded');
+
+      fixture.componentInstance.collapse();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.isExpanded()).toBe(true);
+      expect(host.classList).toContain('expanded');
+    });
+  });
+
+  describe('an external collapse button', () => {
+    @Component({
+      imports: [SidebarComponent],
+      template: `
+        <button
+          type="button"
+          class="app-toggle"
+          [attr.aria-controls]="sidebar.navId"
+          [attr.aria-expanded]="sidebar.isExpanded()"
+          (click)="sidebar.collapse()"
+        >
+          Menu
+        </button>
+        <lib-sidebar #sidebar [showToggle]="false"></lib-sidebar>
+      `,
+    })
+    class ExternalToggleHost {}
+
+    it('controls the navigation and reports its state through navId and isExpanded', async () => {
+      const fixture: ComponentFixture<ExternalToggleHost> = TestBed.createComponent(ExternalToggleHost);
+      await fixture.whenStable();
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector('.app-toggle');
+      const nav: HTMLElement = fixture.nativeElement.querySelector('lib-sidebar nav');
+
+      expect(button.getAttribute('aria-controls')).toBe(nav.id);
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+
+      button.click();
+      await fixture.whenStable();
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+
+      button.click();
+      await fixture.whenStable();
+      expect(button.getAttribute('aria-expanded')).toBe('true');
     });
   });
 

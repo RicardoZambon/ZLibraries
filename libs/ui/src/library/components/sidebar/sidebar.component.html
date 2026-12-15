@@ -1,16 +1,19 @@
-<div class="sidebar-toolbar">
-  <button
-    type="button"
-    class="sidebar-toggle"
-    (click)="collapse()"
-    [attr.aria-label]="toggleLabel()"
-    [attr.aria-expanded]="!isCollapsed"
-  >
-    <i class="fa-solid fa-angle-left" [class.is-collapsed]="isCollapsed"></i>
-  </button>
-</div>
+@if (showToggle()) {
+  <div class="sidebar-toolbar">
+    <button
+      type="button"
+      class="sidebar-toggle"
+      (click)="collapse()"
+      [attr.aria-label]="toggleLabel()"
+      [attr.aria-controls]="navId"
+      [attr.aria-expanded]="isExpanded()"
+    >
+      <i class="fa-solid fa-angle-left" [class.is-collapsed]="isCollapsed"></i>
+    </button>
+  </div>
+}
 
-<nav [attr.aria-label]="navLabel() || null">
+<nav [id]="navId" [attr.aria-label]="navLabel() || null">
   @if (!isLoading()) {
     <ul>
       @for (region of regions(); track trackByRegion($index, region)) {
