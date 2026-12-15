@@ -1,5 +1,7 @@
-import { Component, signal, WritableSignal } from '@angular/core';
+import { InteractivityChecker } from '@angular/cdk/a11y';
+import { Component, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { highlightSegments, SearchActionComponent } from './search-action.component';
 import {
   SearchActionGroup,
@@ -327,6 +329,25 @@ describe('SearchActionComponent', () => {
       expect(host.queries).toEqual([{ query: 'harb', scopeId: null }]);
     });
 
+    it('emits setQuery at once and cancels a typed query still waiting out the debounce', async () => {
+      host.debounce.set(50);
+      await fixture.whenStable();
+      await open();
+      await type('ha');
+      expect(host.queries).toEqual([]);
+
+      const search: SearchActionComponent = fixture.debugElement.query(
+        By.directive(SearchActionComponent),
+      ).componentInstance;
+      search.setQuery('harbor');
+      await fixture.whenStable();
+      expect(host.queries).toEqual([{ query: 'harbor', scopeId: null }]);
+
+      await new Promise((resolve: (value: unknown) => void) => setTimeout(resolve, 100));
+      expect(host.queries).toEqual([{ query: 'harbor', scopeId: null }]);
+      expect(input().value).toBe('harbor');
+    });
+
     it('waits for minChars, but always reports a cleared field', async () => {
       host.minChars.set(3);
       await fixture.whenStable();
@@ -489,6 +510,234 @@ describe('SearchActionComponent', () => {
   });
 });
 
+@Component({
+  imports: [SearchActionComponent],
+  template: `
+    <lib-search-action
+      #searchField
+      [groups]="groups()"
+      [scopes]="scopes"
+      [debounce]="0"
+      [compactBelow]="sheetBelow()"
+      [sheetBelow]="sheetBelow()"
+      (queryChange)="queries.push($event)"
+      (scopeChange)="scopeChanges.push($event)"
+    >
+      <div searchActionEmpty>
+        <button type="button" class="empty-action" (click)="searchField.setQuery('', 'actions')">
+          Show all actions
+        </button>
+      </div>
+      <div searchActionFooter>
+        <button type="button" class="footer-first">Help</button>
+        <a href="#settings" class="footer-second">Settings</a>
+      </div>
+    </lib-search-action>
+    <span>Not focusable</span>
+    <button type="button" class="after">After the search</button>
+  `,
+})
+class SlotHostComponent {
+  public readonly sheetBelow: WritableSignal<number> = signal(0);
+  public readonly groups: WritableSignal<SearchActionGroup[]> = signal([GROUPS[0]]);
+  public readonly scopes: SearchActionScope[] = SCOPES;
+  public readonly queries: SearchActionQuery[] = [];
+  public readonly scopeChanges: (string | null)[] = [];
+  public readonly search: Signal<SearchActionComponent> = viewChild.required(SearchActionComponent);
+}
+
+describe('SearchActionComponent slot keyboard', () => {
+  let fixture: ComponentFixture<SlotHostComponent>;
+
+  const input = (): HTMLInputElement => document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+  const byClass = (name: string): HTMLElement => document.querySelector<HTMLElement>(`.${name}`)!;
+  const key = async (keyName: string, init: KeyboardEventInit = {}): Promise<KeyboardEvent> => {
+    const event: KeyboardEvent = new KeyboardEvent('keydown', {
+      key: keyName,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    (document.activeElement ?? document.body).dispatchEvent(event);
+    await fixture.whenStable();
+    return event;
+  };
+
+  beforeEach(async () => {
+    // jsdom has no layout, so the CDK checker would find nothing visible. Tab order is what is under test.
+    await TestBed.configureTestingModule({
+      imports: [SlotHostComponent],
+      providers: [
+        {
+          provide: InteractivityChecker,
+          useValue: {
+            isFocusable: (element: HTMLElement): boolean => !element.hasAttribute('disabled'),
+            isTabbable: (element: HTMLElement): boolean => element.tabIndex >= 0,
+          },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(SlotHostComponent);
+    await fixture.whenStable();
+    input().focus();
+    await fixture.whenStable();
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it('tabs from the field into the footer slot, through it, and on to the page after the component', async () => {
+    expect((await key('Tab')).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(byClass('footer-first'));
+
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('footer-second'));
+
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('after'));
+    expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  describe('in the full-screen sheet', () => {
+    beforeEach(() => {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (): Partial<MediaQueryList> => ({
+          matches: true,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }),
+      });
+    });
+
+    afterEach(() => {
+      delete (window as { matchMedia?: unknown }).matchMedia;
+    });
+
+    it('leaves Tab to the focus trap, from the field and from the slot', async () => {
+      fixture.componentInstance.groups.set([]);
+      fixture.componentInstance.sheetBelow.set(100000);
+      await fixture.whenStable();
+      document.querySelector<HTMLButtonElement>('.lib-search-action-trigger')!.click();
+      await fixture.whenStable();
+      await fixture.whenStable();
+      input().value = 'xqzt';
+      input().dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+      expect(document.querySelector('[role="dialog"] .empty-action')).not.toBeNull();
+
+      expect((await key('Tab')).defaultPrevented).toBe(false);
+      byClass('empty-action').focus();
+      expect((await key('Tab')).defaultPrevented).toBe(false);
+      expect((await key('Tab', { shiftKey: true })).defaultPrevented).toBe(false);
+    });
+  });
+
+  it('goes back with Shift+Tab, from the first slot element to the field', async () => {
+    await key('Tab');
+    await key('Tab');
+    await key('Tab', { shiftKey: true });
+    expect(document.activeElement).toBe(byClass('footer-first'));
+
+    await key('Tab', { shiftKey: true });
+    expect(document.activeElement).toBe(input());
+  });
+
+  it('still lets Shift+Tab from the field leave, as before', async () => {
+    expect((await key('Tab', { shiftKey: true })).defaultPrevented).toBe(false);
+  });
+
+  it('returns to the field on Esc and keeps the text', async () => {
+    input().value = 'harb';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('footer-first'));
+
+    const escape: KeyboardEvent = await key('Escape');
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(input());
+    expect(input().value).toBe('harb');
+    expect(input().getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('reaches a button in the empty-state slot when nothing matches', async () => {
+    fixture.componentInstance.groups.set([]);
+    input().value = 'xqzt';
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('empty-action'));
+    await key('Tab');
+    expect(document.activeElement).toBe(byClass('footer-first'));
+  });
+
+  describe('setQuery and setScope', () => {
+    const host = (): SlotHostComponent => fixture.componentInstance;
+
+    it('sets the text and scope from a slot button, emits once, and keeps the results open with focus in the field', async () => {
+      host().groups.set([]);
+      input().value = 'xqzt';
+      input().dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+      const before: number = host().queries.length;
+
+      await key('Tab');
+      expect(document.activeElement).toBe(byClass('empty-action'));
+      byClass('empty-action').click();
+      host().groups.set([GROUPS[1]]);
+      await fixture.whenStable();
+
+      expect(host().queries.slice(before)).toEqual([{ query: '', scopeId: 'actions' }]);
+      expect(host().scopeChanges).toEqual(['actions']);
+      expect(input().value).toBe('');
+      expect(document.activeElement).toBe(input());
+      expect(input().getAttribute('aria-expanded')).toBe('true');
+      expect(document.getElementById(input().getAttribute('aria-describedby')!)?.textContent).toBe('Actions');
+
+      // The arrows work at once: the first enabled action is active, and the disabled one is skipped.
+      const active = (): string | undefined =>
+        document.getElementById(input().getAttribute('aria-activedescendant') ?? '')?.textContent?.trim();
+      expect(active()).toContain('Export Harbor');
+      await key('ArrowDown');
+      expect(active()).toContain('Export Harbor');
+    });
+
+    it('keeps the scope when setQuery leaves it out, and setScope(null) returns to all', async () => {
+      host().search().setScope('actions');
+      await fixture.whenStable();
+      host().search().setQuery('exp');
+      await fixture.whenStable();
+      expect(host().queries.at(-1)).toEqual({ query: 'exp', scopeId: 'actions' });
+      expect(input().value).toBe('exp');
+
+      host().search().setScope(null);
+      await fixture.whenStable();
+      expect(host().queries.at(-1)).toEqual({ query: 'exp', scopeId: null });
+      expect(host().scopeChanges).toEqual(['actions', null]);
+    });
+
+    it('does not take focus when called while focus is elsewhere on the page', async () => {
+      input().blur();
+      document.body.focus();
+      host().search().setQuery('harb', 'records');
+      await fixture.whenStable();
+
+      expect(document.activeElement).not.toBe(input());
+      expect(host().queries.at(-1)).toEqual({ query: 'harb', scopeId: 'records' });
+      expect(input().value).toBe('harb');
+    });
+  });
+
+  it('closes when focus leaves the slot for the page', async () => {
+    await key('Tab');
+    byClass('footer-first').dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
+    await fixture.whenStable();
+
+    expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
 describe('SearchActionComponent on narrow screens', () => {
   let width: number;
 
@@ -571,6 +820,30 @@ describe('SearchActionComponent on narrow screens', () => {
     await fixture.whenStable();
 
     expect(document.activeElement).toBe(trigger);
+    fixture.destroy();
+  });
+
+  it('selects the earlier text when the sheet opens again, so typing replaces it', async () => {
+    width = 375;
+    const fixture: ComponentFixture<HostComponent> = await render();
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('.lib-search-action-trigger');
+    trigger.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const first: HTMLInputElement = document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    first.value = 'harb';
+    first.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    document.querySelector<HTMLButtonElement>('.lib-search-action-back')!.click();
+    await fixture.whenStable();
+
+    trigger.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const reopened: HTMLInputElement = document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    expect(document.activeElement).toBe(reopened);
+    expect(reopened.value).toBe('harb');
+    expect([reopened.selectionStart, reopened.selectionEnd]).toEqual([0, 4]);
     fixture.destroy();
   });
 

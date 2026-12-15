@@ -14,7 +14,7 @@
    * in the top bar, so a row that mixes them sits on one line. A minimum rather than a height, so
    * a label that wraps still has room.
    */
-  @apply min-h-9;
+  min-height: var(--button-height);
   border-radius: var(--radius-control);
   font-size: var(--text-body);
   font-family: var(--font-display);
@@ -46,7 +46,8 @@
    * between the icons. An icon-only button is a square of the control height.
    */
   &:has(.lib-button-label:empty) {
-    @apply w-9 px-0;
+    @apply px-0;
+    width: var(--button-height);
   }
 }
 

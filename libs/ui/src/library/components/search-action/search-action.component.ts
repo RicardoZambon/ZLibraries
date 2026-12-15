@@ -1,4 +1,4 @@
-import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { CdkTrapFocus, InteractivityChecker } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -81,6 +81,19 @@ interface ParsedShortcut {
 }
 
 let nextId = 0;
+
+/** The slots whose content joins the field's Tab order. */
+const SLOT_SELECTORS: string[] = ['.lib-search-action-empty', '.lib-search-action-footer'];
+
+/** What the browser itself would put in the Tab order. */
+const FOCUSABLE: string[] = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+];
 
 /** Popup positions under the field: aligned to its start, then to its end, then above it. */
 const INLINE_POSITIONS: ConnectedPosition[] = [
@@ -366,6 +379,7 @@ export class SearchActionComponent {
   );
 
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly interactivity: InteractivityChecker = inject(InteractivityChecker);
   private readonly injector: Injector = inject(Injector);
   private debounceHandle: ReturnType<typeof setTimeout> | undefined;
   private lastEmitted: string | null = null;
@@ -406,8 +420,52 @@ export class SearchActionComponent {
       input.focus();
       input.select();
     } else {
-      afterNextRender(() => this.inputElement()?.focus(), { injector: this.injector });
+      // The icon button opens a popover or the sheet, which renders the field afterwards. The text is
+      // selected there too, so typing replaces the last query rather than adding to it.
+      afterNextRender(
+        () => {
+          const rendered: HTMLInputElement | null = this.inputElement();
+          rendered?.focus();
+          rendered?.select();
+        },
+        { injector: this.injector },
+      );
     }
+  }
+
+  /**
+   * Sets the query from code, as if the user had typed it, and emits `queryChange` at once, without
+   * the debounce. Pass `scopeId` to switch scope in the same step (`null` for all); leave it out to
+   * keep the current one. A prefix in `text` is taken literally, and `minChars` does not apply. Called from content in the
+   * results, such as a button in a slot, it keeps the results open and moves focus to the field.
+   */
+  public setQuery(text: string, scopeId?: string | null): void {
+    const input: HTMLInputElement | null = this.inputElement();
+    if (input) {
+      input.value = text;
+    }
+    this.query.set(text);
+    if (scopeId !== undefined && scopeId !== this.activeScopeId()) {
+      this.activeScopeId.set(scopeId);
+      this.scopeChange.emit(scopeId);
+    }
+    this.keepFocusInField();
+    this.emitQuery();
+  }
+
+  /**
+   * Turns a scope on from code, as its chip does, and emits `scopeChange` and `queryChange`.
+   * `null` returns to all. Called from content in the results, it keeps them open and moves focus
+   * to the field.
+   */
+  public setScope(scopeId: string | null): void {
+    this.keepFocusInField();
+    if (this.activeScopeId() === scopeId) {
+      return;
+    }
+    this.activeScopeId.set(scopeId);
+    this.scopeChange.emit(scopeId);
+    this.emitQuery();
   }
 
   /** Closes the results. With `restoreFocus`, focus goes back to where it was before the shortcut. */
@@ -455,6 +513,37 @@ export class SearchActionComponent {
       event.preventDefault();
       event.stopPropagation();
       this.close(true);
+    }
+  }
+
+  /**
+   * Tab and Shift+Tab move through the focusable content of the empty-state and footer slots and
+   * then back to the field. Esc there returns to the field and keeps the text.
+   */
+  protected onPanelKeydown(event: KeyboardEvent): void {
+    const slots: HTMLElement[] = this.slotFocusables();
+    const index: number = slots.indexOf(event.target as HTMLElement);
+    if (index === -1) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.inputElement()?.focus();
+    } else if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      // The sheet's focus trap already cycles through the field, the slots and the back button.
+      if (this.mode() === 'sheet') {
+        return;
+      }
+      event.preventDefault();
+      const next: HTMLElement | undefined = slots[index + (event.shiftKey ? -1 : 1)];
+      if (next) {
+        next.focus();
+      } else if (event.shiftKey) {
+        this.inputElement()?.focus();
+      } else {
+        this.leaveForward();
+      }
     }
   }
 
@@ -515,6 +604,16 @@ export class SearchActionComponent {
         if (target >= 0) {
           event.preventDefault();
           this.setActive(target);
+          return;
+        }
+        // Past the last group, Tab moves into the empty-state and footer slots. The panel renders
+        // outside the page flow, so the browser's own Tab order would skip them. In the sheet the
+        // slots follow the field in the page, and its focus trap moves through them on its own.
+        const first: HTMLElement | undefined =
+          event.shiftKey || this.mode() === 'sheet' ? undefined : this.slotFocusables()[0];
+        if (first) {
+          event.preventDefault();
+          first.focus();
         }
         return;
       }
@@ -591,14 +690,6 @@ export class SearchActionComponent {
     this.focus();
   }
 
-  protected setScope(scopeId: string | null): void {
-    if (this.activeScopeId() === scopeId) {
-      return;
-    }
-    this.activeScopeId.set(scopeId);
-    this.scopeChange.emit(scopeId);
-    this.emitQuery();
-  }
   //#endregion
 
   //#region Private methods
@@ -692,6 +783,58 @@ export class SearchActionComponent {
     if (key !== this.lastEmitted) {
       this.lastEmitted = key;
       this.queryChange.emit(query);
+    }
+  }
+
+  /** The focusable elements an app placed in the empty-state and footer slots, in page order. */
+  private slotFocusables(): HTMLElement[] {
+    const surface: HTMLElement | null =
+      typeof document !== 'undefined' ? document.getElementById(this.surfaceId) : null;
+    if (!surface) {
+      return [];
+    }
+    const selector: string = SLOT_SELECTORS.flatMap((slot: string) =>
+      FOCUSABLE.map((focusable: string) => slot + ' ' + focusable),
+    ).join(', ');
+    return Array.from(surface.querySelectorAll<HTMLElement>(selector));
+  }
+
+  /**
+   * When focus is in the component, such as on a slot button that called `setQuery`, keeps the results
+   * open and puts focus back in the field, so the arrow keys work at once. Leaves focus elsewhere alone.
+   */
+  private keepFocusInField(): void {
+    const active: Element | null = typeof document !== 'undefined' ? document.activeElement : null;
+    if (!active || !this.isInside(active)) {
+      return;
+    }
+    this.open();
+    const input: HTMLInputElement | null = this.inputElement();
+    if (input && active !== input) {
+      input.focus();
+    }
+  }
+
+  /**
+   * Tab past the last slot element: closes the results and moves focus to the first tabbable element
+   * after the component, where Tab past the last group goes. With none, the field loses focus.
+   */
+  private leaveForward(): void {
+    const host: HTMLElement = this.host.nativeElement;
+    const surface: HTMLElement | null = document.getElementById(this.surfaceId);
+    const after: HTMLElement | undefined = Array.from(document.body.querySelectorAll<HTMLElement>('*')).find(
+      (element: HTMLElement) =>
+        (host.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+        !host.contains(element) &&
+        !surface?.contains(element) &&
+        this.interactivity.isFocusable(element) &&
+        this.interactivity.isTabbable(element),
+    );
+    this.close(false);
+    if (after) {
+      after.focus();
+    } else {
+      this.inputElement()?.blur();
     }
   }
 

@@ -30,6 +30,14 @@ translated: pass translated text, for example through the `translate` pipe.
 Each accordion opens and closes on its own. Opening one does not close the others, and there is no
 input to set the state from outside.
 
+### Columns
+
+The content sits in columns that follow the accordion's own width, not the screen's: one column
+under 636px, two from 636px and three from 960px, never more. Each direct child, such as a `lib-form-group`,
+takes one cell. In a narrow pane on a wide screen the fields keep a usable width.
+
+<!-- example: group-accordion-columns -->
+
 Accordions are the sections that [group scroll spy](./group-scroll-spy.md) lists in its strip of
 links.
 

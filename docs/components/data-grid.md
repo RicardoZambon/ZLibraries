@@ -359,6 +359,19 @@ A `rowHeight` of your own wins in either density. The rule is: a compact grid us
 your configs provider sets it. Setting `rowHeight: 41.6` yourself is the same as not setting it.
 `DataGridDataset.effectiveRowHeight` gives the height the grid uses.
 
+## Stripes
+
+Every other row is shaded, so the eye can follow a row across a wide grid. Set `striped` to
+`false` for plain rows:
+
+```html
+<lib-data-grid [striped]="false"></lib-data-grid>
+```
+
+Plain rows suit a theme where the stripe lowers the contrast of the text on it, as in some dark
+themes, or a grid where the selected row must stand out. Hover and selection look the same either
+way.
+
 ## Small screens
 
 When the columns are wider than the grid, the rows scroll sideways and the header follows them.
@@ -608,8 +621,8 @@ cell, such as a button or an input. Escape is left to the page, for example to c
 ## Theming
 
 The grid has no component tokens. It reads `--color-surface-solid`, `--color-line` and
-`--color-line-strong` for its frame and header, `--state-hover` for the row under the pointer and
-`--state-selected` with `--color-line-selected` for selected rows. Row action buttons use
+`--color-line-strong` for its frame and header, `--state-hover` for the striped rows, `--state-selected`
+for the row under the pointer, and `--state-selected` with `--color-line-selected` for selected rows. Row action buttons use
 `--color-content-secondary`, `--state-hover` on hover, `--color-danger` for `danger`, and
 `--color-focus-ring` for the keyboard focus ring. Pinned cells use `--color-surface-solid` under
 the row's tint, and `--color-line-strong` for the line at their end. Its corner radius is

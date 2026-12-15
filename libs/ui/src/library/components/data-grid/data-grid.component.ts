@@ -94,6 +94,7 @@ let nextColumnChooserId = 0;
     '[class.has-column-chooser]': 'showColumnChooser && !isHideColumns',
     '[class.compact]': "configs.density === 'compact'",
     '[class.pin-first-column]': 'pinFirstColumn',
+    '[class.unstriped]': '!striped()',
   },
   imports: [A11yModule, DataGridRowComponent, NgStyle, ScrollingModule, TooltipDirective, TranslatePipe],
 })
@@ -119,6 +120,12 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
    * the grid's borders. Defaults to `false`.
    */
   public readonly showButtons: InputSignal<boolean> = input(false);
+  /**
+   * Shades every other row. Set it to `false` for plain rows, for example where the stripes
+   * compete with a selected row or lower the contrast of the text on them. Hover and selection
+   * look the same either way. Defaults to `true`.
+   */
+  public readonly striped: InputSignal<boolean> = input(true);
   //#endregion
 
   //#region Variables
