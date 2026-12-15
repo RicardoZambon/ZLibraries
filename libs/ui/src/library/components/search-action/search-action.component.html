@@ -20,7 +20,8 @@
     cdkConnectedOverlay
     [cdkConnectedOverlayOrigin]="fieldOrigin"
     [cdkConnectedOverlayOpen]="expanded()"
-    [cdkConnectedOverlayPositions]="inlinePositions"
+    [cdkConnectedOverlayPositions]="inlinePositions()"
+    [cdkConnectedOverlayPanelClass]="popoverPaneClass"
     [cdkConnectedOverlayDisableClose]="true"
     [cdkConnectedOverlayPush]="true"
     [cdkConnectedOverlayViewportMargin]="8"
@@ -52,6 +53,7 @@
     [cdkConnectedOverlayOrigin]="triggerOrigin"
     [cdkConnectedOverlayOpen]="opened() && mode() === 'compact'"
     [cdkConnectedOverlayPositions]="compactPositions"
+    [cdkConnectedOverlayPanelClass]="popoverPaneClass"
     [cdkConnectedOverlayDisableClose]="true"
     [cdkConnectedOverlayPush]="true"
     [cdkConnectedOverlayViewportMargin]="8"

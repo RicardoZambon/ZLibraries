@@ -15,7 +15,8 @@
   border-color: var(--color-line);
   border-left-color: var(--toast-intent-color);
   border-radius: var(--radius-control);
-  background-color: var(--color-surface-solid);
+  /* The floating-surface background, so a theme that lifts menus off the page lifts toasts too. */
+  background-color: var(--popover-bg);
   color: var(--color-content-primary);
   box-shadow: var(--shadow-overlay);
   font-size: var(--text-body);

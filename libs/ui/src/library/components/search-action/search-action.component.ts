@@ -22,6 +22,7 @@ import {
   viewChild,
   WritableSignal,
 } from '@angular/core';
+import { POPOVER_PANE_CLASS, readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 import {
   SEARCH_ACTION_DEFAULT_LABELS,
@@ -95,11 +96,12 @@ const FOCUSABLE: string[] = [
   '[tabindex]:not([tabindex="-1"])',
 ];
 
-/** Popup positions under the field: aligned to its start, then to its end, then above it. */
+/** Popup positions under the field: aligned to its start, then to its end, then above it. The gap
+    to the field is `--popover-offset`, read when the popup opens. */
 const INLINE_POSITIONS: ConnectedPosition[] = [
-  { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
-  { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
-  { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
+  { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+  { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+  { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
 ];
 
 /** The compact popover covers the icon button and grows away from the edge it sits on. */
@@ -211,8 +213,8 @@ export class SearchActionComponent {
   protected readonly listboxId: string = `${this.baseId}-listbox`;
   protected readonly surfaceId: string = `${this.baseId}-surface`;
   protected readonly scopePillId: string = `${this.baseId}-scope`;
-  protected readonly inlinePositions: ConnectedPosition[] = INLINE_POSITIONS;
   protected readonly compactPositions: ConnectedPosition[] = COMPACT_POSITIONS;
+  protected readonly popoverPaneClass: string = POPOVER_PANE_CLASS;
 
   /** A custom row, declared as `<ng-template #item let-item let-query="query">`. */
   protected readonly itemTemplate: Signal<TemplateRef<SearchActionItemContext> | undefined> =
@@ -302,6 +304,11 @@ export class SearchActionComponent {
   /** The results popup has something to show. */
   protected readonly expanded: Signal<boolean> = computed(
     () => this.opened() && (this.hasListbox() || this.showEmpty()),
+  );
+
+  /** The inline popup's positions. The gap is read from `--popover-offset` each time it opens. */
+  protected readonly inlinePositions: Signal<ConnectedPosition[]> = computed(() =>
+    this.opened() ? withPopoverOffset(INLINE_POSITIONS, readPopoverOffset(this.host.nativeElement)) : INLINE_POSITIONS,
   );
 
   protected readonly activeOptionId: Signal<string | null> = computed(() =>

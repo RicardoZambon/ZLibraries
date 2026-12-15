@@ -108,9 +108,30 @@
     --modal-bg: var(--color-surface-solid);
     --modal-close: var(--color-content-primary);
 
-    /* Menus and popovers: the floating lists of the ribbon, the catalog select, the top bar and the
-       static dropdown. Separate from the modal, because they float over it as well as the page. */
+    /* Floating surfaces: every panel that opens over the page from a trigger. Ribbon and static
+       menus, the catalog select list, the search/action results, notifications, the language menu,
+       the grid column chooser and the date input calendar share one frame. Separate from the
+       modal, because they float over it as well as the page. */
     --popover-bg: var(--color-surface-solid);
+    --popover-border: 1px solid var(--color-line);
+    --popover-radius: var(--radius-control);
+    --popover-shadow: var(--shadow-overlay);
+    /* The gap between the trigger and the surface. The overlays read it when they open, so it takes
+       a length in px or rem; anything else falls back to 4px. */
+    --popover-offset: 0.25rem;
+    /* Space between the frame and its list of rows. */
+    --popover-padding: 0.25rem;
+    /* A menu or list row. The minimum height is a floor: a row with two lines grows past it. */
+    --popover-item-min-height: 2.25rem;
+    --popover-item-padding: 0.5rem 0.625rem;
+    --popover-item-radius: var(--radius-field);
+
+    /* Stacking order. The modal sits over the page and its top bar. Popovers and toasts render in
+       the CDK overlay container, which stacks at 1000, above the modal: a list opened from a dialog
+       has to cover the dialog. Panels that open inside the top bar take --z-popover as well. */
+    --z-modal: 50;
+    --z-popover: 1000;
+    --z-toast: 1000;
 
     /* Search/action field. Its size only: its colours read the role tokens and --popover-bg. */
     --search-action-width: 27.5rem;

@@ -4,6 +4,7 @@ import { expect, userEvent } from 'storybook/test';
 import { SearchActionAsyncExample } from '../../examples/search-action/search-action-async.example';
 import { SearchActionCustomExample } from '../../examples/search-action/search-action-custom.example';
 import { SearchActionOverviewExample } from '../../examples/search-action/search-action-overview.example';
+import { setRootTokens, TOUCH_FLOATING_SURFACE } from '../floating-surface-tokens';
 
 const meta: Meta<SearchActionComponent> = {
   component: SearchActionComponent,
@@ -263,4 +264,10 @@ export const SheetReopen: Story = {
     await expect(input).toHaveFocus();
     await expect([input.selectionStart, input.selectionEnd]).toEqual([0, 4]);
   },
+};
+
+/** The results with the floating-surface tokens overridden on the document root. */
+export const ResultsWithTokensOverridden: Story = {
+  ...Results,
+  beforeEach: () => setRootTokens(TOUCH_FLOATING_SURFACE),
 };

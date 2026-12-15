@@ -21,6 +21,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { POPOVER_PANE_CLASS, readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { IRibbonButtonOption } from '../../models/ribbon-button-option';
 
 /**
@@ -284,14 +285,20 @@ export class RibbonButtonComponent implements OnDestroy {
 
     const positionStrategy: FlexibleConnectedPositionStrategy = this.positionBuilder
       .flexibleConnectedTo(this.buttonContainer()!)
-      .withPositions([
-        { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
-        { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
-        { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
-        { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
-      ]);
+      .withPositions(
+        withPopoverOffset(
+          [
+            { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+            { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+            { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+            { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+          ],
+          readPopoverOffset(this.buttonContainer()?.nativeElement),
+        ),
+      );
 
     this.overlayRef = this.overlay.create({
+      panelClass: POPOVER_PANE_CLASS,
       positionStrategy,
       hasBackdrop: false,
       scrollStrategy: this.overlay.scrollStrategies.reposition(),

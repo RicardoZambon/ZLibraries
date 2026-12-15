@@ -80,12 +80,15 @@
   }
 
   .notifications-panel {
-    @apply absolute right-0 top-full mt-1 z-50 w-80 max-w-[90vw];
-    @apply border;
-    border-radius: var(--radius-control);
-    border-color: var(--color-line);
+    @apply absolute right-0 top-full w-80 max-w-[90vw];
+    // The frame, its gap to the bell and its layer follow the shared floating-surface tokens (see
+    // variables.scss). It has a header and divided rows, so it takes no list padding.
+    margin-top: var(--popover-offset);
+    z-index: var(--z-popover);
+    border: var(--popover-border);
+    border-radius: var(--popover-radius);
     background-color: var(--popover-bg);
-    box-shadow: var(--shadow-overlay);
+    box-shadow: var(--popover-shadow);
   }
 
   .notifications-toggle {

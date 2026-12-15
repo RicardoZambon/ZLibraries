@@ -140,6 +140,7 @@ The label is linked to the input, as in [form input group](./form-input-group.md
 
 ## Theming
 
-The field has no component tokens. The dropdown reads `--color-surface-solid`, `--color-line`,
-`--shadow-overlay` and `--radius-control`. An entry under the pointer uses `--state-hover`; the
-chosen and the keyboard-active entries use `--state-selected`. See [Theming](../guides/design-tokens.md).
+The field has no component tokens. The dropdown takes its frame, its gap to the field, its padding
+and its row corners from the shared floating-surface tokens; see [Floating surfaces](../guides/design-tokens.md#floating-surfaces). Its rows keep a
+dense 2rem. An entry under the pointer uses `--state-hover`; the chosen and the keyboard-active
+entries use `--state-selected`.

@@ -275,16 +275,17 @@ lib-data-grid-row,
 }
 
 /* The column chooser. It renders in a CDK overlay, outside the grid's element, so these rules do
-   not reach through the grid. */
+   not reach through the grid. The frame follows the shared floating-surface tokens (see
+   variables.scss). It is a panel with a list and a button, so it keeps its own padding. */
 .column-chooser {
-  @apply flex flex-col gap-2 p-2 border;
+  @apply flex flex-col gap-2 p-2;
   min-width: 12rem;
   max-height: 20rem;
-  border-color: var(--color-line);
-  border-radius: var(--radius-control);
-  background-color: var(--color-surface-solid);
+  border: var(--popover-border);
+  border-radius: var(--popover-radius);
+  background-color: var(--popover-bg);
   color: var(--color-content-primary);
-  box-shadow: var(--shadow-overlay);
+  box-shadow: var(--popover-shadow);
   font-size: var(--text-body);
 }
 

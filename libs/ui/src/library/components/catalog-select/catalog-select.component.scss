@@ -43,12 +43,15 @@ div {
   @apply w-full select-none;
 }
 
+/* The frame follows the shared floating-surface tokens (see variables.scss). The rows keep their
+   own 2rem height: a choice list in a dense form may be tighter than a menu. */
 .dropdown {
-  @apply border overflow-y-auto overscroll-none;
-  border-radius: var(--radius-control);
-  border-color: var(--color-line);
+  @apply overflow-y-auto overscroll-none;
+  padding: var(--popover-padding);
+  border: var(--popover-border);
+  border-radius: var(--popover-radius);
   background-color: var(--popover-bg);
-  box-shadow: var(--shadow-overlay);
+  box-shadow: var(--popover-shadow);
   @apply max-h-52;
 
   li {
@@ -64,10 +67,13 @@ div {
       font: inherit;
     }
 
+    /* No stripes, and the hover never takes the selection colour, so the chosen entry stays visible
+       while the pointer is on another one. */
     &.dropdown-item {
       @apply cursor-pointer;
+      border-radius: var(--popover-item-radius);
 
-      &:nth-child(even) {
+      &:hover {
         background-color: var(--state-hover);
       }
 
@@ -79,15 +85,6 @@ div {
       &.focused {
         @apply outline-hidden;
         background-color: var(--state-selected);
-      }
-
-      &,
-      &:nth-child(even),
-      &.selected,
-      &.focused {
-        &:hover {
-          background-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
-        }
       }
     }
   }

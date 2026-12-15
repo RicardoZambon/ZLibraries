@@ -38,6 +38,7 @@ import {
   tap,
 } from 'rxjs';
 import { DisplayControls } from '../../helpers';
+import { POPOVER_PANE_CLASS, readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { ICatalogEntry, ICatalogResult } from '../../models';
 import { CatalogService, DataGridDataset } from '../../services';
 import { BaseComponent } from '../base.component';
@@ -674,22 +675,18 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
 
     const positionStrategy: FlexibleConnectedPositionStrategy = this.positionBuilder
       .flexibleConnectedTo(this.inputElement()!)
-      .withPositions([
-        {
-          originX: 'start',
-          originY: 'bottom',
-          overlayX: 'start',
-          overlayY: 'top',
-        },
-        {
-          originX: 'start',
-          originY: 'top',
-          overlayX: 'start',
-          overlayY: 'bottom',
-        },
-      ]);
+      .withPositions(
+        withPopoverOffset(
+          [
+            { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+            { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+          ],
+          readPopoverOffset(this.inputElement()?.nativeElement),
+        ),
+      );
 
     this.overlayRef = this.overlay.create({
+      panelClass: POPOVER_PANE_CLASS,
       positionStrategy,
       hasBackdrop: false,
       scrollStrategy: this.overlay.scrollStrategies.reposition(),

@@ -250,6 +250,23 @@ describe('RibbonButtonComponent', () => {
       expect(overlayRef.dispose).not.toHaveBeenCalled();
     });
 
+    it('marks the pane as a popover and opens it --popover-offset away from the button', () => {
+      const container: HTMLElement = document.createElement('div');
+      container.style.setProperty('--popover-offset', '6px');
+      document.body.appendChild(container);
+      (component as any).buttonContainer = signal({ nativeElement: container });
+      const withPositions: jest.Mock = jest.fn().mockReturnThis();
+      (component as any).positionBuilder = { flexibleConnectedTo: jest.fn().mockReturnValue({ withPositions }) };
+
+      (component as any).onShowHideDropdown();
+      container.remove();
+
+      expect(createOverlay.mock.calls[0][0].panelClass).toBe('lib-popover-pane');
+      expect(withPositions.mock.calls[0][0].map((position: { offsetY?: number }) => position.offsetY)).toEqual([
+        6, 6, -6, -6,
+      ]);
+    });
+
     it('disposes of it when the list closes', () => {
       (component as any).onShowHideDropdown();
       (component as any).onShowHideDropdown();
