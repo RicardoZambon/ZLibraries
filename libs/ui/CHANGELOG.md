@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.20.0] - 2026-12-15
+
+### Added
+
 - `lib-search-action` has two public methods. `setQuery(text, scopeId?)` sets the text and, if given,
   the scope, and emits `queryChange` at once, without the debounce or `minChars`.
   `setScope(scopeId)` switches the scope as a chip does; `null` returns to all. Called from a button
@@ -34,10 +48,6 @@ packages are listed under [Package history](#package-history) at the end.
   pane on a wide screen there are fewer of them. A single column now has a 0.75rem gap between its
   children, as the columns always had. Nothing to change in your code.
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Buttons and links an app puts in the `lib-search-action` no-results and footer slots can be reached
@@ -51,8 +61,6 @@ packages are listed under [Package history](#package-history) at the end.
   ring on keyboard focus: an outline in `--color-focus-ring`, `--focus-ring-width` wide, with a 2px gap
   beyond `--focus-ring-offset`. Before, the ring was drawn through Tailwind variables that an app's
   build may not define, and then only the border changed colour.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.19.0] - 2026-12-14
 
@@ -3146,7 +3154,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.19.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.20.0...HEAD
+[1.20.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.20.0
 [1.19.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.19.0
 [1.18.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.18.0
 [1.17.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.17.0
