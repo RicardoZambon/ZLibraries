@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.21.0] - 2026-12-15
+
+### Added
+
 - Floating-surface tokens. Every panel that opens from a trigger shares one frame: the ribbon
   button menu, the catalog select list, the search action results, the notifications panel, the
   language menu, the static dropdown, the data grid column chooser and the date input calendar.
@@ -72,14 +86,6 @@ These follow the floating-surface rules, so some defaults change.
 - The data grid column chooser, the date input calendar and the toast read `--popover-bg`. The
   value is the same unless you override it. A translucent `--popover-bg` therefore gives
   translucent toasts, without the menus' backdrop blur.
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.20.0] - 2026-12-15
 
@@ -3208,7 +3214,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.20.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.21.0...HEAD
+[1.21.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.21.0
 [1.20.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.20.0
 [1.19.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.19.0
 [1.18.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.18.0
