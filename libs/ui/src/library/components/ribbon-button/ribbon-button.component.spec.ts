@@ -250,7 +250,7 @@ describe('RibbonButtonComponent', () => {
       expect(overlayRef.dispose).not.toHaveBeenCalled();
     });
 
-    it('marks the pane as a popover and opens it --popover-offset away from the button', () => {
+    it('opens the list --popover-offset away from the button', () => {
       const container: HTMLElement = document.createElement('div');
       container.style.setProperty('--popover-offset', '6px');
       document.body.appendChild(container);
@@ -261,7 +261,6 @@ describe('RibbonButtonComponent', () => {
       (component as any).onShowHideDropdown();
       container.remove();
 
-      expect(createOverlay.mock.calls[0][0].panelClass).toBe('lib-popover-pane');
       expect(withPositions.mock.calls[0][0].map((position: { offsetY?: number }) => position.offsetY)).toEqual([
         6, 6, -6, -6,
       ]);

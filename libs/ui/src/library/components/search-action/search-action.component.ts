@@ -22,7 +22,7 @@ import {
   viewChild,
   WritableSignal,
 } from '@angular/core';
-import { POPOVER_PANE_CLASS, readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
+import { readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { SkeletonComponent } from '../skeleton/skeleton.component';
 import {
   SEARCH_ACTION_DEFAULT_LABELS,
@@ -214,7 +214,6 @@ export class SearchActionComponent {
   protected readonly surfaceId: string = `${this.baseId}-surface`;
   protected readonly scopePillId: string = `${this.baseId}-scope`;
   protected readonly compactPositions: ConnectedPosition[] = COMPACT_POSITIONS;
-  protected readonly popoverPaneClass: string = POPOVER_PANE_CLASS;
 
   /** A custom row, declared as `<ng-template #item let-item let-query="query">`. */
   protected readonly itemTemplate: Signal<TemplateRef<SearchActionItemContext> | undefined> =

@@ -35,7 +35,7 @@ import { formatLocaleNumber } from '../../helpers/locale-format';
 import { GridColumnAlign, GridSortDirection, IGridColumn, IGridSort } from '../../models';
 import { DataGridConfigs } from '../../models/configs';
 import { DataGridDataset, MIN_GRID_COLUMN_WIDTH } from '../../services';
-import { POPOVER_PANE_CLASS, readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
+import { readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { LocaleService } from '../../services/locale.service';
 import { BaseComponent } from '../base.component';
 import { DataGridRowComponent } from '../data-grid-row/data-grid-row.component';
@@ -1067,7 +1067,6 @@ export class DataGridComponent extends BaseComponent implements OnInit, AfterVie
     }
 
     this.columnChooserRef = this.overlay.create({
-      panelClass: POPOVER_PANE_CLASS,
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-transparent-backdrop',
       scrollStrategy: this.overlay.scrollStrategies.reposition(),

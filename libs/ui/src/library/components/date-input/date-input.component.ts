@@ -41,7 +41,7 @@ import {
   toIsoDate,
   toIsoDateTime,
 } from '../../helpers/locale-format';
-import { POPOVER_PANE_CLASS, readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
+import { readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { LocaleService } from '../../services/locale.service';
 import { CalendarComponent } from '../calendar/calendar.component';
 
@@ -336,7 +336,6 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
     this.commitText();
 
     this.overlayRef = this.overlay.create({
-      panelClass: POPOVER_PANE_CLASS,
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-transparent-backdrop',
       scrollStrategy: this.overlay.scrollStrategies.reposition(),

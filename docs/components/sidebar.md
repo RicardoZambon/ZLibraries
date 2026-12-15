@@ -109,7 +109,8 @@ Give your button the same wiring as the handle:
 - `(click)="sidebar.collapse()"` collapses or expands the sidebar.
 - `[attr.aria-controls]="sidebar.navId"` points at the sidebar's `<nav>`.
 - `[attr.aria-expanded]="sidebar.isExpanded()"` reports whether it is expanded. `isExpanded` is a
-  signal, so the attribute follows every change, whoever collapses the sidebar.
+  signal, so the attribute follows every change, whoever collapses the sidebar. Below 768px,
+  "expanded" means the icon rail is showing, not the full-width menu, as with the handle.
 
 ```html
 <button

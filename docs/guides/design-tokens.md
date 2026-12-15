@@ -155,7 +155,7 @@ and every one of them follows.
 
 | Token                       | Default                       | Role                                                                                     |
 | --------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------- |
-| `--popover-bg`              | `var(--color-surface-solid)`  | Background. Toasts read it too.                                                          |
+| `--popover-bg`              | `var(--color-surface-solid)`  | Background. Toasts read it too, so a translucent value gives translucent toasts.         |
 | `--popover-border`          | `1px solid var(--color-line)` | Frame border, as a `border` shorthand.                                                   |
 | `--popover-radius`          | `var(--radius-control)`       | Frame corner.                                                                            |
 | `--popover-shadow`          | `var(--shadow-overlay)`       | Elevation.                                                                               |
@@ -188,15 +188,15 @@ inverted label, not a surface, and reads none of these.
 
 ### Stacking order
 
-| Token         | Default | Role                                                   |
-| ------------- | ------- | ------------------------------------------------------ |
-| `--z-modal`   | `50`    | The modal, over the page and its top bar.              |
-| `--z-popover` | `1000`  | Popovers, and the panels that open inside the top bar. |
-| `--z-toast`   | `1000`  | The toast stack.                                       |
+| Token         | Default | Role                                                                          |
+| ------------- | ------- | ----------------------------------------------------------------------------- |
+| `--z-modal`   | `50`    | The modal, over the page and its top bar.                                     |
+| `--z-popover` | `1000`  | The panels that open inside the top bar: notifications and the language menu. |
 
-Popovers and toasts render in the CDK overlay container, which stacks at 1000. That keeps a list
-opened from a dialog above the dialog. Inside the container, `--z-popover` and `--z-toast` order
-the two; with equal values the one opened last is on top.
+The other floating surfaces are CDK overlays: ribbon menus, the catalog list, the search action
+results, the column chooser, the calendar, tooltips and toasts. They open in the browser's top
+layer, where `z-index` does not apply. They always sit above the modal and the page, and stack in
+the order they opened, so a list opened from a dialog covers the dialog.
 
 ### Search action
 

@@ -57,9 +57,7 @@
       font-size: var(--text-body);
       color: var(--color-content-primary);
 
-      &:hover,
-      &:focus-visible {
-        @apply outline-hidden;
+      &:hover {
         background-color: var(--state-hover);
       }
 
@@ -75,6 +73,13 @@
         &:hover {
           background-color: var(--state-selected);
         }
+      }
+
+      // The keyboard-focused row is filled and outlined, as in every list, the chosen row included.
+      &:focus-visible {
+        @apply outline-hidden;
+        background-color: var(--state-selected);
+        box-shadow: inset 0 0 0 1px var(--color-focus-ring);
       }
     }
   }

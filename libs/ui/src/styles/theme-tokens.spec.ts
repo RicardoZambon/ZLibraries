@@ -78,7 +78,6 @@ describe('floating surface tokens reach their styles', () => {
       '--popover-item-radius: var(--radius-field)',
       '--z-modal: 50',
       '--z-popover: 1000',
-      '--z-toast: 1000',
     ]);
   });
 
@@ -105,6 +104,10 @@ describe('floating surface tokens reach their styles', () => {
     const item: string = rule(list, 'li', '&.dropdown-item');
     expectDeclarations(item, ['border-radius: var(--popover-item-radius)']);
     expectDeclarations(blockBody(item, '&:hover'), ['background-color: var(--state-hover)']);
+    expectDeclarations(blockBody(item, '&.focused'), [
+      'background-color: var(--state-selected)',
+      'box-shadow: inset 0 0 0 1px var(--color-focus-ring)',
+    ]);
     expect(list).not.toContain('nth-child');
     expect(list).not.toContain('color-mix');
   });
@@ -122,9 +125,14 @@ describe('floating surface tokens reach their styles', () => {
       'margin-top: var(--popover-offset)',
       'z-index: var(--z-popover)',
     ]);
-    expectDeclarations(blockBody(list, '.dropdown-item'), [
+    const item: string = blockBody(list, '.dropdown-item');
+    expectDeclarations(item, [
       'min-height: var(--popover-item-min-height)',
       'border-radius: var(--popover-item-radius)',
+    ]);
+    expectDeclarations(blockBody(item, '&:focus-visible'), [
+      'background-color: var(--state-selected)',
+      'box-shadow: inset 0 0 0 1px var(--color-focus-ring)',
     ]);
   });
 
@@ -162,17 +170,15 @@ describe('floating surface tokens reach their styles', () => {
     ]);
   });
 
-  it('modal and overlays: their layer from the set', () => {
+  it('modal: its layer from the set', () => {
     expectDeclarations(rule(read('library/components/modal/modal.component.scss'), '\n:host'), [
       'z-index: var(--z-modal)',
     ]);
-    const layers: string = read('styles/components/overlay-layers.scss');
-    expectDeclarations(rule(layers, '.cdk-overlay-connected-position-bounding-box:has(> .lib-popover-pane)'), [
-      'z-index: var(--z-popover)',
-    ]);
-    expectDeclarations(rule(layers, '.cdk-global-overlay-wrapper:has(> .framework-toast-pane)'), [
-      'z-index: var(--z-toast)',
-    ]);
-    expect(read('styles/common.scss')).toContain("@import 'components/overlay-layers';");
+  });
+
+  it('declares no layer token for the CDK overlays, which open in the top layer where z-index does nothing', () => {
+    const tokens: string[] = declarations(rule(read('styles/variables.scss'), '@layer tokens', ':root'));
+    expect(tokens.filter((line: string) => line.startsWith('--z-'))).toEqual(['--z-modal: 50', '--z-popover: 1000']);
+    expect(read('styles/common.scss')).not.toContain('overlay');
   });
 });

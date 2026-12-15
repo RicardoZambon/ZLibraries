@@ -126,12 +126,12 @@
     --popover-item-padding: 0.5rem 0.625rem;
     --popover-item-radius: var(--radius-field);
 
-    /* Stacking order. The modal sits over the page and its top bar. Popovers and toasts render in
-       the CDK overlay container, which stacks at 1000, above the modal: a list opened from a dialog
-       has to cover the dialog. Panels that open inside the top bar take --z-popover as well. */
+    /* Stacking. The modal sits over the page and its top bar. The panels that open inside the top bar
+       (notifications, the language menu) take --z-popover. The CDK overlays -- menus, lists, the
+       calendar, tooltips, toasts -- open in the browser's top layer, where z-index does not apply:
+       they sit above the modal and the page, in the order they opened. */
     --z-modal: 50;
     --z-popover: 1000;
-    --z-toast: 1000;
 
     /* Search/action field. Its size only: its colours read the role tokens and --popover-bg. */
     --search-action-width: 27.5rem;

@@ -21,7 +21,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { POPOVER_PANE_CLASS, readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
+import { readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { IRibbonButtonOption } from '../../models/ribbon-button-option';
 
 /**
@@ -298,7 +298,6 @@ export class RibbonButtonComponent implements OnDestroy {
       );
 
     this.overlayRef = this.overlay.create({
-      panelClass: POPOVER_PANE_CLASS,
       positionStrategy,
       hasBackdrop: false,
       scrollStrategy: this.overlay.scrollStrategies.reposition(),

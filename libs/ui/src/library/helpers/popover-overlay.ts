@@ -4,12 +4,6 @@ import { ConnectedPosition } from '@angular/cdk/overlay';
 export const DEFAULT_POPOVER_OFFSET = 4;
 
 /**
- * The class every popover overlay pane carries. The global stylesheet uses it to stack the overlay
- * at `--z-popover`.
- */
-export const POPOVER_PANE_CLASS = 'lib-popover-pane';
-
-/**
  * Reads `--popover-offset` where the trigger sits, so a theme can set it on `:root` or on any
  * ancestor of the trigger. Takes `px` and `rem`; anything else gives {@link DEFAULT_POPOVER_OFFSET}.
  */

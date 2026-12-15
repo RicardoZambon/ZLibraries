@@ -82,9 +82,12 @@ div {
         background-color: var(--state-selected);
       }
 
+      /* The keyboard-active entry is filled and outlined, as in every list, so it does not look
+         like the chosen one. */
       &.focused {
         @apply outline-hidden;
         background-color: var(--state-selected);
+        box-shadow: inset 0 0 0 1px var(--color-focus-ring);
       }
     }
   }
