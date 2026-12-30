@@ -1,9 +1,12 @@
 import {
+  afterNextRender,
   Component,
   computed,
   effect,
+  ElementRef,
   forwardRef,
   inject,
+  Injector,
   input,
   InputSignal,
   linkedSignal,
@@ -11,6 +14,7 @@ import {
   OutputEmitterRef,
   signal,
   Signal,
+  viewChild,
   WritableSignal,
 } from '@angular/core';
 import {
@@ -111,6 +115,9 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
   //#endregion
 
   //#region Variables
+  private readonly field: Signal<ElementRef<HTMLInputElement> | undefined> =
+    viewChild<ElementRef<HTMLInputElement>>('field');
+  private readonly injector: Injector = inject(Injector);
   private readonly localeService: LocaleService = inject(LocaleService);
 
   private onChange: (value: number | null) => void = () => undefined;
@@ -194,6 +201,20 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
         this.onValidatorChange();
       }
       previous = limits;
+    });
+
+    // Gaining focus takes the grouping out of the text, and a browser drops the selection when a
+    // field's value changes. This effect runs just before the template writes the new text, so it is
+    // the last moment to read the selection.
+    let hadFocus = false;
+    effect(() => {
+      const hasFocus: boolean = this.hasFocus();
+      const text: string = this.text();
+      const field: HTMLInputElement | undefined = this.field()?.nativeElement;
+      if (hasFocus && !hadFocus && field) {
+        this.keepSelection(field, text);
+      }
+      hadFocus = hasFocus;
     });
   }
   //#endregion
@@ -344,6 +365,33 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
       return max;
     }
     return value;
+  }
+
+  /** Puts the selection back on the same digits once the template has replaced the field's text with `text`. */
+  private keepSelection(field: HTMLInputElement, text: string): void {
+    const previous: string = field.value;
+    if (previous === text) {
+      return;
+    }
+
+    const { selectionDirection, selectionEnd, selectionStart } = field;
+    const { group } = getNumberSeparators(this.locale());
+    const move = (position: number | null): number =>
+      position === null || position >= previous.length
+        ? text.length
+        : Math.min(previous.slice(0, position).split(group).join('').length, text.length);
+
+    const start: number = move(selectionStart);
+    const end: number = move(selectionEnd);
+
+    // After the template's write, not together with a write of our own: Chrome moves the caret to the
+    // end even when the value it is given is the one it has.
+    afterNextRender(
+      { write: () => field.setSelectionRange(start, end, selectionDirection ?? 'none') },
+      {
+        injector: this.injector,
+      },
+    );
   }
 
   private insertText(field: HTMLInputElement, text: string): void {
