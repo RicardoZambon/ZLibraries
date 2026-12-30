@@ -96,7 +96,7 @@ The Confirm button's text is the `Button-Modal-MultiSelect-Confirm` key from the
 
 ## Accessibility
 
-The picker inherits the [modal](./modal.md#accessibility)'s behaviour and limits. Its search box has
+The picker inherits the [modal](./modal.md#accessibility)'s behaviour. Its search box has
 a placeholder (`Search...`, in English) but no label. The grid's checkboxes and the remove buttons in
 the selection list have no accessible name.
 See [data grid](./data-grid.md#accessibility).

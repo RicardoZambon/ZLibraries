@@ -62,6 +62,9 @@ body.modal-active {
 
 .modal-container {
   @apply grid grid-cols-1 min-h-full h-full max-h-screen m-auto p-7 duration-300 transition-transform;
+  /* Takes the focus when the dialog opens. It is wider than the visible card, and the dialog is not
+     a control, so it shows no ring. */
+  @apply outline-hidden;
 
   &.top {
     @apply items-start;
@@ -104,8 +107,10 @@ body.modal-active {
     box-shadow: var(--shadow-overlay);
     @apply animate-[shown_0.3s_ease-in-out_forwards];
 
+    /* Rows by number, not by order: without a title there is no header, and the body would land in
+       the first row, which never shrinks. */
     .modal-header {
-      @apply p-4 border-b;
+      @apply row-start-1 p-4 border-b;
       border-color: var(--color-line);
 
       > p {
@@ -119,11 +124,18 @@ body.modal-active {
     }
 
     .modal-body {
-      @apply p-4 overflow-hidden;
+      @apply row-start-2 p-4 overflow-auto;
+
+      /* Only a body that overflows can take the focus. The ring is inside, where the card does not
+         clip it. */
+      &:focus-visible {
+        @apply outline-hidden ring-2 ring-inset;
+        --tw-ring-color: var(--color-focus-ring);
+      }
     }
 
     .modal-footer {
-      @apply grid grid-flow-col auto-cols-min gap-1 justify-end whitespace-nowrap p-3 border-t;
+      @apply row-start-3 grid grid-flow-col auto-cols-min gap-1 justify-end whitespace-nowrap p-3 border-t;
       border-color: var(--color-line);
 
       > *,

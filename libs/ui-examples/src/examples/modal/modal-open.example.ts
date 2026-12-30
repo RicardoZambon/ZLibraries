@@ -1,4 +1,4 @@
-import { afterNextRender, Component, DestroyRef, inject, Signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, Signal, viewChild } from '@angular/core';
 import { ButtonComponent, ModalComponent } from '@zambon-dev/ui/library';
 
 /**
@@ -34,7 +34,5 @@ export class ModalOpenExample {
 
   constructor() {
     afterNextRender(() => this.modal().toggleModal());
-    // The open state is a class on <body>, which outlives this example when another story loads.
-    inject(DestroyRef).onDestroy(() => this.modal().closeModal());
   }
 }

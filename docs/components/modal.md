@@ -37,6 +37,8 @@ Open and close the modal through `toggleModal()` and `closeModal()`, from a temp
 `viewChild` query. `isOpen` is a signal that tells whether it is open. `closed` emits after the modal
 closes, however it was closed.
 
+When the content does not fit the screen, the body scrolls and the header and footer stay in place.
+
 ### Closing
 
 The modal closes on the close button, on the header's close icon, on Escape and, while `dialog` is
@@ -64,8 +66,19 @@ On start, the modal moves its element to the end of `<body>`. This lifts it out 
 context, such as the tab panel, so it covers the navigation. Styles that target the modal through
 an ancestor selector in your page no longer match.
 
-Opening a modal adds the `modal-active` class to `<body>`. Opening a second modal while one is open
-does not work reliably: both share that class. Close one before opening the next.
+`<body>` has the `modal-active` class while any modal is open.
+
+### A modal over a modal
+
+A modal can open another one. The last one opened is on top, wherever each is declared. Until it
+closes, the one below is `inert`: it cannot be clicked, focused or read by a screen reader. Escape
+and backdrop clicks act on the top one only.
+
+<!-- example: modal-stacked -->
+
+### Errors
+
+An error needs no footer action: the close button is the only way out.
 
 <!-- example: modal-error -->
 
@@ -73,17 +86,16 @@ does not work reliably: both share that class. Close one before opening the next
 
 What the modal does:
 
-- Opening it focuses the first element inside with an `autofocus` attribute. Put `autofocus` on the
-  field or button the user should start from.
+- It has `role="dialog"` and `aria-modal`, and is named by its title. Without a title it is named by
+  its whole body, so set a `title` when the body is more than a sentence.
+- Opening it focuses the first element inside with an `autofocus` attribute, or the dialog itself
+  when there is none. Put `autofocus` on the field or button the user should start from.
+- Tab and Shift+Tab stay inside while it is open.
+- Closing it returns the focus to the element that had it. If your code moves the focus while
+  closing, the modal leaves it there.
 - Escape closes it.
-- The footer close button is a native button with visible text.
-
-What it does not do yet, so plan for it:
-
-- It has no `role="dialog"`, `aria-modal` or `aria-labelledby`. Screen readers do not announce it
-  as a dialog.
-- Focus is not kept inside the modal, and is not returned to the opening control on close.
-- The header's close icon has no accessible name. The footer close button is the one to rely on.
+- A body that scrolls can be focused, so the arrow keys scroll it.
+- The footer close button is a native button with visible text, and names the header's close icon.
 
 ## Theming
 

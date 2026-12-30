@@ -1,10 +1,18 @@
 <div class="modal-overlay"></div>
 
-<div class="modal-container size-{{ size() }} {{ position() }}">
+<!-- The role is on the container because the content is a <form>, which cannot take it. -->
+<div
+  class="modal-container size-{{ size() }} {{ position() }}"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  [attr.aria-labelledby]="title() ? titleId : bodyId"
+  [cdkTrapFocus]="isOpen()"
+>
   <form class="modal-content" (submit)="onFormSubmit($event)">
     @if (title()) {
       <div class="modal-header">
-        <p class="text-2xl font-bold">{{ title() }}</p>
+        <p class="text-2xl font-bold" [id]="titleId">{{ title() }}</p>
         <!-- Named by the footer button's text: both close the modal. -->
         <button type="button" class="modal-close" [attr.aria-label]="closeButtonText()" (click)="toggleModal()">
           <svg
@@ -23,7 +31,7 @@
       </div>
     }
 
-    <div class="modal-body">
+    <div #bodyElement class="modal-body" [attr.tabindex]="isBodyScrollable() ? 0 : null" [id]="bodyId">
       <ng-content select="[body]"></ng-content>
     </div>
 
