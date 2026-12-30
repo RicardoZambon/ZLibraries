@@ -300,6 +300,16 @@ describe('TabsComponent — tab strip interaction', () => {
     }
   });
 
+  it('should draw the panel background outside the scrolling box, so it does not scroll away', () => {
+    const panel: HTMLElement = fixture.nativeElement.querySelector('[role="tabpanel"]');
+    const backdrop: HTMLElement | null = fixture.nativeElement.querySelector('.tab-backdrop');
+
+    expect(backdrop).not.toBeNull();
+    expect(panel.contains(backdrop)).toBe(false);
+    // Before the panel, so it paints behind it.
+    expect(panel.previousElementSibling).toBe(backdrop);
+  });
+
   it('should label the panel with the selected tab', () => {
     const panel: HTMLElement = fixture.nativeElement.querySelector('[role="tabpanel"]');
     expect(panel.getAttribute('aria-labelledby')).toBe(tabElements()[0].id);
