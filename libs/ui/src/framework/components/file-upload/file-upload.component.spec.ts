@@ -1,6 +1,7 @@
 import { Component, inject, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { FormService } from '@zambon-dev/ui/library';
 import { FileUploadComponent } from './file-upload.component';
@@ -124,6 +125,23 @@ describe(FileUploadComponent.name, () => {
 
       expect(control().value).toBe(report);
       expect(names()).toEqual(['report.pdf']);
+    });
+
+    it('opens the picker from browse(), and not while the field is read-only', async () => {
+      const click: jest.SpyInstance = jest
+        .spyOn(HTMLInputElement.prototype, 'click')
+        .mockImplementation(() => undefined);
+      const field = (): FileUploadComponent =>
+        fixture.debugElement.query(By.directive(FileUploadComponent)).componentInstance;
+
+      await render();
+      field().browse();
+      expect(click).toHaveBeenCalledTimes(1);
+
+      await render('view');
+      field().browse();
+      expect(click).toHaveBeenCalledTimes(1);
+      click.mockRestore();
     });
 
     it('replaces the file when another is chosen', async () => {

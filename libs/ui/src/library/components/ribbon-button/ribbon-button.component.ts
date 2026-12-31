@@ -69,6 +69,12 @@ export class RibbonButtonComponent implements OnDestroy {
    */
   public readonly options: InputSignal<IRibbonButtonOption[]> = input<IRibbonButtonOption[]>([]);
   /**
+   * Whether the button is the chosen one of a set, or a switch that is on. It then keeps the
+   * selected colour and screen readers announce it as pressed. Leave it unset, the default, for a
+   * button that only runs an action.
+   */
+  public readonly pressed: InputSignal<boolean | undefined> = input<boolean>();
+  /**
    * Hover text, shown as given; the translated label is shown on hover when it is empty. Also
    * names the button for screen readers, translated, when there is no label. Defaults to empty.
    */

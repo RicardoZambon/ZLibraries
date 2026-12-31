@@ -17,13 +17,43 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `framework-button` emits the `id` of the chosen option through `(action)` when it has `options`. It
+  emitted nothing, so the page could not tell which one was chosen. Without `options` it emits
+  `undefined`, as before.
+- `lib-ribbon-button` and `framework-button` have a `pressed` input for the chosen button of a set or
+  a switch. It keeps the selected colour and sets `aria-pressed`. Unset, the default, changes nothing.
+- `framework-file-upload` has a public `browse()` method. It opens the file picker from a button
+  outside the field, such as one in the ribbon.
+- `lib-data-grid` shows an element marked with the `footer` attribute under its rows, for a sum or a
+  note.
+- New translation keys: `Main-Navigation` and `Main-Navigation-Toggle` in the top bar files, and
+  `OperationsHistory-Modal-Close` in the operations history files. If you keep your own copy of these
+  files, add them.
+
 ### Changed
+
+- On a window narrower than 36rem, such as a phone, `lib-form-group` has one column and each label
+  goes above its field. Before, a long label left almost no room for the field. Wider windows are
+  unchanged.
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- `lib-data-grid` without rows spreads its headings over the columns. They bunched up at the start,
+  because their widths came from the first row.
+- `lib-data-grid` keeps its header whole in a short container. The rows shrink and scroll instead;
+  before, the header was pressed flat and the last rows could not be reached.
+- A list that is a view of a record fills the height of the record's container, as a list in its own
+  tab does.
+- `CustomReuseStrategy` destroys the screens of a closed tab, and all of them on sign-out. It only
+  called `ngOnDestroy` on the screen's own component, or nothing on sign-out, so child components,
+  `DestroyRef` callbacks and effects stayed alive.
+- `shared-main-layout` names the sidebar's navigation and its collapse button in the user's language.
+- The close button of the operations history modal is translated.
+- A wide icon in the title of `lib-group-container` no longer touches the text.
 
 ### ⚠ Breaking Changes / Migration
 

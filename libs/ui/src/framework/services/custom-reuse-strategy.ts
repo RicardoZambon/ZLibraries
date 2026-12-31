@@ -1,5 +1,11 @@
 import { ApplicationRef, Inject, inject } from '@angular/core';
-import { ActivatedRouteSnapshot, DetachedRouteHandle, RouteReuseStrategy, UrlSegment } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  destroyDetachedRouteHandle,
+  DetachedRouteHandle,
+  RouteReuseStrategy,
+  UrlSegment,
+} from '@angular/router';
 import { TabService } from './tab.service';
 
 @Inject({})
@@ -29,7 +35,9 @@ export class CustomReuseStrategy implements RouteReuseStrategy {
 
   //#region Public methods
   public clearAllHandles(): void {
+    const handles: (DetachedRouteHandle | null)[] = Object.values(this.cachedHandles);
     this.cachedHandles = {};
+    handles.forEach((handle: DetachedRouteHandle | null) => this.destroyHandle(handle));
   }
 
   public clearHandle(url: string): void {
@@ -38,12 +46,8 @@ export class CustomReuseStrategy implements RouteReuseStrategy {
     keysToRemove.forEach((key: string) => {
       const handle: DetachedRouteHandle | null = this.cachedHandles[key];
 
-      if (handle) {
-        if ((<any>handle)?.componentRef?.instance?.ngOnDestroy) {
-          (<any>handle).componentRef.instance.ngOnDestroy();
-        }
-      }
       delete this.cachedHandles[key];
+      this.destroyHandle(handle);
     });
   }
 
@@ -105,6 +109,17 @@ export class CustomReuseStrategy implements RouteReuseStrategy {
   //#endregion
 
   //#region Private methods
+  /**
+   * Destroys a detached screen the way Angular destroys any component: its `ngOnDestroy`, its child
+   * components, its `DestroyRef` callbacks and its effects. Only calling `ngOnDestroy` left the rest
+   * alive for as long as the application ran.
+   */
+  private destroyHandle(handle: DetachedRouteHandle | null): void {
+    if (handle) {
+      destroyDetachedRouteHandle(handle);
+    }
+  }
+
   private getCacheKey(route: ActivatedRouteSnapshot): string {
     let url: string = this.getUrlFromRoute(route);
     if (this.clones[url]) {

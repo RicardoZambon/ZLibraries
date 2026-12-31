@@ -65,6 +65,8 @@ and their keydown bubbles up to it. -->
         class="header-row"
         aria-rowindex="1"
         role="row"
+        [class.without-rows]="!hasLoadedRows"
+        [style.grid-template-columns]="hasLoadedRows ? null : gridColumns"
         [style.transform]="headerScrollLeft() ? 'translateX(-' + headerScrollLeft() + 'px)' : null"
       >
         @if (isShowMultiSelect) {
@@ -100,7 +102,8 @@ and their keydown bubbles up to it. -->
         <!-- With pinFirstColumn, the first heading, and the select-all heading before it, move back by
          as much as the header row moves, so they stay in place over their pinned cells. -->
         @for (column of columns; track column; let first = $first) {
-          @let width = headerWidth(column);
+          <!-- Without rows there is no cell to copy a width from: the header lays out the tracks itself. -->
+          @let width = hasLoadedRows ? headerWidth(column) : null;
           <div
             class="header-cell"
             role="columnheader"
@@ -165,7 +168,7 @@ and their keydown bubbles up to it. -->
       </div>
     </div>
 
-    <div #body class="body" [style.min-height.px]="bodyMinHeight">
+    <div #body class="body" [style.flex-basis.px]="bodyMinHeight">
       <!-- The viewport is the rowgroup. A disabled grid with rows takes them out of the Tab order, and
       the viewport then takes the Tab stop, named like the grid, so a keyboard user can still scroll
       the rows with the arrow keys. A focusable element inside a grid needs a grid role, which is why
@@ -251,6 +254,9 @@ a copy took, without losing their place. Always in the page, so a change of text
     {{ fillCount(totalRowsText | translate: { count: formattedTotalRows }) }}
   </div>
 }
+
+<!-- The consumer's own line under the rows, such as a sum. -->
+<ng-content select="[footer]"></ng-content>
 
 <!-- The column chooser, opened in a CDK overlay under its button. The focus is trapped inside;
 Escape and a click outside close it and give the focus back to the button. -->

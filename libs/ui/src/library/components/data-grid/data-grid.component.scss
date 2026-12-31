@@ -124,7 +124,8 @@ lib-data-grid-row,
 }
 
 .header {
-  @apply font-bold border-b overflow-hidden select-none;
+  /* Never shrinks: in a short container the rows give way and scroll, not the headings. */
+  @apply flex-none font-bold border-b overflow-hidden select-none;
 
   /* The same ink as the zebra stripe below, several rungs up, rather than a different ramp.
      That is the whole fix: this used to be --color-surface-inset, which lightens with gray-200,
@@ -147,6 +148,11 @@ lib-data-grid-row,
 
   .header-row {
     @apply flex flex-row py-3;
+
+    // A grid without rows: the headings take the tracks the rows would have.
+    &.without-rows {
+      @apply grid;
+    }
   }
 
   .header-cell {
@@ -332,7 +338,9 @@ lib-data-grid-row,
 }
 
 .body {
-  @apply grow relative;
+  /* Its height comes from `flex-basis`, set inline to the rows it shows by default. It may shrink
+     below that when the container is shorter, and the rows then scroll. */
+  @apply grow relative min-h-0;
 
   cdk-virtual-scroll-viewport {
     @apply absolute inset-0;

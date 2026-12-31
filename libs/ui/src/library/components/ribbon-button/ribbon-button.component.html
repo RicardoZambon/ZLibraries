@@ -11,6 +11,8 @@
     [attr.tabindex]="isButtonDisabled ? -1 : 0"
     [attr.aria-disabled]="isButtonDisabled"
     [attr.aria-label]="accessibleName ? (accessibleName | translate) : null"
+    [attr.aria-pressed]="pressed() ?? null"
+    [class.pressed]="pressed()"
     [class.disabled]="isButtonDisabled"
     [class.success]="status() === 'success'"
     [class.warning]="status() === 'warning'"

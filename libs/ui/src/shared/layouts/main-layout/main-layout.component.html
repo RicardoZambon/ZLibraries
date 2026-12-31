@@ -1,6 +1,6 @@
 <div class="main-container">
   <div class="sidebar-region">
-    <lib-sidebar>
+    <lib-sidebar [navLabel]="'Main-Navigation' | translate" [toggleLabel]="'Main-Navigation-Toggle' | translate">
       @if (appVersion) {
         <span>v{{ appVersion }}</span>
       }

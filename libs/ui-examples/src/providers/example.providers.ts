@@ -31,6 +31,8 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     'TopBar-Notifications-Title': 'Notifications',
     'TopBar-Notifications-Empty': 'No notifications',
     'TopBar-Notifications-MarkAllRead': 'Mark all as read',
+    'Main-Navigation': 'Main navigation',
+    'Main-Navigation-Toggle': 'Toggle navigation',
     'Main-Logout': 'Logout',
     'Main-Logout-Modal-Message': 'Are you sure you want to log out?',
     'Main-Logout-Modal-Message-Cancel': 'Cancel',
@@ -110,6 +112,7 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     'RibbonGroup-General': 'General',
     'Button-Views-Details': 'Details',
     'Button-Views-History': 'History',
+    'OperationsHistory-Modal-Close': 'Close',
     'OperationsHistory-Modal-Title': 'Operation details',
     // Audit filters — copied verbatim from the shipped i18n (libs/ui/src/i18n/shared/services-history/en.json).
     'ServicesHistory-Field-ChangedBy': 'Employee',
@@ -204,6 +207,8 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     'TopBar-Notifications-Title': 'Notificações',
     'TopBar-Notifications-Empty': 'Nenhuma notificação',
     'TopBar-Notifications-MarkAllRead': 'Marcar todas como lidas',
+    'Main-Navigation': 'Navegação principal',
+    'Main-Navigation-Toggle': 'Alternar navegação',
     'Main-Logout': 'Sair',
     'Main-Logout-Modal-Message': 'Tem certeza de que deseja sair?',
     'Main-Logout-Modal-Message-Cancel': 'Cancelar',
@@ -283,6 +288,7 @@ const storybookTranslations: Record<string, Record<string, string>> = {
     'RibbonGroup-General': 'Geral',
     'Button-Views-Details': 'Detalhes',
     'Button-Views-History': 'Histórico',
+    'OperationsHistory-Modal-Close': 'Fechar',
     'OperationsHistory-Modal-Title': 'Detalhes da operação',
     // Audit filters — copied verbatim from the shipped i18n (libs/ui/src/i18n/shared/services-history/pt.json).
     'ServicesHistory-Field-ChangedBy': 'Funcionário',

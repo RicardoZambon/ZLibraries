@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   InputSignal,
@@ -9,6 +10,7 @@ import {
   OutputEmitterRef,
   Signal,
   signal,
+  viewChild,
   WritableSignal,
 } from '@angular/core';
 import { FormControl, FormGroup, FormGroupDirective, FormGroupName } from '@angular/forms';
@@ -51,6 +53,9 @@ let nextId = 0;
 })
 export class FileUploadComponent extends BaseComponent implements OnInit {
   //#region ViewChilds, Inputs, Outputs
+  private readonly fileInput: Signal<ElementRef<HTMLInputElement> | undefined> =
+    viewChild<ElementRef<HTMLInputElement>>('fileInput');
+
   /**
    * File types the field takes, in the format of the native `accept` attribute: extensions and
    * MIME types separated by commas, for example `.pdf,image/*`. Empty takes any file.
@@ -272,6 +277,15 @@ export class FileUploadComponent extends BaseComponent implements OnInit {
     if (accepted.length > 0) {
       this.filesAdded.emit(accepted);
     }
+  }
+
+  /**
+   * Opens the browser's file picker, as a click on the drop zone does. For a button elsewhere on the
+   * page, such as one in the ribbon. Call it from the user's click: browsers open the picker for
+   * nothing else. Does nothing while the field is read-only.
+   */
+  public browse(): void {
+    this.fileInput()?.nativeElement.click();
   }
   //#endregion
 

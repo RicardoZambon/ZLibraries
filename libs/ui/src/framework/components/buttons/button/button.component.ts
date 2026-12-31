@@ -21,8 +21,17 @@ export class ButtonComponent extends BaseButton {
   /** Translation key of the button's label. Defaults to `''`. */
   public readonly label: InputSignal<string> = input('');
 
-  /** Emits when the button is clicked while enabled, visible and its access check has returned. */
-  public readonly action: OutputEmitterRef<void> = output<void>();
+  /**
+   * Whether the button is the chosen one of a set, or a switch that is on. Leave it unset, the
+   * default, for a button that only runs an action.
+   */
+  public readonly pressed: InputSignal<boolean | undefined> = input<boolean>();
+
+  /**
+   * Emits when the button is clicked while enabled, visible and its access check has returned.
+   * Carries the `id` of the chosen option, or `undefined` for a button without `options`.
+   */
+  public readonly action: OutputEmitterRef<string | undefined> = output<string | undefined>();
   //#endregion
 
   //#region Variables
@@ -35,12 +44,12 @@ export class ButtonComponent extends BaseButton {
   //#endregion
 
   //#region Event handlers
-  protected onButtonClicked(): void {
+  protected onButtonClicked(optionId?: string): void {
     if (this.disabled() || !this.isAccessLoaded() || !this.isVisible()) {
       return;
     }
 
-    this.action.emit();
+    this.action.emit(optionId);
   }
   //#endregion
 

@@ -250,6 +250,15 @@ nothing shows. The count is formatted in the application's language. `totalRowsT
 and `{{ count }} record`; the framework's provider uses the `Grid-TotalRows` and `Grid-TotalRow`
 keys.
 
+For your own line under the rows, such as a sum, mark an element with the `footer` attribute. The grid
+adds no style to it:
+
+```html
+<lib-data-grid>
+  <p footer>Total: {{ sum() }}</p>
+</lib-data-grid>
+```
+
 The status texts are `messageOnEmpty`, `messageOnFailed`, `messageOnLazyLoad` and
 `loadingDisplayText`. They go through the translation pipe, so they may be keys or plain text. The
 library defaults are plain English; the framework's provider uses the `Grid-Message-*` keys.

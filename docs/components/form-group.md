@@ -32,6 +32,9 @@ The content is a two-column grid: labels on the left, fields on the right.
 them directly inside a form group, or inside your own two-column grid. Elsewhere their label and
 field do not line up.
 
+On a window narrower than 36rem, such as a phone, the grid has one column and each label goes above its
+field.
+
 `label` is a translation key. A key with no translation shows as written, so plain text works too.
 Without a label, no heading is drawn.
 
