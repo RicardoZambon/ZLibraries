@@ -427,6 +427,13 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     files: [file('modal/modal-top-confirmation.example.ts')],
   },
   {
+    id: 'modal-stacked',
+    title: 'Modal over a modal',
+    description: 'Open a second modal over the first, whose long content scrolls.',
+    load: () => import('./examples/modal/modal-stacked.example').then((m) => m.ModalStackedExample),
+    files: [file('modal/modal-stacked.example.ts')],
+  },
+  {
     id: 'modal-error',
     title: 'Error message',
     description: 'An error with no footer actions; the close button is the only way out.',

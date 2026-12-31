@@ -91,6 +91,8 @@
   </div>
 }
 @if (hasTabs) {
+  <!-- The panel's background, beside the panel and not inside it, so it stays when the content scrolls. -->
+  <div class="tab-backdrop" aria-hidden="true" [class.flush-right]="isFlushRight()"></div>
   <div
     class="tab-content"
     [class.flush-right]="isFlushRight()"

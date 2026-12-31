@@ -25,6 +25,26 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- `lib-number-input` keeps the selection when it gains focus. Pressing Tab into a field that showed
+  `1.180,00` and typing `1600` gave `11801600`; it now gives `1600`. A click keeps the caret
+  between the same digits.
+- `framework-tabs` keeps the panel's background in place when the content scrolls. It moved with the
+  content, so the end of a long page had no background. It is now the `.tab-backdrop` element beside
+  `.tab-content`, instead of `.tab-content::before`.
+- `lib-modal`, and every dialog built on it:
+  - It has `role="dialog"` and `aria-modal`. Its title names it, or its body when it has no title.
+  - Opening it moves the focus inside, Tab stays inside, and closing it returns the focus. Before,
+    `autofocus` was ignored too, because the modal was still hidden when it tried to focus.
+  - Content taller than the screen scrolls between the header and the footer, instead of being cut.
+  - A modal can open over another one. The last one opened is on top, and Escape and backdrop clicks
+    close only that one.
+  - A modal destroyed while open no longer leaves the `modal-active` class on `<body>`.
+- `shared-top-bar` renders a `<header>`, so screen readers list it as the banner landmark.
+
+  If your application worked around these, remove the workaround: a `<header>` or `role="banner"`
+  around `shared-top-bar` makes a second banner, and a style on `.tab-content::before` does nothing
+  useful now.
+
 ### ⚠ Breaking Changes / Migration
 
 ## [1.22.0] - 2026-12-31

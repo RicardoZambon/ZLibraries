@@ -97,6 +97,32 @@ describe(NumberInputComponent.name, () => {
     expect(field().value).toBe('1.234,5');
   });
 
+  it('keeps the whole text selected when focus removes the grouping', async () => {
+    host.currency.set('BRL');
+    control().setValue(1180);
+    await fixture.whenStable();
+    expect(field().value).toBe('1.180,00');
+
+    // Tab selects the text before the field reports the focus.
+    field().setSelectionRange(0, field().value.length);
+    await focus();
+
+    expect(field().value).toBe('1180');
+    expect([field().selectionStart, field().selectionEnd]).toEqual([0, 4]);
+  });
+
+  it('keeps the caret between the same digits when focus removes the grouping', async () => {
+    control().setValue(1234567.5);
+    await fixture.whenStable();
+    expect(field().value).toBe('1.234.567,5');
+
+    field().setSelectionRange(4, 4);
+    await focus();
+
+    expect(field().value).toBe('1234567,5');
+    expect([field().selectionStart, field().selectionEnd]).toEqual([3, 3]);
+  });
+
   it('follows a language change', async () => {
     control().setValue(1234.5);
     translate.use('en');

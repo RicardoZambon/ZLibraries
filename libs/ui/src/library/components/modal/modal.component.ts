@@ -1,5 +1,9 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import {
   Component,
+  computed,
+  effect,
+  EffectCleanupRegisterFn,
   ElementRef,
   HostListener,
   inject,
@@ -12,16 +16,22 @@ import {
   OutputEmitterRef,
   Signal,
   signal,
+  viewChild,
   WritableSignal,
 } from '@angular/core';
 import { IModal, ModalSize } from '../../models';
+import { ModalStackService } from '../../services/modal-stack.service';
 import { BaseComponent } from '../base.component';
 import { ButtonComponent } from '../button/button.component';
+
+/** Numbers each modal, so the ids its `aria-labelledby` points at are unique. */
+let nextId = 0;
 
 /**
  * A modal dialog with a header, a body and a footer. Project content with the `body` and `footer`
  * attributes, and open or close it through `toggleModal()` from a template reference or a view
- * query. The dialog is moved to `<body>` so it always renders above the rest of the app.
+ * query. The dialog is moved to `<body>` so it always renders above the rest of the app. It keeps the
+ * focus while open and gives it back on close, and a modal opened over another one covers it.
  */
 @Component({
   selector: 'lib-modal',
@@ -29,9 +39,11 @@ import { ButtonComponent } from '../button/button.component';
   styleUrls: ['./modal.component.scss'],
   host: {
     title: '', // This is to ensure that the title input does not conflict with the native HTML title attribute.
+    '[attr.inert]': 'isCovered() ? "" : null',
     '[class.show]': 'isOpen()',
+    '[style.z-index]': 'zIndex()',
   },
-  imports: [ButtonComponent],
+  imports: [ButtonComponent, CdkTrapFocus],
 })
 export class ModalComponent extends BaseComponent implements IModal, OnInit {
   //#region ViewChilds, Inputs, Outputs
@@ -62,13 +74,33 @@ export class ModalComponent extends BaseComponent implements IModal, OnInit {
 
   //#region Variables
   private readonly _isOpen: WritableSignal<boolean> = signal(false);
+  private readonly bodyElement: Signal<ElementRef<HTMLElement> | undefined> =
+    viewChild<ElementRef<HTMLElement>>('bodyElement');
   private clickedOutside = false;
   private elementRef: ElementRef;
+  private readonly modalStack: ModalStackService = inject(ModalStackService);
+
+  protected readonly baseId: string = `lib-modal-${nextId++}`;
+  protected readonly bodyId: string = `${this.baseId}-body`;
+  protected readonly titleId: string = `${this.baseId}-title`;
+  /** Whether the content is taller or wider than the body, which then has to be reachable to scroll by keyboard. */
+  protected readonly isBodyScrollable: WritableSignal<boolean> = signal(false);
   //#endregion
 
   //#region Properties
   /** Whether the dialog is open. */
   public readonly isOpen: Signal<boolean> = this._isOpen.asReadonly();
+
+  /** Whether another modal is open over this one. It is then `inert`: out of reach until that one closes. */
+  protected readonly isCovered: Signal<boolean> = computed(() =>
+    this.modalStack.isCovered(this.elementRef.nativeElement),
+  );
+
+  /** Puts a modal over the ones opened before it, whatever their order in the page. */
+  protected readonly zIndex: Signal<string | null> = computed(() => {
+    const level: number = this.modalStack.levelOf(this.elementRef.nativeElement);
+    return level > 0 ? `calc(var(--z-modal) + ${level})` : null;
+  });
   //#endregion
 
   //#region Constructor and Angular life cycle methods
@@ -76,6 +108,20 @@ export class ModalComponent extends BaseComponent implements IModal, OnInit {
     super();
 
     this.elementRef = inject(ElementRef);
+
+    effect((onCleanup: EffectCleanupRegisterFn) => {
+      const body: HTMLElement | undefined = this.bodyElement()?.nativeElement;
+      if (!this.isOpen() || !body || typeof ResizeObserver !== 'function') {
+        return;
+      }
+
+      // The content too: it can outgrow a body that already takes all the height it can get.
+      const observer: ResizeObserver = new ResizeObserver(() =>
+        this.isBodyScrollable.set(body.scrollHeight > body.clientHeight || body.scrollWidth > body.clientWidth),
+      );
+      [body, ...Array.from(body.children)].forEach((element: Element) => observer.observe(element));
+      onCleanup(() => observer.disconnect());
+    });
   }
 
   /**
@@ -104,7 +150,11 @@ export class ModalComponent extends BaseComponent implements IModal, OnInit {
 
   /** Angular drops the view but not the node, now that the host is no longer where it was created. */
   public override ngOnDestroy(): void {
-    (<HTMLElement | undefined>this.elementRef?.nativeElement)?.remove();
+    const host: HTMLElement | undefined = this.elementRef?.nativeElement;
+    if (host) {
+      this.modalStack.close(host);
+      host.remove();
+    }
 
     super.ngOnDestroy();
   }
@@ -146,25 +196,18 @@ export class ModalComponent extends BaseComponent implements IModal, OnInit {
 
   /**
    * Opens the dialog when closed and closes it when open. Opening focuses the first element with
-   * `autofocus`; closing emits `closed`.
+   * `autofocus`, or the dialog when there is none. Closing emits `closed` and gives the focus back
+   * to the element that had it.
    */
   public toggleModal(): void {
-    const wasOpen: boolean = this._isOpen();
-
-    const body: HTMLBodyElement | null = document.querySelector('body');
-    body?.classList.toggle('modal-active');
-
-    this._isOpen.set(body?.classList.contains('modal-active') ?? false);
-
-    if (this.isOpen()) {
-      this.clickedOutside = false;
-
-      const autofocus: any = this.elementRef.nativeElement.querySelector('[autofocus]');
-      if (autofocus && !!autofocus.focus) {
-        autofocus.focus();
-      }
-    } else if (wasOpen) {
+    if (this._isOpen()) {
+      this._isOpen.set(false);
+      this.modalStack.close(this.elementRef.nativeElement);
       this.closed.emit();
+    } else {
+      this.clickedOutside = false;
+      this._isOpen.set(true);
+      this.modalStack.open(this.elementRef.nativeElement);
     }
   }
   //#endregion
@@ -181,7 +224,7 @@ export class ModalComponent extends BaseComponent implements IModal, OnInit {
       this.clickedOutside =
         (!this.modalProcessing() &&
           event.button === 0 &&
-          target.closest('lib-modal') &&
+          target.closest('lib-modal') === this.elementRef.nativeElement &&
           !target.closest('.modal-content')) ??
         false;
     }
@@ -204,7 +247,9 @@ export class ModalComponent extends BaseComponent implements IModal, OnInit {
     const isEscape: boolean =
       'key' in event ? event.key === 'Escape' || event.key === 'Esc' : (<KeyboardEvent>event).keyCode === 27;
 
-    if (!this.modalProcessing() && this.isOpen() && isEscape && document.body.classList.contains('modal-active')) {
+    const isTop: boolean = this.modalStack.isTopFor(this.elementRef.nativeElement, event);
+
+    if (!this.modalProcessing() && this.isOpen() && isEscape && isTop) {
       this.toggleModal();
     }
   }

@@ -44,7 +44,8 @@ even when it has more decimals than the field shows.
 ### Display
 
 - While the field has focus it shows the number without thousands separators, to make editing
-  easy. When it loses focus it shows them again. `grouping` set to `false` turns them off.
+  easy, and keeps the selection: typing after Tab replaces the number. When it loses focus it shows
+  them again. `grouping` set to `false` turns them off.
 - `decimals` is the most digits after the separator. It defaults to `3`. `0` makes an integer
   field and shows the numeric keyboard on phones.
 - `minDecimals` is the fewest digits shown, such as `2` to show `10,00`.

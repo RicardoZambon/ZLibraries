@@ -76,8 +76,9 @@ The layout shows `AppConfig.version` in the sidebar footer, prefixed with `v`.
 
 The layout combines the [sidebar](./sidebar.md#accessibility), the [tabs](./tabs.md#accessibility)
 and the [modal](./modal.md#accessibility) used for the logout confirmation; see their pages. The
-top bar's icon-only buttons (logout, theme) carry translated accessible names. The logout dialog
-shares the modal's current limits.
+top bar is a `<header>`, which screen readers list as the page's banner landmark. Do not wrap it in
+another `<header>`: a page has one banner. Its icon-only buttons (logout, theme) carry translated
+accessible names.
 
 ## Theming
 
