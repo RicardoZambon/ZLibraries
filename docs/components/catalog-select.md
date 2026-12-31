@@ -23,7 +23,7 @@ When `searchEndpoint` is empty, the field uses `entriesList`. Set one or the oth
 ### Fixed list
 
 Pass the entries in `entriesList`. The field calls no backend. Typing filters the list by text,
-ignoring case.
+ignoring case and accents.
 
 <!-- example: catalog-select-basic -->
 
@@ -135,12 +135,13 @@ The input follows the combobox pattern. It carries `role="combobox"`, `aria-expa
 `aria-autocomplete="list"` and points at the active option with `aria-activedescendant`. The list is
 a `listbox` of `option` elements with `aria-selected`.
 
-| Key         | Action                                        |
-| ----------- | --------------------------------------------- |
-| Arrow Down  | Opens the list, then moves to the next entry. |
-| Arrow Up    | Moves to the previous entry.                  |
-| Enter       | Chooses the active entry.                     |
-| Escape, Tab | Closes the list.                              |
+| Key        | Action                                        |
+| ---------- | --------------------------------------------- |
+| Arrow Down | Opens the list, then moves to the next entry. |
+| Arrow Up   | Moves to the previous entry.                  |
+| Enter      | Chooses the active entry.                     |
+| Escape     | Closes the list, and not a dialog around it.  |
+| Tab        | Closes the list.                              |
 
 Status rows (loading, no results, type more) are announced through `aria-live`. The retry row after
 a failed search is a real button. The clear button is a pointer shortcut: it is left out of the Tab
