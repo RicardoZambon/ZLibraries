@@ -115,6 +115,29 @@ deployments from `main`.
 | Docs      | https://ricardozambon.github.io/ZLibraries/           |
 | Storybook | https://ricardozambon.github.io/ZLibraries/storybook/ |
 
+## Storybook in a container
+
+The `Dockerfile` at the root builds Storybook and serves it with nginx on port 80. Use it to host
+Storybook somewhere other than GitHub Pages, for example to try a branch before it is released.
+
+```bash
+docker build -t zambon-storybook .
+docker run --rm -p 8080:80 zambon-storybook
+```
+
+On Coolify, create an application from the repository with these settings:
+
+| Setting             | Value                |
+| ------------------- | -------------------- |
+| Build pack          | Dockerfile           |
+| Branch              | `main`, or any other |
+| Base Directory      | `/`                  |
+| Dockerfile Location | `/Dockerfile`        |
+| Ports Exposes       | `80`                 |
+
+The site has no login. To check a change across the whole library, open **Shared / App Showcase /
+Details View**.
+
 ## Retired packages
 
 `@zambon-dev/library`, `@zambon-dev/framework` and `@zambon-dev/shared` are deprecated on npm and

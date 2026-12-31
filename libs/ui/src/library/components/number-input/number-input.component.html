@@ -1,31 +1,35 @@
-<div
-  class="number-input-container"
-  [class.invalid]="isFieldInvalid()"
-  [class.disabled]="isDisabled()"
-  [class.read-only]="readOnly()"
->
-  @if (prefixText()) {
-    <span class="affix prefix" aria-hidden="true">{{ prefixText() }}</span>
-  }
-  <input
-    #field
-    class="number-field"
-    type="text"
-    autocomplete="off"
-    [attr.aria-describedby]="describedBy() || null"
-    [attr.aria-invalid]="isFieldInvalid() ? 'true' : null"
-    [attr.aria-label]="ariaLabel() ?? null"
-    [attr.id]="inputId() ?? null"
-    [attr.inputmode]="inputMode()"
-    [disabled]="isDisabled()"
-    [readOnly]="readOnly()"
-    [value]="text()"
-    (blur)="onBlur()"
-    (focus)="onFocus()"
-    (input)="onTyped($event)"
-    (keydown)="onKeydown($event)"
-  />
-  @if (suffixText()) {
-    <span class="affix suffix" aria-hidden="true">{{ suffixText() }}</span>
-  }
-</div>
+@if (viewMode.isActive()) {
+  <span class="value">{{ shownText() }}</span>
+} @else {
+  <div
+    class="number-input-container"
+    [class.invalid]="isFieldInvalid()"
+    [class.disabled]="isDisabled()"
+    [class.read-only]="readOnly()"
+  >
+    @if (prefixText()) {
+      <span class="affix prefix" aria-hidden="true">{{ prefixText() }}</span>
+    }
+    <input
+      #field
+      class="number-field"
+      type="text"
+      autocomplete="off"
+      [attr.aria-describedby]="describedBy() || null"
+      [attr.aria-invalid]="isFieldInvalid() ? 'true' : null"
+      [attr.aria-label]="ariaLabel() ?? null"
+      [attr.id]="inputId() ?? null"
+      [attr.inputmode]="inputMode()"
+      [disabled]="isDisabled()"
+      [readOnly]="readOnly()"
+      [value]="text()"
+      (blur)="onBlur()"
+      (focus)="onFocus()"
+      (input)="onTyped($event)"
+      (keydown)="onKeydown($event)"
+    />
+    @if (suffixText()) {
+      <span class="affix suffix" aria-hidden="true">{{ suffixText() }}</span>
+    }
+  </div>
+}

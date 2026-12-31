@@ -25,6 +25,11 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- `lib-number-input` and `lib-date-input` show their value as text while a form view is not being
+  edited, like the other fields. They stayed as disabled boxes when placed in the `template` of
+  `lib-form-input-group`. A field bound by `[formControl]` or `ngModel` still stays a field.
+- `lib-data-grid`: a `badge` column no longer cuts off the bottom edge of the badge.
+
 ### ⚠ Breaking Changes / Migration
 
 ## [1.24.1] - 2026-12-31

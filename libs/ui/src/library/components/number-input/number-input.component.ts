@@ -10,6 +10,7 @@ import {
   input,
   InputSignal,
   linkedSignal,
+  OnInit,
   output,
   OutputEmitterRef,
   signal,
@@ -25,6 +26,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
+import { FormViewMode } from '../../helpers/form-view-mode';
 import { formatLocaleNumber, getNumberSeparators, parseLocaleNumber } from '../../helpers/locale-format';
 import { LocaleService } from '../../services/locale.service';
 
@@ -52,6 +54,9 @@ interface CurrencyAffix {
  *
  * The decimal key of the numeric keypad types the language's decimal separator. The arrow keys
  * add or subtract `step`.
+ *
+ * In a form view that is not being edited, a field bound by `formControlName` shows its value as text,
+ * with the currency, prefix or suffix.
  */
 @Component({
   selector: 'lib-number-input',
@@ -65,7 +70,7 @@ interface CurrencyAffix {
     class: 'lib-number-input',
   },
 })
-export class NumberInputComponent implements ControlValueAccessor, Validator {
+export class NumberInputComponent implements ControlValueAccessor, OnInit, Validator {
   //#region Inputs and outputs
   /** Smallest allowed value. Defaults to no limit. */
   public readonly min: InputSignal<number | null | undefined> = input<number | null>();
@@ -133,6 +138,7 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
 
   //#region Properties
   protected readonly isDisabled: WritableSignal<boolean> = signal(false);
+  protected readonly viewMode: FormViewMode = new FormViewMode();
   protected readonly locale: Signal<string> = computed(() => this.localeService.locale());
 
   protected readonly currencyAffix: Signal<CurrencyAffix | null> = computed(() => {
@@ -186,11 +192,42 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
     });
   });
 
+  /** The value as text, for the view mode: the number with its currency, prefix or suffix. */
+  protected readonly shownText: Signal<string> = computed(() => {
+    const value: number | null = this.current();
+    if (value === null) {
+      return '';
+    }
+
+    const digits = {
+      minimumFractionDigits: this.fixedDecimals(),
+      maximumFractionDigits: this.maxDecimals(),
+    };
+    if (this.currencyAffix() && this.prefix() === undefined && this.suffix() === undefined) {
+      return new Intl.NumberFormat(this.locale(), {
+        ...digits,
+        currency: this.currency(),
+        style: 'currency',
+        useGrouping: this.grouping(),
+      }).format(value);
+    }
+
+    const number: string = formatLocaleNumber(value, this.locale(), {
+      minFractionDigits: digits.minimumFractionDigits,
+      maxFractionDigits: digits.maximumFractionDigits,
+      grouping: this.grouping(),
+    });
+    // A no-break space keeps a unit on the line of its number. A percent sign sits next to it.
+    const suffix: string | undefined = this.suffixText();
+    const joint: string = suffix === '%' ? '' : '\u00a0';
+    return [this.prefixText(), suffix ? number + joint + suffix : number].filter(Boolean).join('\u00a0');
+  });
+
   protected readonly inputMode: Signal<string> = computed(() => (this.maxDecimals() > 0 ? 'decimal' : 'numeric'));
   protected readonly isFieldInvalid: Signal<boolean> = computed(() => this.invalid() || this.hasTypingError());
   //#endregion
 
-  //#region Constructor
+  //#region Constructor and Angular life cycle methods
   constructor() {
     // A new `min` or `max` changes the errors, so the form must validate again. The first run
     // only records the starting limits: the form validates on its own when it attaches.
@@ -216,6 +253,10 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
       }
       hadFocus = hasFocus;
     });
+  }
+
+  public ngOnInit(): void {
+    this.viewMode.connect();
   }
   //#endregion
 
@@ -244,6 +285,10 @@ export class NumberInputComponent implements ControlValueAccessor, Validator {
   /** Enables or disables the field from the form. */
   public setDisabledState(isDisabled: boolean): void {
     this.isDisabled.set(isDisabled);
+    if (isDisabled) {
+      // The view mode takes the field away without a blur, and it must not come back ungrouped.
+      this.hasFocus.set(false);
+    }
   }
 
   /** Reports `numberInvalid`, `min` and `max`. */

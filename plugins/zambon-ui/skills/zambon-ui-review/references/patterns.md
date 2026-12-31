@@ -491,7 +491,7 @@ extends `ChildList<ICustomer>`:
 
 The editor extends `MultiEditorModal` and wraps `lib-multi-editor`, to edit the rows, or extends
 `MultiSelectModal` and wraps `lib-multi-select`, to pick existing records. Copy the wiring from the
-customer addresses in the App Showcase. In the form, put the child list in an `@if (hasEntityID)`: a
+App Showcase: customer addresses for the multi-editor, customer units for the multi-select. In the form, put the child list in an `@if (hasEntityID)`: a
 new record has nothing to attach rows to.
 
 ## Opening a page from code
