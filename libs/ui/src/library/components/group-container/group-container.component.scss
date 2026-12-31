@@ -17,7 +17,8 @@
   border-color: var(--color-line);
 
   i {
-    @apply pr-2;
+    /* Content box: the fixed width is the glyph's, and a wide one would otherwise reach the title. */
+    @apply pr-2 box-content;
     color: var(--color-content-secondary);
   }
 

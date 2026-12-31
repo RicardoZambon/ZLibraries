@@ -246,7 +246,7 @@ describe(`${DataGridComponent.name} copy, density and small screens`, () => {
       expect(rows(rendered)[0].style.height).toBe('32px');
       expect(dataset().effectiveRowHeight).toBe(32);
       const body: HTMLElement = rendered.element.querySelector<HTMLElement>('.body')!;
-      expect(body.style.minHeight).toBe(`${3 * 32}px`);
+      expect(body.style.flexBasis).toBe(`${3 * 32}px`);
     });
 
     it('keeps a rowHeight the dataset sets, in a compact grid', async () => {
@@ -283,7 +283,7 @@ describe(`${DataGridComponent.name} copy, density and small screens`, () => {
       const rendered: OnPushRender<DataGridComponent> = await render();
       const viewport: HTMLElement = rendered.element.querySelector<HTMLElement>('cdk-virtual-scroll-viewport')!;
       const body: HTMLElement = rendered.element.querySelector<HTMLElement>('.body')!;
-      const before: number = parseFloat(body.style.minHeight);
+      const before: number = parseFloat(body.style.flexBasis);
 
       Object.defineProperties(viewport, {
         scrollWidth: { configurable: true, value: 900 },
@@ -294,14 +294,14 @@ describe(`${DataGridComponent.name} copy, density and small screens`, () => {
       resizeCallbacks.forEach((callback: ResizeObserverCallback) => callback([], {} as ResizeObserver));
       await rendered.fixture.whenStable();
 
-      expect(parseFloat(body.style.minHeight)).toBeCloseTo(before + 15);
+      expect(parseFloat(body.style.flexBasis)).toBeCloseTo(before + 15);
     });
 
     it('adds nothing while the rows fit', async () => {
       const rendered: OnPushRender<DataGridComponent> = await render();
       const viewport: HTMLElement = rendered.element.querySelector<HTMLElement>('cdk-virtual-scroll-viewport')!;
       const body: HTMLElement = rendered.element.querySelector<HTMLElement>('.body')!;
-      const before: string = body.style.minHeight;
+      const before: string = body.style.flexBasis;
 
       Object.defineProperties(viewport, {
         scrollWidth: { configurable: true, value: 400 },
@@ -312,7 +312,7 @@ describe(`${DataGridComponent.name} copy, density and small screens`, () => {
       resizeCallbacks.forEach((callback: ResizeObserverCallback) => callback([], {} as ResizeObserver));
       await rendered.fixture.whenStable();
 
-      expect(body.style.minHeight).toBe(before);
+      expect(body.style.flexBasis).toBe(before);
     });
   });
 

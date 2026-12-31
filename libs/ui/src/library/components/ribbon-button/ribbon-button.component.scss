@@ -100,6 +100,10 @@
   @apply flex flex-col py-2 cursor-pointer select-none;
   @apply transition-all duration-200 ease-in-out;
 
+  &.pressed {
+    background-color: var(--state-selected);
+  }
+
   &:hover,
   &:focus-visible {
     background-color: var(--state-hover);

@@ -3,6 +3,7 @@
   "OperationsHistory-Modal-After": "After",
   "OperationsHistory-Modal-Before": "Before",
   "OperationsHistory-Modal-Changed": "changed",
+  "OperationsHistory-Modal-Close": "Close",
   "OperationsHistory-Modal-Field": "Field",
   "OperationsHistory-Modal-NoChanges": "This operation changed no fields.",
   "OperationsHistory-Modal-ShowAllFields": "Show all fields",

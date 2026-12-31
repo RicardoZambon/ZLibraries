@@ -1,8 +1,35 @@
-import { ApplicationRef, Type } from '@angular/core';
+import { ApplicationRef, Component, ComponentRef, DestroyRef, inject, OnDestroy, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, DetachedRouteHandle, UrlSegment } from '@angular/router';
 import { TabService } from './tab.service';
 import { CustomReuseStrategy } from './custom-reuse-strategy';
+
+const destroyed: string[] = [];
+
+@Component({ selector: 'framework-test-child', template: '' })
+class ChildComponent implements OnDestroy {
+  public ngOnDestroy(): void {
+    destroyed.push('child');
+  }
+}
+
+@Component({ imports: [ChildComponent], template: '<framework-test-child></framework-test-child>' })
+class ScreenComponent implements OnDestroy {
+  constructor() {
+    inject(DestroyRef).onDestroy(() => destroyed.push('screen DestroyRef'));
+  }
+
+  public ngOnDestroy(): void {
+    destroyed.push('screen');
+  }
+}
+
+/** A real component in a handle shaped as the router makes it. */
+function createScreen(): { destroyed: string[]; handle: DetachedRouteHandle } {
+  destroyed.length = 0;
+  const componentRef: ComponentRef<ScreenComponent> = TestBed.createComponent(ScreenComponent).componentRef;
+  return { destroyed, handle: <DetachedRouteHandle>(<unknown>{ componentRef, route: { value: {} } }) };
+}
 
 describe('CustomReuseStrategy', () => {
   let strategy: CustomReuseStrategy;
@@ -123,8 +150,8 @@ describe('CustomReuseStrategy', () => {
         createListScreenRoutes('sync-queue');
       const adpImport: { list: ActivatedRouteSnapshot } = createListScreenRoutes('adp-import');
 
-      strategy.store(syncQueue.tabView, <DetachedRouteHandle>(<unknown>{ view: 'syncQueue.tabView' }));
-      strategy.store(syncQueue.list, <DetachedRouteHandle>(<unknown>{ view: 'syncQueue.list' }));
+      strategy.store(syncQueue.tabView, createScreen().handle);
+      strategy.store(syncQueue.list, createScreen().handle);
       const adpHandle: DetachedRouteHandle = <DetachedRouteHandle>(<unknown>{ view: 'adpImport.list' });
       strategy.store(adpImport.list, adpHandle);
 
@@ -135,25 +162,27 @@ describe('CustomReuseStrategy', () => {
       expect(strategy.retrieve(adpImport.list)).toBe(adpHandle);
     });
 
-    it('calls ngOnDestroy on the component it drops', () => {
+    it('destroys the screen it drops, with its child components and its DestroyRef callbacks', () => {
       const { list } = createListScreenRoutes('sync-queue');
-      const ngOnDestroy: jest.Mock = jest.fn();
+      const { destroyed, handle } = createScreen();
 
-      strategy.store(list, <DetachedRouteHandle>(<unknown>{ componentRef: { instance: { ngOnDestroy } } }));
+      strategy.store(list, handle);
       strategy.clearHandle('/integrations/sync-queue');
 
-      expect(ngOnDestroy).toHaveBeenCalledTimes(1);
+      expect(destroyed.sort()).toEqual(['child', 'screen', 'screen DestroyRef']);
     });
   });
 
   describe('clearAllHandles', () => {
-    it('empties the cache', () => {
+    it('empties the cache and destroys what was in it', () => {
       const { list } = createListScreenRoutes('sync-queue');
-      strategy.store(list, <DetachedRouteHandle>{});
+      const { destroyed, handle } = createScreen();
+      strategy.store(list, handle);
 
       strategy.clearAllHandles();
 
       expect(strategy.retrieve(list)).toBeFalsy();
+      expect(destroyed).toHaveLength(3);
     });
   });
 

@@ -74,6 +74,17 @@ Progress is keyed by name, so two files with the same name share one bar.
 
 <!-- example: file-upload-progress -->
 
+### Browse from another button
+
+Call `browse()` to open the file picker from a button outside the field, such as one in the ribbon:
+
+```html
+<framework-button icon="fa-folder-open" label="Choose file" (action)="upload.browse()"></framework-button>
+<framework-file-upload #upload controlName="contract" label="Contract"></framework-file-upload>
+```
+
+Browsers open the picker only from a user's click. In read-only mode the call does nothing.
+
 ### Read-only
 
 When the form is disabled and the `FormService` is not in edit mode, the field shows the file names
