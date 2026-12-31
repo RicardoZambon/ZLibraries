@@ -226,6 +226,27 @@ describe(`${CatalogSelectComponent.name} under an OnPush ancestor`, () => {
     });
   });
 
+  // A dialog around the field listens for Escape on the document.
+  it('keeps Escape to itself only while the list is open', async () => {
+    const heard: jest.Mock = jest.fn();
+    document.addEventListener('keydown', heard);
+    const escape = async (): Promise<void> => {
+      input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await render.fixture.whenStable();
+    };
+
+    await start();
+    document.body.append(render.fixture.nativeElement);
+    await open();
+    await escape();
+    expect(options()).toEqual([]);
+    expect(heard).not.toHaveBeenCalled();
+
+    await escape();
+    expect(heard).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', heard);
+  });
+
   describe('the clear button', () => {
     it('follows a value the form sets and resets', async () => {
       await start();

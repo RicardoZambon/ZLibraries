@@ -25,6 +25,10 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- `lib-catalog-select` finds an entry of `entriesList` with or without its accents: "saude" finds
+  "Saúde". A search endpoint still compares the text its own way.
+- `lib-catalog-select`: Escape closes only the open list. It also closed the dialog around the field.
+
 ### ⚠ Breaking Changes / Migration
 
 ## [1.24.0] - 2026-12-31

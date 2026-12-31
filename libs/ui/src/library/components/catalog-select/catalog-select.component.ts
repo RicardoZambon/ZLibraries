@@ -469,7 +469,9 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
 
       case 'Escape':
         if (this.isDropDownShown()) {
+          // Closing the list must not also close a dialog the field sits in.
           event.preventDefault();
+          event.stopPropagation();
           this.closeDropdownOverlay();
         }
         break;
@@ -610,10 +612,9 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
             if (this.entriesDataSource.length === 0) {
               return of(null).pipe(take(1));
             }
+            const text: string = this.toSearchable(criteria ?? '');
             return of(
-              this.entriesDataSource.filter(
-                (entry: ICatalogEntry) => entry.display.toLowerCase().indexOf(criteria?.toLowerCase() ?? '') > -1,
-              ),
+              this.entriesDataSource.filter((entry: ICatalogEntry) => this.toSearchable(entry.display).includes(text)),
             ).pipe(take(1));
           }
 
@@ -810,6 +811,11 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
         this.displayControl.enable({ emitEvent: false });
       }
     }
+  }
+
+  /** The text without case and accents, so that typing "saude" finds "Saúde". */
+  private toSearchable(text: string): string {
+    return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   }
 
   private tryFilterFromDataset(results: ICatalogEntry[]): ICatalogEntry[] {

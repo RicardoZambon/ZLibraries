@@ -1038,6 +1038,23 @@ describe('CatalogSelectComponent', () => {
       expect(component.showNoResultsMessage()).toBe(true);
     });
 
+    it.each([
+      ['saude', 'Saúde'],
+      ['SAÚ', 'Saúde'],
+      ['educacao', 'Educação'],
+      ['doaçoes', 'Presentes e doações'],
+      // The same text with the accent as a character of its own, as some systems store it.
+      ['café', 'Cafe\u0301'],
+    ])('should find an entry whatever the accents: %s', (criteria: string, display: string) => {
+      setupComponent();
+      component._entriesList = [...sampleEntries, { display, value: 9 }];
+      initComponent();
+
+      component.searchSubject.next(criteria);
+
+      expect(component.displayedEntries()).toEqual([{ display, value: 9 }]);
+    });
+
     it('should filter case-insensitively', () => {
       setupComponent();
       component._entriesList = sampleEntries;
