@@ -25,6 +25,12 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+### ⚠ Breaking Changes / Migration
+
+## [1.22.1] - 2026-12-31
+
+### Fixed
+
 - `lib-number-input` keeps the selection when it gains focus. Pressing Tab into a field that showed
   `1.180,00` and typing `1600` gave `11801600`; it now gives `1600`. A click keeps the caret
   between the same digits.
@@ -44,8 +50,6 @@ packages are listed under [Package history](#package-history) at the end.
   If your application worked around these, remove the workaround: a `<header>` or `role="banner"`
   around `shared-top-bar` makes a second banner, and a style on `.tab-content::before` does nothing
   useful now.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.22.0] - 2026-12-31
 
@@ -3272,7 +3276,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.22.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.22.1...HEAD
+[1.22.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.1
 [1.22.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.0
 [1.21.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.21.0
 [1.20.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.20.0
