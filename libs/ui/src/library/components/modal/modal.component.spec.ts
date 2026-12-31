@@ -1,6 +1,16 @@
 import { InteractivityChecker } from '@angular/cdk/a11y';
-import { Component, Signal, signal, viewChild, WritableSignal } from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  ComponentRef,
+  provideZonelessChangeDetection,
+  Signal,
+  signal,
+  viewChild,
+  WritableSignal,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { createApplication } from '@angular/platform-browser';
 import { ModalComponent } from './modal.component';
 
 /**
@@ -311,6 +321,22 @@ describe(`${ModalComponent.name} as a dialog`, () => {
     expect(document.activeElement).toBe(element('.open-second'));
 
     fixture.destroy();
+    expect(document.body.classList).not.toContain('modal-active');
+  });
+});
+
+describe(`${ModalComponent.name} in an application that is destroyed`, () => {
+  // TestBed destroys the views before the injector. An application does the opposite, so the modal
+  // closes when nothing can be scheduled any more.
+  it('closes without an error and releases the page', async () => {
+    const application: ApplicationRef = await createApplication({ providers: [provideZonelessChangeDetection()] });
+    const modal: ComponentRef<ModalComponent> = application.bootstrap(ModalComponent, document.createElement('div'));
+    modal.instance.toggleModal();
+    await application.whenStable();
+    expect(document.body.classList).toContain('modal-active');
+
+    expect(() => application.destroy()).not.toThrow();
+
     expect(document.body.classList).not.toContain('modal-active');
   });
 });

@@ -1,4 +1,4 @@
-import { afterNextRender, inject, Injectable, Injector, signal, WritableSignal } from '@angular/core';
+import { afterNextRender, DestroyRef, inject, Injectable, Injector, signal, WritableSignal } from '@angular/core';
 
 /** Class on `<body>` while any modal is open. */
 const ACTIVE_CLASS = 'modal-active';
@@ -13,6 +13,7 @@ const ACTIVE_CLASS = 'modal-active';
 @Injectable({ providedIn: 'root' })
 export class ModalStackService {
   //#region Variables
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly injector: Injector = inject(Injector);
 
   private readonly hosts: WritableSignal<readonly HTMLElement[]> = signal([]);
@@ -86,6 +87,12 @@ export class ModalStackService {
     this.hosts.update((hosts: readonly HTMLElement[]) => hosts.filter((other: HTMLElement) => other !== host));
     if (this.hosts().length === 0) {
       document.body.classList.remove(ACTIVE_CLASS);
+    }
+
+    // The whole application is going away with the modal open. No render will follow, and asking for
+    // one from a destroyed injector throws.
+    if (this.destroyRef.destroyed) {
+      return;
     }
 
     // After the render, because the modal below is still `inert` and cannot take the focus.
