@@ -84,7 +84,7 @@ export const EXAMPLES: readonly ExampleEntry[] = [
     id: 'data-grid-overview',
     title: 'Orders screen',
     description:
-      '500 orders a block at a time, with search, a status filter, typed columns, row actions, multi-select and column settings.',
+      '500 orders a block at a time, with ribbon actions, a filter, search, typed columns, row actions, multi-select and column settings.',
     load: () => import('./examples/data-grid/data-grid-overview.example').then((m) => m.DataGridOverviewExample),
     files: [file('data-grid/data-grid-overview.example.ts'), file('data-grid/demo-orders.ts')],
   },
@@ -98,7 +98,7 @@ export const EXAMPLES: readonly ExampleEntry[] = [
   {
     id: 'data-grid-toolbar',
     title: 'Toolbar',
-    description: 'Buttons projected into the slot above the rows.',
+    description: 'Small ribbon buttons in the slot above the rows, for a grid that is a part of a page.',
     load: () => import('./examples/data-grid/data-grid-toolbar.example').then((m) => m.DataGridToolbarExample),
     files: [file('data-grid/data-grid-toolbar.example.ts')],
   },
@@ -174,7 +174,8 @@ export const EXAMPLES: readonly ExampleEntry[] = [
   {
     id: 'data-grid-filtering',
     title: 'Filtering',
-    description: 'Search and a status filter reload the grid through setFilters. The total follows the filters.',
+    description:
+      'The Filter button in the ribbon opens the fields and reloads the grid. The total follows the filters.',
     load: () => import('./examples/data-grid/data-grid-filtering.example').then((m) => m.DataGridFilteringExample),
     files: [file('data-grid/data-grid-filtering.example.ts')],
   },

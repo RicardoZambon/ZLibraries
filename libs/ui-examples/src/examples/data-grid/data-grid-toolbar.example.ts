@@ -1,11 +1,6 @@
-import { Component, inject, Injectable, signal, WritableSignal } from '@angular/core';
-import {
-  ButtonComponent,
-  DataGridComponent,
-  DataGridDataset,
-  IGridColumn,
-  IListParameters,
-} from '@zambon-dev/ui/library';
+import { Component, Injectable, signal, WritableSignal } from '@angular/core';
+import { ButtonComponent, ButtonRefreshComponent } from '@zambon-dev/ui/framework';
+import { DataGridComponent, DataGridDataset, IGridColumn, IListParameters } from '@zambon-dev/ui/library';
 import { Observable } from 'rxjs';
 import { DemoOrdersApi, DemoOrdersPage, ORDER_STATUS_INTENTS, ORDER_STATUS_TEXTS } from './demo-orders';
 
@@ -33,23 +28,27 @@ class OrdersDataset extends DataGridDataset {
 }
 
 /**
- * Turn on `showButtons` and project a toolbar into the `buttons` slot above the rows. Refresh
- * reloads from the first block.
+ * Turn on `showButtons` and project a toolbar into the `buttons` slot above the rows. It is for a
+ * grid that is only a part of a page, such as a child list in a form. The buttons are the ribbon's,
+ * with small icons. The actions of a list page go in the ribbon instead.
  */
 @Component({
   selector: 'example-data-grid-toolbar',
-  imports: [ButtonComponent, DataGridComponent],
+  imports: [ButtonComponent, ButtonRefreshComponent, DataGridComponent],
   providers: [{ provide: DataGridDataset, useClass: OrdersDataset }],
   template: `
     <div class="p-4 max-w-5xl">
       <div class="h-96">
         <lib-data-grid [showButtons]="true">
-          <div buttons class="flex gap-2">
-            <lib-button icon="fa-solid fa-plus" intent="primary" (click)="lastEvent.set('New order')">
-              New order
-            </lib-button>
-            <lib-button icon="fa-solid fa-rotate" (click)="refresh()">Refresh</lib-button>
-          </div>
+          <ng-container buttons>
+            <framework-button
+              icon="fa-plus"
+              iconSize="small"
+              label="Add order"
+              (action)="lastEvent.set('Add order')"
+            ></framework-button>
+            <framework-button-refresh iconSize="small"></framework-button-refresh>
+          </ng-container>
         </lib-data-grid>
       </div>
       <p class="mt-2" aria-live="polite">{{ lastEvent() }}</p>
@@ -58,11 +57,4 @@ class OrdersDataset extends DataGridDataset {
 })
 export class DataGridToolbarExample {
   protected readonly lastEvent: WritableSignal<string> = signal('Use the toolbar above the rows.');
-
-  private readonly dataset: DataGridDataset = inject(DataGridDataset);
-
-  protected refresh(): void {
-    this.dataset.refresh();
-    this.lastEvent.set('Reloaded from the first block');
-  }
 }

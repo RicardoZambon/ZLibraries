@@ -1,13 +1,23 @@
 import { Component, DestroyRef, inject, Injectable, signal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   ButtonComponent,
+  ButtonDeleteComponent,
+  ButtonFiltersComponent,
+  ButtonRefreshComponent,
+} from '@zambon-dev/ui/framework';
+import {
+  CatalogSelectComponent,
   DataGridComponent,
   DataGridDataset,
+  FormGroupComponent,
   IGridColumn,
   IListParameters,
+  RibbonComponent,
+  RibbonGroupComponent,
 } from '@zambon-dev/ui/library';
-import { Observable } from 'rxjs';
+import { defer, Observable, of } from 'rxjs';
 import {
   DemoOrder,
   DemoOrdersApi,
@@ -111,19 +121,13 @@ class OrdersDataset extends DataGridDataset {
     this.lastEvent.set(`Marked ${keys.length} order(s) as paid`);
   }
 
-  /** Deletes the ticked orders. The rows leave the grid without a reload, and the total drops. */
-  public deleteSelected(): void {
-    const keys: string[] = this.selectedRowKeys;
-    const ids: number[] = keys.map((key: string) => this.getRowData(key).id);
-    ids.forEach((id: number) =>
-      this.api.orders.splice(
-        this.api.orders.findIndex((o) => o.id === id),
-        1,
-      ),
-    );
-    this.removeKeys(keys, true);
-    this.totalRows = (this.totalRows ?? keys.length) - keys.length;
-    this.lastEvent.set(`Deleted ${keys.length} order(s)`);
+  /** Deletes the ticked orders on the API. */
+  public deleteSelected(): boolean {
+    const ids: Set<number> = new Set(this.selectedRowKeys.map((key: string) => this.getRowData(key).id));
+    const remaining: DemoOrder[] = this.api.orders.filter((order: DemoOrder) => !ids.has(order.id));
+    this.api.orders.splice(0, this.api.orders.length, ...remaining);
+    this.lastEvent.set(`Deleted ${ids.size} order(s)`);
+    return true;
   }
 
   private cancel(order: DemoOrder): void {
@@ -142,43 +146,56 @@ class OrdersDataset extends DataGridDataset {
 }
 
 /**
- * An orders screen. Click a heading to sort, and type in the search box at the end of the toolbar:
- * the grid sends both to the API. The status filter reloads the grid through `setFilters`. Scroll to
- * load the next block. Tick rows to mark them as paid or delete them; the toolbar buttons follow
+ * An orders screen. The actions and the filter are in the ribbon, where a list page has them. Click a
+ * heading to sort, and type in the search box above the rows: the grid sends both to the API. Scroll
+ * to load the next block. Tick rows to mark them as paid or delete them; the ribbon buttons follow
  * the selection.
  */
 @Component({
   selector: 'example-data-grid-overview',
-  imports: [ButtonComponent, DataGridComponent],
+  imports: [
+    ButtonComponent,
+    ButtonDeleteComponent,
+    ButtonFiltersComponent,
+    ButtonRefreshComponent,
+    CatalogSelectComponent,
+    DataGridComponent,
+    FormGroupComponent,
+    ReactiveFormsModule,
+    RibbonComponent,
+    RibbonGroupComponent,
+  ],
   providers: [{ provide: DataGridDataset, useClass: OrdersDataset }],
   template: `
     <div class="p-4">
-      <div class="h-[28rem]">
-        <lib-data-grid [showButtons]="true">
-          <div buttons class="flex flex-wrap items-center gap-2">
-            <label class="flex items-center gap-2 text-sm">
-              Status
-              <select class="form-input field select" (change)="setStatus($any($event.target).value)">
-                <option value="">All</option>
-                @for (status of statuses; track status.value) {
-                  <option [value]="status.value">{{ status.text }}</option>
-                }
-              </select>
-            </label>
-            <lib-button icon="fa-solid fa-check" [disabled]="!selectedCount()" (click)="dataset.markSelectedAsPaid()">
-              Mark as paid
-            </lib-button>
-            <lib-button
-              icon="fa-solid fa-trash"
-              intent="danger"
-              [disabled]="!selectedCount()"
-              (click)="dataset.deleteSelected()"
-            >
-              Delete
-            </lib-button>
-            <lib-button icon="fa-solid fa-rotate" ariaLabel="Refresh" (click)="dataset.refresh()"></lib-button>
-          </div>
-        </lib-data-grid>
+      <lib-ribbon>
+        <lib-ribbon-group label="Orders">
+          <framework-button
+            icon="fa-check"
+            label="Mark as paid"
+            [disabled]="!selectedCount()"
+            (action)="dataset.markSelectedAsPaid()"
+          ></framework-button>
+          <framework-button-delete [action]="delete$" [disabled]="!selectedCount()"></framework-button-delete>
+        </lib-ribbon-group>
+        <lib-ribbon-group label="General">
+          <framework-button-filters modalSize="xl" modalTitle="Filter orders" [formGroup]="filterForm">
+            <lib-form-group>
+              <lib-catalog-select
+                controlName="status"
+                displayControlName="statusName"
+                label="Status"
+                [entriesList]="statuses"
+                [searchable]="false"
+              ></lib-catalog-select>
+            </lib-form-group>
+          </framework-button-filters>
+          <framework-button-refresh></framework-button-refresh>
+        </lib-ribbon-group>
+      </lib-ribbon>
+
+      <div class="mt-4 h-[28rem]">
+        <lib-data-grid></lib-data-grid>
       </div>
       <p class="mt-2" aria-live="polite">
         {{ dataset.lastEvent() }}
@@ -188,31 +205,24 @@ class OrdersDataset extends DataGridDataset {
       </p>
     </div>
   `,
-  styles: `
-    /* The package styles a field's border and focus ring. A plain select here also takes the surface
-       and text colours, so it follows the dark theme. */
-    .field {
-      border-width: 1px;
-      border-radius: var(--radius-field);
-      padding: 0.375rem 0.75rem;
-      background-color: var(--color-surface-solid);
-      color: var(--color-content-primary);
-    }
-
-    .select {
-      padding-inline-end: 2rem;
-    }
-  `,
 })
 export class DataGridOverviewExample {
   protected readonly dataset: OrdersDataset = inject(DataGridDataset) as OrdersDataset;
 
-  protected readonly statuses: { value: OrderStatus; text: string }[] = [
-    { value: OrderStatus.Open, text: 'Open' },
-    { value: OrderStatus.Shipped, text: 'Shipped' },
-    { value: OrderStatus.Delivered, text: 'Delivered' },
-    { value: OrderStatus.Cancelled, text: 'Cancelled' },
+  protected readonly statuses: { display: string; value: string }[] = [
+    { display: 'Open', value: String(OrderStatus.Open) },
+    { display: 'Shipped', value: String(OrderStatus.Shipped) },
+    { display: 'Delivered', value: String(OrderStatus.Delivered) },
+    { display: 'Cancelled', value: String(OrderStatus.Cancelled) },
   ];
+
+  protected readonly filterForm = new FormGroup({
+    status: new FormControl<string | null>(null),
+    statusName: new FormControl<string | null>(null),
+  });
+
+  /** The work behind Delete. It runs once the user confirms, and the button then reloads the grid. */
+  protected readonly delete$: Observable<boolean> = defer(() => of(this.dataset.deleteSelected()));
 
   protected readonly selectedCount: WritableSignal<number> = signal(0);
 
@@ -225,10 +235,5 @@ export class DataGridOverviewExample {
     this.dataset.rowActivated
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe((order: DemoOrder) => this.dataset.lastEvent.set(`Opened order ${order.id}`));
-  }
-
-  /** The status filter. An empty status is left out, as a query string would. */
-  protected setStatus(status: string): void {
-    this.dataset.setFilters(status ? { status } : {});
   }
 }
