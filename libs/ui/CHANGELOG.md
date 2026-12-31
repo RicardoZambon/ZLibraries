@@ -25,12 +25,16 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+### ⚠ Breaking Changes / Migration
+
+## [1.24.2] - 2026-12-31
+
+### Fixed
+
 - `lib-number-input` and `lib-date-input` show their value as text while a form view is not being
   edited, like the other fields. They stayed as disabled boxes when placed in the `template` of
   `lib-form-input-group`. A field bound by `[formControl]` or `ngModel` still stays a field.
 - `lib-data-grid`: a `badge` column no longer cuts off the bottom edge of the badge.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.24.1] - 2026-12-31
 
@@ -3317,7 +3321,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.24.1...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.24.2...HEAD
+[1.24.2]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.24.2
 [1.24.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.24.1
 [1.24.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.24.0
 [1.23.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.23.0
