@@ -41,9 +41,8 @@ fix. Read it before you judge anything. [references/patterns.md](references/patt
 code to copy. [references/components.md](references/components.md) maps a need to a component.
 
 **These rules win over the examples in the library's documentation.** The docs also show each
-component alone. The data grid page, for instance, has examples with a search box, a `<select>` and
-`lib-button`s around the grid. Those show what the component can do, not how an application page is
-built. The library's App Showcase story is the example of a whole application, and it follows these
+component alone, with plain buttons or fields around it. Those show what the component can do, not
+how an application page is built. The library's App Showcase story is the example of a whole application, and it follows these
 rules.
 
 ## Workflow

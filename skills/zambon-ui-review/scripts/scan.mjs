@@ -64,6 +64,17 @@ function report(rule, file, line, message) {
 // TypeScript
 // ---------------------------------------------------------------------------------------------
 
+/** Up to 1.21.0, a menu answered at once left a reloaded tab without its title. */
+const LOSES_SYNC_TITLE = (() => {
+  try {
+    const manifest = readFileSync(join(root, 'node_modules/@zambon-dev/ui/package.json'), 'utf8');
+    const [major, minor, patch] = JSON.parse(manifest).version.split(/[.-]/).map(Number);
+    return major < 1 || (major === 1 && (minor < 21 || (minor === 21 && patch === 0)));
+  } catch {
+    return true;
+  }
+})();
+
 const OLD_PACKAGES = /^@zambon-dev\/(library|framework|shared)(\/|$)/;
 const OTHER_UI_LIBRARIES =
   /^(@angular\/material|primeng|ng-zorro-antd|@ng-bootstrap\/|ngx-bootstrap|@ng-select\/|ag-grid|@ag-grid|devextreme|@progress\/kendo|@syncfusion\/|@clr\/|ngx-toastr|sweetalert2|@sweetalert2\/|ngx-datatable|@swimlane\/ngx-datatable|bootstrap(\/|$))/;
@@ -208,8 +219,9 @@ function readTypeScript(file) {
 
     if (
       ts.isMethodDeclaration(node) &&
+      LOSES_SYNC_TITLE &&
       node.name.getText(sourceFile) === 'getMenuFromUrl' &&
-      /return\s+of\(/.test(node.body?.getText(sourceFile) ?? '') &&
+      /[^.\w]of\(/.test(node.body?.getText(sourceFile) ?? '') &&
       !/asyncScheduler|delay\(|timer\(/.test(node.body.getText(sourceFile))
     ) {
       report(

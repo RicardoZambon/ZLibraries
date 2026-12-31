@@ -19,8 +19,8 @@ An application on the old packages follows
 [Migrating to @zambon-dev/ui](https://raw.githubusercontent.com/RicardoZambon/ZLibraries/main/docs/guides/migrating-to-ui.md).
 
 The sidebar's menu tree usually comes from the backend. `getMenuFromUrl` gives a tab its title after a
-reload. An HTTP request is fine as it is. A menu defined in the frontend has to answer later than the
-call, because the tab is created after it:
+reload. An HTTP request is fine as it is. Up to 1.21.0, a menu defined in the frontend has to answer
+later than the call, because the tab is created after it. Later versions need no `observeOn`:
 
 ```ts
 public getMenuFromUrl(url: string): Observable<SidebarMenu> {
@@ -435,7 +435,14 @@ protected onBlock(confirm: ConfirmModalComponent): void {
 all of several, keep that check in the page and use it in `[disabled]`, or ask for one action that
 means both.
 
-"Save & New" creates a record, so it needs the same right as New. Pass the options with it:
+"Save & New" creates a record, so it needs the same right as New. When the installed types have
+`newAllowedActions` on the Save button (after 1.21.0), use it:
+
+```html
+<framework-button-save [newAllowedActions]="['Customers-Insert']"></framework-button-save>
+```
+
+In 1.21.0 and before, pass the options yourself:
 
 ```ts
 // <framework-button-save [options]="saveOptions"></framework-button-save>

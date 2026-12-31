@@ -24,8 +24,9 @@ Check that:
   request waits for itself: once a session expires, no request is sent and nobody can sign in again.
 - The `SidebarService` subclass answers `getMenuFromUrl` with the menu whose URL matches, and with
   `EMPTY` when none does. A fallback to some other menu titles a reloaded record wrongly until its data
-  arrives. It must not answer synchronously, as `of(menu)` does: the tab does not exist yet, the title
-  is lost, and a reloaded list shows a spinner in its tab for good. See [Setup](patterns.md#setup).
+  arrives. Up to 1.21.0 it must not answer synchronously, as `of(menu)` does: the tab does not exist
+  yet, the title is lost, and a reloaded list shows a spinner in its tab for good. Later versions
+  handle it. See [Setup](patterns.md#setup).
 - The build loads `theme.css` and then `common.scss`, and copies both i18n folders.
 
 **Allowed:** an application still on Angular 19 cannot use `@zambon-dev/ui`, which needs Angular 22.
