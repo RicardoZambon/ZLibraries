@@ -98,6 +98,7 @@ describe('CatalogSelectComponent', () => {
     component.displayProperty = signal('display');
     component.valueProperty = signal('value');
     component.searchable = signal(opts.searchable ?? true);
+    component.clearable = signal(true);
     component.searchEndpoint = opts.searchEndpoint;
 
     // Internal state
@@ -118,6 +119,8 @@ describe('CatalogSelectComponent', () => {
     component.isSubscriptionInitialized = false;
     component.lastCriteriaUsed = null;
     component.wasClickedOutside = false;
+    component.controlChanged = signal(0);
+    component.typedText = null;
     component.instanceId = 0;
     component.searchSubject = new Subject();
     component.overlayRef = undefined;

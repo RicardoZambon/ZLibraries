@@ -24,19 +24,7 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, FormGroupDirective, FormGroupName } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  debounceTime,
-  forkJoin,
-  Observable,
-  of,
-  pairwise,
-  startWith,
-  Subject,
-  switchMap,
-  take,
-  takeUntil,
-  tap,
-} from 'rxjs';
+import { debounceTime, forkJoin, Observable, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
 import { DisplayControls } from '../../helpers';
 import { readPopoverOffset, withPopoverOffset } from '../../helpers/popover-overlay';
 import { ICatalogEntry, ICatalogResult } from '../../models';
@@ -92,6 +80,11 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
 
   /** Passed to the inner `lib-form-input`, which does not apply it yet. Defaults to `false`. */
   public readonly autofocus: InputSignal<boolean> = input(false);
+  /**
+   * Whether the user can empty the field with the clear button. Turn it off where a value must always
+   * be chosen. The form can still set the value to null. Defaults to `true`.
+   */
+  public readonly clearable: InputSignal<boolean> = input(true);
   /** Control in the surrounding form group that receives the chosen entry's value. Required. */
   public readonly controlName: InputSignal<string> = input.required<string>();
   /** Control in the surrounding form group that receives the chosen entry's text, which the input shows. Required. */
@@ -148,8 +141,8 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
    * A catalog of a handful of entries is a picker, not a search: typing only gets in the way, and
    * the minimum-length rule would hide the very entries the user opened the field to choose from.
    * Turning this off leaves the input read-only to the keyboard while the dropdown still opens on
-   * click and the clear button still works -- unlike {@link readOnly}, which means the value
-   * cannot be changed at all.
+   * click and the value can still be changed -- unlike {@link readOnly}, which means it cannot be
+   * changed at all.
    *
    * It does not suit an endpoint that answers shouldUseCriteria: that endpoint returns nothing
    * until it is given criteria, and there would be no way left to type any.
@@ -206,6 +199,8 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
   private _filters: { [id: string]: any } = {};
   private _searchEndpoint?: string;
   private catalogService: CatalogService = inject(CatalogService);
+  // A FormControl is not a signal. Counting its events makes the clear button follow the form.
+  private readonly controlChanged: WritableSignal<number> = signal(0);
   private dataGridDataset: DataGridDataset = inject(DataGridDataset, { optional: true })!;
   private entriesDataSource: ICatalogEntry[] = [];
   private filterDiffer?: KeyValueDiffer<string, any>;
@@ -220,6 +215,8 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
   private overlayRef?: OverlayRef;
   private positionBuilder: OverlayPositionBuilder = inject(OverlayPositionBuilder);
   private searchSubject: Subject<string | null> = new Subject<string | null>();
+  /** The text the user typed to search, until an entry is chosen or the field is cleared. */
+  private typedText: string | null = null;
   private viewContainerRef: ViewContainerRef = inject(ViewContainerRef);
   private wasClickedOutside = false;
   //#endregion
@@ -291,7 +288,10 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
    * showing a value with no way to remove it.
    */
   protected get showClearButton(): boolean {
-    return this.formControl?.value != null && !this.readOnly() && (this.formControl?.enabled ?? false);
+    this.controlChanged();
+    return (
+      this.clearable() && this.formControl?.value != null && !this.readOnly() && (this.formControl?.enabled ?? false)
+    );
   }
 
   private get hasSearchEndpoint(): boolean {
@@ -332,29 +332,33 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
     this.displayControl?.valueChanges
       .pipe(
         takeUntil(this.destroy$),
-        tap(() => {
+        tap((text: string | null) => {
           if (!this.isFocused()) {
             return;
           }
+          this.typedText = text;
           this.isLoading.set(true);
           this.resetMessages();
         }),
         debounceTime(500),
-        startWith(null),
-        pairwise(),
       )
-      .subscribe(([previous, current]: string[]) => {
-        if (!this.isFocused() || previous === current) {
+      .subscribe((text: string | null) => {
+        // An entry chosen within the delay ends the search, so its text must not run any more.
+        if (!this.isFocused() || text !== this.typedText || text === this.lastCriteriaUsed) {
           this.isLoading.set(false);
           return;
         }
-        this.applySearchCriteria(current);
+        this.applySearchCriteria(text);
       });
 
     this.filterDiffer = this.keyValueDiffers.find(this._filters).create();
 
     // Subscribe to changes in the form control to update the selected value and display control states.
     this.syncFormControlsEnabledDisabled();
+
+    this.formControl?.events
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.controlChanged.update((count: number) => count + 1));
 
     this.formControl?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value: any) => {
       this.syncFormControlsEnabledDisabled();
@@ -422,6 +426,11 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
     }
 
     this.selectedValue.set(null);
+
+    this.typedText = null;
+    if (this.isDropDownShown()) {
+      this.restoreEntries();
+    }
   }
 
   protected onKeyDown(event: KeyboardEvent): void {
@@ -490,6 +499,7 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
       this.formControl.setValue(entry.value);
     }
 
+    this.typedText = null;
     this.closeDropdownOverlay();
   }
 
@@ -698,6 +708,7 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
     const portal: TemplatePortal = new TemplatePortal(this.dropdownTemplate()!, this.viewContainerRef);
     this.overlayRef.attach(portal);
     this.isDropDownShown.set(true);
+    this.restoreEntries();
     this.focusedIndex.set(
       this.selectedValue() != null
         ? this.displayedEntries().findIndex((entry: ICatalogEntry) => entry.value === this.selectedValue())
@@ -737,6 +748,25 @@ export class CatalogSelectComponent extends BaseComponent implements OnInit, Aft
 
   private resolveDisplay(value: any): string {
     return this.entriesDataSource.filter((entry: ICatalogEntry) => entry.value === value)[0]?.display ?? '';
+  }
+
+  /**
+   * Reads the entries again without the last criteria, unless the user is still searching for it.
+   *
+   * The input shows both what the user types and the name of the chosen entry. Once an entry is
+   * chosen, the criteria that found it no longer matches what is on the screen, and keeping it left
+   * the field offering that one entry only.
+   *
+   * An endpoint that asks for criteria has no full list to go back to, so what it found stays.
+   */
+  private restoreEntries(): void {
+    const isSearching: boolean = !!this.typedText && this.displayControl?.value === this.typedText;
+    if (isSearching || !this.lastCriteriaUsed || this.shouldUseCriteria()) {
+      return;
+    }
+
+    this.displayedEntries.set([]);
+    this.applySearchCriteria(null);
   }
 
   private syncDisplayFromCurrentValue(): void {

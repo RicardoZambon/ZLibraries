@@ -17,6 +17,9 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `lib-catalog-select`: `clearable` hides the clear button when set to `false`. Use it where a value
+  must always be chosen. The button still shows by default.
+
 ### Changed
 
 ### Deprecated
@@ -24,6 +27,12 @@ packages are listed under [Package history](#package-history) at the end.
 ### Removed
 
 ### Fixed
+
+- `lib-catalog-select` offers every entry again after a search. Once an entry was chosen, or the
+  field was cleared or reset, the list kept only the entries that matched the last typed text.
+- `lib-catalog-select`: an entry chosen right after typing no longer has the list narrowed behind it.
+- `lib-catalog-select`: the clear button appears and disappears when the form sets, resets, enables
+  or disables the value. It kept its last state until something else redrew the field.
 
 ### ⚠ Breaking Changes / Migration
 

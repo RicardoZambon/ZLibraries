@@ -28,7 +28,8 @@ ignoring case.
 <!-- example: catalog-select-basic -->
 
 For a short list, such as Yes/No or a couple of roles, set `searchable` to `false`. The field then
-works as a plain picker: it opens on click, takes no typing and keeps its clear button.
+works as a plain picker: it opens on click, takes no typing and keeps its clear button. To remove the
+button too, see [Always a value](#always-a-value).
 
 <!-- example: catalog-select-short-list -->
 
@@ -46,6 +47,9 @@ for the contract.
 
 `filters` is sent with every search, and a changed filter set starts the search over. `maxEntries`
 caps the result count (default 100).
+
+Once an entry is chosen, the next opening reads the entries again without the typed text. An endpoint
+that asks for criteria has no full list, so there the last entries found stay.
 
 Keep `searchable` on in this mode. An endpoint that asks for criteria returns nothing until the
 user types.
@@ -107,6 +111,12 @@ typeName: new FormControl<string>('Date'),
 ```
 
 <!-- example: catalog-select-enum -->
+
+### Always a value
+
+The clear button empties the field. Where a value must always be chosen, such as a language, set
+`clearable` to `false`. The button is gone, and the user can only change one entry for another. The
+form can still set the value to `null`.
 
 ### Inside a grid editor
 

@@ -208,6 +208,8 @@ Traps:
 - The Filters button drops empty values, and `false` counts as empty. A yes/no filter needs entries
   with the values `'true'` and `'false'`, or `1` and `0`.
 - The endpoint is used as given. Build it from `APP_CONFIG.BASE_URL`.
+- Every filled field has a clear button. Where a value must always be chosen, set
+  `[clearable]="false"` instead of hiding the button with CSS or writing the old value back.
 
 ## CMP
 
