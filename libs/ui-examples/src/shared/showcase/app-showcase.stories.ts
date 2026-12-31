@@ -1674,6 +1674,10 @@ class ShowcaseRootComponent implements OnInit {
     // its data load, so the view resolves instead of sitting on skeletons.
     const active: { title: string; url: string } | undefined = this.seedTabs[this.seedTabs.length - 1];
     if (active) {
+      // Focus it too, not only navigate. The tab strip is created by the first navigation above, and
+      // on start it opens the route it finds then. That can happen after a later tab was opened, and
+      // it moved the focus back to the first tab.
+      this.tabService.openTab(new Tab({ isTitleLoading: false, title: active.title, url: active.url }));
       await this.router.navigateByUrl(active.url);
     }
   }
