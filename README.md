@@ -93,6 +93,18 @@ Guides:
 | [Compatibility](docs/guides/compatibility.md)                 | Supported versions, browsers, versioning and deprecation policy |
 | [Migrating to @zambon-dev/ui](docs/guides/migrating-to-ui.md) | Moving from the three former packages                           |
 
+## Claude Code plugin
+
+This repository is also a Claude Code plugin marketplace. The `zambon-ui` plugin reviews an application
+against the library's pattern, and migrates what does not follow it:
+
+```text
+/plugin marketplace add RicardoZambon/ZLibraries
+/plugin install zambon-ui@zambon-dev
+```
+
+See [the plugin's README](plugins/zambon-ui/README.md) for how to use, update and share it.
+
 ## Compatibility
 
 Angular 22, TypeScript 6.0, Tailwind CSS 4 and current evergreen browsers. Zoneless and zone.js

@@ -10,7 +10,7 @@ import {
   toSidebarMenuOpenMode,
 } from '@zambon-dev/ui/library';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subject, take, takeUntil } from 'rxjs';
+import { asapScheduler, observeOn, Subject, take, takeUntil } from 'rxjs';
 import { EXTERNAL_CONTENT_ROUTE_PATH } from '../../models';
 import { AuthenticationService, ExternalContentService, ExternalUrlResolverService } from '../../services';
 import { TopBarComponent } from '../top-bar';
@@ -68,7 +68,9 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     if (url !== '/' && !this.tabService.isUrlOpen(url)) {
       this.sidebarService
         .getMenuFromUrl(url)
-        .pipe(take(1))
+        // This runs before the tabs component opens the tab for this URL. A menu that is already in
+        // memory would answer now, find no tab to name, and leave its title loading for good.
+        .pipe(take(1), observeOn(asapScheduler), takeUntil(this.destroy$))
         .subscribe({
           next: (item: SidebarMenu) => {
             if (item) {

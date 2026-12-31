@@ -255,12 +255,17 @@ Subclass `SidebarService` and implement its three abstract members:
 ```ts
 import { Injectable } from '@angular/core';
 import { ISidebarProfile, SidebarMenu, SidebarService } from '@zambon-dev/ui/library';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
+
+const MENUS: SidebarMenu[] = [
+  new SidebarMenu({ id: 1, label: 'Menu-Dashboard', icon: 'fa-chart-line', url: '/dashboard' }),
+];
 
 @Injectable()
 export class AppSidebarService extends SidebarService {
   public getMenuFromUrl(url: string): Observable<SidebarMenu> {
-    return of(new SidebarMenu({ id: 1, label: 'Menu-Dashboard', icon: 'fa-chart-line', url }));
+    const menu: SidebarMenu | undefined = MENUS.find((item: SidebarMenu) => item.url === url);
+    return menu ? of(menu) : EMPTY;
   }
 
   public getUserProfile(): ISidebarProfile | undefined {
@@ -268,15 +273,12 @@ export class AppSidebarService extends SidebarService {
   }
 
   protected loadMenus(parentMenu: SidebarMenu | null): Observable<SidebarMenu[]> {
-    if (parentMenu) {
-      return of([]);
-    }
-    return of([new SidebarMenu({ id: 1, label: 'Menu-Dashboard', icon: 'fa-chart-line', url: '/dashboard' })]);
+    return of(parentMenu ? [] : MENUS);
   }
 }
 ```
 
-`loadMenus(null)` returns the root menus. `loadMenus(menu)` returns that menu's children. `getMenuFromUrl` gives an open tab its title. In a real application these call your API.
+`loadMenus(null)` returns the root menus. `loadMenus(menu)` returns that menu's children. `getMenuFromUrl` gives a reloaded tab its title. Answer with nothing for a URL that has no menu, such as a record's: the record sets its own title. In a real application these call your API.
 
 ### Routes
 

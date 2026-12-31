@@ -11,9 +11,9 @@ the user scrolls, and shows loading, empty and error messages. The grid itself h
 `DataGridDataset` subclass, provided around it, defines the columns, loads the rows and keeps the
 selection. The [action buttons](./action-buttons.md) work with the same dataset.
 
-The orders screen below puts most of it together: 500 orders loaded a block at a time, search and
-a status filter, typed columns, row actions, multi-select, the column chooser and resizable
-columns. The sections after it take each part on its own. Every example on this page reads the same
+The orders screen below puts most of it together: 500 orders loaded a block at a time, actions and
+a filter in the ribbon, search, typed columns, row actions, multi-select, the column chooser and
+resizable columns. The sections after it take each part on its own. Every example on this page reads the same
 demo orders from a small fake API, shown in the `demo-orders.ts` tab of the orders screen.
 
 <!-- example: data-grid-overview -->
@@ -160,14 +160,54 @@ dataset to reload, or `setFilters(filters)` to reload with new filters.
 
 ### Filtering
 
-The grid has no filter form of its own; for one free-text box, see the quick search below. Put
-your filters above the grid, or in its toolbar, and call
-`setFilters(filters)` on the dataset when they change. The grid clears its rows and selection and
+Put the filters behind the `framework-button-filters` button in the ribbon, not above the grid or in
+its toolbar, so that every list in every application filters the same way. The button opens your
+fields in a modal, applies them to the dataset and shows a Clear button while a filter is on. See
+[Filters](./action-buttons.md#filters). For one free-text box, use the quick search below.
+
+The button calls `setFilters(filters)` on the dataset. The grid clears its rows and selection and
 loads again from the first block, with the filters in `parameters.filters`. Your API applies them
-and returns the matching block and total. Leave out an empty filter, and wait for a pause in typing
-before searching.
+and returns the matching block and total. Code that sets a filter itself, such as a default one,
+calls the same method and leaves out empty values.
 
 <!-- example: data-grid-filtering -->
+
+In an application, give each list a filter component that extends `FiltersBase`:
+
+```ts
+import { Component } from '@angular/core';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ButtonFiltersComponent } from '@zambon-dev/ui/framework';
+import { FormGroupComponent, FormInputGroupComponent } from '@zambon-dev/ui/library';
+import { FiltersBase } from '@zambon-dev/ui/shared';
+
+@Component({
+  selector: 'app-customers-filter',
+  imports: [ButtonFiltersComponent, FormGroupComponent, FormInputGroupComponent, ReactiveFormsModule],
+  template: `
+    <framework-button-filters modalSize="xl" modalTitle="Customers-Filters-Title" [formGroup]="filterForm">
+      <lib-form-group>
+        <lib-form-input-group controlName="name" label="Customers-Name" [maxLength]="200"></lib-form-input-group>
+      </lib-form-group>
+    </framework-button-filters>
+  `,
+})
+export class CustomersFilterComponent extends FiltersBase {
+  protected formSetup(): FormGroup {
+    return this.formBuilder.group({ name: [null] });
+  }
+}
+```
+
+Place it in the page's ribbon, in the same group as another button. A group does not see the button
+inside your component, and a group with no visible button is hidden:
+
+```html
+<lib-ribbon-group [label]="'RibbonGroup-General' | translate">
+  <app-customers-filter></app-customers-filter>
+  <framework-button-refresh></framework-button-refresh>
+</lib-ribbon-group>
+```
 
 ### Sorting and quick search
 
@@ -277,8 +317,12 @@ subclass the provider.
 
 ### Toolbar
 
-Set `showButtons` and project content with the `buttons` attribute. It shows in a bar above the
-header, and the grid drops its own border.
+The actions of a list page go in the [ribbon](./ribbon.md). The grid's own toolbar is for a grid that
+is only a part of a page, such as a child list in a form, whose actions would be ambiguous in the
+page's ribbon.
+
+Set `showButtons` and project the [action buttons](./action-buttons.md) with the `buttons` attribute
+and `iconSize="small"`. They show in a bar above the header, and the grid drops its own border.
 
 <!-- example: data-grid-toolbar -->
 

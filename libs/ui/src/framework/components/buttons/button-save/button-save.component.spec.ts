@@ -373,4 +373,17 @@ describe('ButtonSaveComponent \u2014 navigation logic', () => {
       expect(component.options()[2].id).toBe('save-and-new');
     });
   });
+
+  it('saves without opening a new record when the user may not use Save & New', () => {
+    setupDetailsRoute('/customers');
+    component.options = signal([
+      { id: 'save', label: 'Save' },
+      { allowedActions: ['Customers-Insert'], id: 'save-and-new', isAccessAllowed: false, label: 'Save & New' },
+    ]);
+
+    component.onButtonClicked('save-and-new');
+
+    expect(mockDataProviderService.saveModel).toHaveBeenCalledTimes(1);
+    expect(mockTabService.navigateCurrentTab).not.toHaveBeenCalled();
+  });
 });

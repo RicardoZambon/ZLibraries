@@ -17,6 +17,10 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `framework-button-save`: `newAllowedActions` hides **Save & New** from users who may not create
+  records. Give it the same actions as `framework-button-new`. Without it, the option shows to
+  everyone who can save, as before.
+
 ### Changed
 
 ### Deprecated
@@ -24,6 +28,9 @@ packages are listed under [Package history](#package-history) at the end.
 ### Removed
 
 ### Fixed
+
+- `MainLayoutComponent`: a reloaded tab gets its title when `SidebarService.getMenuFromUrl` answers
+  at once, as with `of(menu)`. The title used to be lost and the tab showed a spinner for good.
 
 ### ⚠ Breaking Changes / Migration
 

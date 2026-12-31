@@ -1,12 +1,8 @@
-import { AfterViewInit, Component, inject, Injectable } from '@angular/core';
-import {
-  ButtonComponent,
-  DataGridComponent,
-  DataGridDataset,
-  IGridColumn,
-  IListParameters,
-} from '@zambon-dev/ui/library';
-import { Observable } from 'rxjs';
+import { AfterViewInit, Component, inject, Injectable, signal, WritableSignal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ButtonComponent, ButtonDeleteComponent, ButtonRefreshComponent } from '@zambon-dev/ui/framework';
+import { DataGridComponent, DataGridDataset, IGridColumn, IListParameters } from '@zambon-dev/ui/library';
+import { Observable, of } from 'rxjs';
 import { DemoOrdersApi, DemoOrdersPage, ORDER_STATUS_INTENTS, ORDER_STATUS_TEXTS } from './demo-orders';
 
 /** The orders of one customer. The parent record is the customer, set in `parentEntityId`. */
@@ -36,31 +32,41 @@ class CustomerOrdersDataset extends DataGridDataset {
 
 /**
  * The shape of a child list inside a details form: a shorter grid with the orders of the customer
- * the form shows, and its own New and Remove actions.
+ * the form shows, and its own actions in the grid's toolbar.
  */
 @Component({
   selector: 'example-data-grid-child-list',
-  imports: [ButtonComponent, DataGridComponent],
+  imports: [ButtonComponent, ButtonDeleteComponent, ButtonRefreshComponent, DataGridComponent],
   providers: [{ provide: DataGridDataset, useClass: CustomerOrdersDataset }],
   template: `
     <div class="p-4 max-w-5xl h-80">
       <lib-data-grid [lazyLoadRows]="true" [showButtons]="true">
-        <div buttons class="flex gap-2">
-          <lib-button intent="primary">
-            <i class="fa-solid fa-plus"></i>
-            New
-          </lib-button>
-          <lib-button intent="danger">
-            <i class="fa-solid fa-trash"></i>
-            Remove
-          </lib-button>
-        </div>
+        <ng-container buttons>
+          <framework-button icon="fa-plus" iconSize="small" label="Add order"></framework-button>
+          <framework-button-delete
+            iconSize="small"
+            [action]="remove$"
+            [disabled]="!hasSelection()"
+          ></framework-button-delete>
+          <framework-button-refresh iconSize="small"></framework-button-refresh>
+        </ng-container>
       </lib-data-grid>
     </div>
   `,
 })
 export class DataGridChildListExample implements AfterViewInit {
+  protected readonly hasSelection: WritableSignal<boolean> = signal(false);
+
+  /** The work behind Delete. It runs once the user confirms; here it removes nothing. */
+  protected readonly remove$: Observable<boolean> = of(true);
+
   private readonly dataset = inject(DataGridDataset);
+
+  constructor() {
+    this.dataset.selectedRowsChanged
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.hasSelection.set(this.dataset.selectedRowKeys.length > 0));
+  }
 
   public ngAfterViewInit(): void {
     // A lazy grid waits to be told whose rows to show. In a details view, ChildList does this when

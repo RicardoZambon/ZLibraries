@@ -77,6 +77,14 @@ of the chosen option. `pressed` marks the chosen button of a set; see
 Set `allowedActions` to hide a button from users who lack the right. One allowed action is enough.
 While the check is running, the button shows but stays disabled. An empty list skips the check.
 
+**Save & New** creates a record, so it needs the same right as New. Set `newAllowedActions` on the
+Save button to hide that option from users who lack it. Without it, everyone who can save sees it.
+
+```html
+<framework-button-new [allowedActions]="['Customers-Insert']"></framework-button-new>
+<framework-button-save [newAllowedActions]="['Customers-Insert']"></framework-button-save>
+```
+
 ### Delete and confirm
 
 Pass the work as an observable to `action`. It runs once, when the user confirms. A request from

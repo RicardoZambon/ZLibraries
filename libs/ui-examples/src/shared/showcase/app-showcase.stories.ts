@@ -1376,9 +1376,8 @@ class ShowcaseRootComponent implements OnInit {
     // Seed the initial tab WITH its title. TabsComponent opens the first tab itself but
     // supplies no title, and Tab.isTitleLoading defaults to true — so the tab would spin
     // forever. MainLayoutComponent's normal title resolution (getMenuFromUrl ->
-    // updateTabTitle) cannot cover it here: it runs before TabsComponent creates the tab,
-    // and it matches on router.url, which in Storybook carries the ?id=&viewMode= query
-    // string and so never equals the tab's '/dashboard'. Seeding an exact-URL match means
+    // updateTabTitle) cannot cover it here: it matches on router.url, which in Storybook
+    // carries the ?id=&viewMode= query string and so never equals the tab's '/dashboard'. Seeding an exact-URL match means
     // TabsComponent focuses this tab rather than opening an untitled second one.
     this.tabService.closeAllTabs();
 
