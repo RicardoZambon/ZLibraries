@@ -30,4 +30,5 @@ This repository publishes one Angular package, `@zambon-dev/ui`, from `libs/ui`.
 | `apps/storybook-host` | Local host app for Storybook; not published                 |
 | `docs/guides`         | Guides for consumers; the docs site renders them            |
 | `docs/maintainers`    | Releasing, retired lines and dependency holds               |
+| `skills`              | Claude skill to review and migrate consumer apps            |
 | `tools`               | Checks: style snapshot, overflow probe, packaged styles     |
