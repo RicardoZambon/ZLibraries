@@ -63,6 +63,12 @@ the chosen option. Set `defaultOption` to an index to make the main button run t
 the chevron still opens the menu. An option with `allowedActions` stays disabled until its
 permission is known. With none of its options visible, the button is disabled.
 
+### The chosen button
+
+Set `pressed` to `true` or `false` on the buttons of a set, such as the periods of a report, or on a
+switch. The one that is on keeps the selected colour and carries `aria-pressed`. Leave `pressed` unset
+on a button that only runs an action.
+
 ### Busy and result states
 
 Set `loading`, or call `startLoading()`, to show a spinner and block clicks. `finishLoading(status)`

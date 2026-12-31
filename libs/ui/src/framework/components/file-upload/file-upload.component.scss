@@ -127,3 +127,10 @@
   @apply block py-1;
   color: var(--color-content-secondary);
 }
+
+/* A phone has no room for the label beside the field. See lib-form-group. */
+@media (width < 36rem) {
+  :host {
+    @apply col-span-1;
+  }
+}

@@ -96,3 +96,10 @@ div {
 lib-form-input-group {
   @apply basis-full;
 }
+
+/* A phone has no room for the label beside the field. See lib-form-group. */
+@media (width < 36rem) {
+  :host {
+    @apply col-span-1;
+  }
+}

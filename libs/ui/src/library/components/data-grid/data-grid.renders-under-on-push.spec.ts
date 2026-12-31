@@ -89,6 +89,22 @@ describe(`${DataGridComponent.name} under an OnPush ancestor`, () => {
     expect(rows.map((row: HTMLElement) => row.textContent?.replace(/\s+/g, ''))).toEqual(['1Ada', '2']);
   });
 
+  it('lays the headings out on the column tracks until there are rows to copy the widths from', async () => {
+    const render: OnPushRender<DataGridComponent> = renderUnderOnPush(DataGridComponent);
+    await render.fixture.whenStable();
+    const header: HTMLElement = render.element.querySelector<HTMLElement>('.header-row')!;
+
+    expect(header.classList).toContain('without-rows');
+    expect(header.style.gridTemplateColumns).toBe('4rem 1fr');
+
+    SubjectDataset.response.next([{ id: 1, customer: { name: 'Ada' } }]);
+    SubjectDataset.response.complete();
+    await render.fixture.whenStable();
+
+    expect(header.classList).not.toContain('without-rows');
+    expect(header.style.gridTemplateColumns).toBe('');
+  });
+
   it('drops its outline when the configs say hideBorders', async () => {
     const dataset: DataGridDataset = TestBed.inject(DataGridDataset);
     dataset.configs.hideBorders = true;

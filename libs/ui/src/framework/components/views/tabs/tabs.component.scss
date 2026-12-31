@@ -168,7 +168,7 @@
          identical 88% over an unblurred one. Two different results from one token, and the join
          between tab and panel stayed visible. The tab needs the same blur beneath it.
 
-         The panel keeps its blur on a ::before for a reason that does not apply here:
+         The panel keeps its blur on a separate layer for a reason that does not apply here:
          backdrop-filter makes an element the containing block for its position:fixed descendants,
          and the panel contains the views' modal overlays. A tab contains a label and a close
          button, so it can carry the filter itself. */
@@ -196,6 +196,35 @@
   }
 }
 
+/* The panel's glass: its fill and its blur.
+
+   Beside the panel rather than a ::before inside it. The panel is the scrolling box, and an
+   absolutely positioned child of a scrolling box scrolls with the content, so on a long page the
+   background slid out of view and left the content on the bare backdrop.
+
+   It is not on .tab-content itself either. backdrop-filter makes an element the containing block for
+   its position:fixed descendants -- and the views render hidden, viewport-width modal overlays in
+   there. Filtering the panel directly pulled those into its scroll width and gave it a 285px phantom
+   horizontal scrollbar. A sibling is not an ancestor of the content, so the blur cannot capture them.
+
+   Inset by the panel's border on the three sides that have one, so the light rim meets the backdrop
+   and not the glass. It comes first in the template, which is what paints it behind the panel. */
+.tab-backdrop {
+  @apply absolute inset-x-px bottom-px pointer-events-none;
+  top: var(--tabs-height);
+  background-color: var(--tabs-content-bg);
+  border-bottom-left-radius: var(--tabs-radius);
+  border-bottom-right-radius: var(--tabs-radius);
+  border-top-right-radius: var(--tabs-radius);
+  backdrop-filter: blur(var(--tabs-blur));
+  -webkit-backdrop-filter: blur(var(--tabs-blur));
+
+  /* Follows the panel's corner; see the same class below. */
+  &.flush-right {
+    border-top-right-radius: 0;
+  }
+}
+
 .tab-content {
   @apply absolute flex flex-col gap-2 p-2 bottom-0 w-full max-w-full overflow-y-auto;
   top: var(--tabs-height);
@@ -219,8 +248,8 @@
      which is what made the tab look like a separate, slightly lighter shape sitting on the panel.
      The top of this card belongs to the tabs, and they carry no border of their own.
 
-     Removed rather than made transparent: ::before is inset to the padding box, so a transparent
-     top border would leave 1px of bare backdrop between the tab and the glass — worse. */
+     Removed rather than made transparent: a transparent top border would push the content 1px away
+     from the tab for nothing. */
   border: 1px solid var(--tabs-border);
   border-top: 0;
   border-bottom-left-radius: var(--tabs-radius);
@@ -257,20 +286,6 @@
      the core value would quietly stop the inner corners following it. */
   --surface-radius: calc(var(--tabs-radius) - 0.5rem - 1px);
 
-  /* Own stacking context, so the backdrop layer below can sit at z-index -1 behind this
-     panel's content without falling behind the app backdrop entirely. */
+  /* Own stacking context, so no z-index inside a view can rise over the tab strip. */
   isolation: isolate;
-
-  /* The glass lives on a layer, NOT on .tab-content itself. backdrop-filter makes an
-     element the containing block for its position:fixed descendants -- and the views
-     render hidden, viewport-width modal overlays in here. Filtering the panel directly
-     pulled those into its scroll width and gave it a 285px phantom horizontal scrollbar.
-     A pseudo-element is not an ancestor of the content, so the blur cannot capture them. */
-  &::before {
-    @apply content-[''] absolute inset-0 -z-[1] pointer-events-none;
-    background-color: var(--tabs-content-bg);
-    border-radius: inherit;
-    backdrop-filter: blur(var(--tabs-blur));
-    -webkit-backdrop-filter: blur(var(--tabs-blur));
-  }
 }

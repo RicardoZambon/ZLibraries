@@ -34,6 +34,68 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### ⚠ Breaking Changes / Migration
 
+## [1.22.1] - 2026-12-31
+
+### Fixed
+
+- `lib-number-input` keeps the selection when it gains focus. Pressing Tab into a field that showed
+  `1.180,00` and typing `1600` gave `11801600`; it now gives `1600`. A click keeps the caret
+  between the same digits.
+- `framework-tabs` keeps the panel's background in place when the content scrolls. It moved with the
+  content, so the end of a long page had no background. It is now the `.tab-backdrop` element beside
+  `.tab-content`, instead of `.tab-content::before`.
+- `lib-modal`, and every dialog built on it:
+  - It has `role="dialog"` and `aria-modal`. Its title names it, or its body when it has no title.
+  - Opening it moves the focus inside, Tab stays inside, and closing it returns the focus. Before,
+    `autofocus` was ignored too, because the modal was still hidden when it tried to focus.
+  - Content taller than the screen scrolls between the header and the footer, instead of being cut.
+  - A modal can open over another one. The last one opened is on top, and Escape and backdrop clicks
+    close only that one.
+  - A modal destroyed while open no longer leaves the `modal-active` class on `<body>`.
+- `shared-top-bar` renders a `<header>`, so screen readers list it as the banner landmark.
+
+  If your application worked around these, remove the workaround: a `<header>` or `role="banner"`
+  around `shared-top-bar` makes a second banner, and a style on `.tab-content::before` does nothing
+  useful now.
+
+## [1.22.0] - 2026-12-31
+
+### Added
+
+- `framework-button` emits the `id` of the chosen option through `(action)` when it has `options`. It
+  emitted nothing, so the page could not tell which one was chosen. Without `options` it emits
+  `undefined`, as before.
+- `lib-ribbon-button` and `framework-button` have a `pressed` input for the chosen button of a set or
+  a switch. It keeps the selected colour and sets `aria-pressed`. Unset, the default, changes nothing.
+- `framework-file-upload` has a public `browse()` method. It opens the file picker from a button
+  outside the field, such as one in the ribbon.
+- `lib-data-grid` shows an element marked with the `footer` attribute under its rows, for a sum or a
+  note.
+- New translation keys: `Main-Navigation` and `Main-Navigation-Toggle` in the top bar files, and
+  `OperationsHistory-Modal-Close` in the operations history files. If you keep your own copy of these
+  files, add them.
+
+### Changed
+
+- On a window narrower than 36rem, such as a phone, `lib-form-group` has one column and each label
+  goes above its field. Before, a long label left almost no room for the field. Wider windows are
+  unchanged.
+
+### Fixed
+
+- `lib-data-grid` without rows spreads its headings over the columns. They bunched up at the start,
+  because their widths came from the first row.
+- `lib-data-grid` keeps its header whole in a short container. The rows shrink and scroll instead;
+  before, the header was pressed flat and the last rows could not be reached.
+- A list that is a view of a record fills the height of the record's container, as a list in its own
+  tab does.
+- `CustomReuseStrategy` destroys the screens of a closed tab, and all of them on sign-out. It only
+  called `ngOnDestroy` on the screen's own component, or nothing on sign-out, so child components,
+  `DestroyRef` callbacks and effects stayed alive.
+- `shared-main-layout` names the sidebar's navigation and its collapse button in the user's language.
+- The close button of the operations history modal is translated.
+- A wide icon in the title of `lib-group-container` no longer touches the text.
+
 ## [1.21.0] - 2026-12-15
 
 ### Added
@@ -3221,7 +3283,9 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.21.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.22.1...HEAD
+[1.22.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.1
+[1.22.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.0
 [1.21.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.21.0
 [1.20.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.20.0
 [1.19.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.19.0

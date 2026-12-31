@@ -7,7 +7,8 @@
     [label]="label()"
     [loading]="loading()"
     [options]="options()"
-    (action)="onButtonClicked()"
+    [pressed]="pressed()"
+    (action)="onButtonClicked($event)"
   >
   </lib-ribbon-button>
 }

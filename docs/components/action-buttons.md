@@ -68,7 +68,9 @@ Every button also needs `AuthService`, to check permissions. The application she
 [The full application shell](../guides/getting-started.md#the-full-application-shell).
 
 `framework-button` is a plain ribbon button with the same permission check. Give it a `label`, an
-`icon` and handle its `(action)` output.
+`icon` and handle its `(action)` output. With `options` it opens a menu, and `(action)` emits the `id`
+of the chosen option. `pressed` marks the chosen button of a set; see
+[The chosen button](./ribbon.md#the-chosen-button).
 
 ### Permissions
 

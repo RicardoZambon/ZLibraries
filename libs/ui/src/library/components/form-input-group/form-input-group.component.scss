@@ -40,3 +40,18 @@ label {
     @apply max-w-sm;
   }
 }
+
+/* A phone has no room for the label beside the field. See lib-form-group. */
+@media (width < 36rem) {
+  :host {
+    @apply col-span-1 gap-0;
+  }
+
+  label {
+    @apply p-0 text-left whitespace-normal;
+  }
+
+  .field {
+    grid-column: 1;
+  }
+}

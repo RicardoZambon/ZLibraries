@@ -9,3 +9,14 @@
 router-outlet {
   @apply hidden;
 }
+
+/* A list that is a view of the record fills the container and scrolls its own rows, as it does in
+   its own tab. See default-tab-view, which holds the same rule and the reasons behind it. */
+:host ::ng-deep .framework-view-list {
+  @apply flex flex-col grow overflow-hidden;
+  min-height: 0;
+
+  lib-data-grid {
+    @apply grow;
+  }
+}

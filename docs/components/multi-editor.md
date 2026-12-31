@@ -115,9 +115,10 @@ the editor to the record. See [View base classes](../guides/building-views.md#vi
 
 ## Accessibility
 
-The editor inherits the [modal](./modal.md#accessibility)'s behaviour and limits, and the
-[data grid](./data-grid.md#accessibility)'s. Choosing a row in the grid needs a pointer. Plan another
-way in for keyboard users where this editor is the only way to change the data.
+The editor inherits the [modal](./modal.md#accessibility)'s behaviour, and the
+[data grid](./data-grid.md#accessibility)'s behaviour and limits. Choosing a row in the grid
+needs a pointer. Plan another way in for keyboard users where this editor is the only way to change
+the data.
 
 ## Theming
 

@@ -96,10 +96,10 @@ buttons, the default error and the administrator hint. See
 
 ## Accessibility
 
-Both dialogs inherit the behaviour and the current limits of [modal](./modal.md#accessibility):
-Escape closes them, but they are not announced as dialogs and do not keep focus inside. The error
-text is not announced when it appears in an open confirm modal. Tell the user in another way when
-it matters, for example by moving focus to the message.
+Both dialogs inherit the behaviour of [modal](./modal.md#accessibility): they are announced as
+dialogs, keep the focus inside, and close with Escape. The error text is not announced when it
+appears in an open confirm modal. Tell the user in another way when it matters, for example by
+moving focus to the message.
 
 ## Theming
 
