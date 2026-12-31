@@ -17,10 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `framework-button-save`: `newAllowedActions` hides **Save & New** from users who may not create
-  records. Give it the same actions as `framework-button-new`. Without it, the option shows to
-  everyone who can save, as before.
-
 ### Changed
 
 ### Deprecated
@@ -29,10 +25,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+### ⚠ Breaking Changes / Migration
+
+## [1.23.0] - 2026-12-31
+
+### Added
+
+- `framework-button-save`: `newAllowedActions` hides **Save & New** from users who may not create
+  records. Give it the same actions as `framework-button-new`. Without it, the option shows to
+  everyone who can save, as before.
+
+### Fixed
+
 - `MainLayoutComponent`: a reloaded tab gets its title when `SidebarService.getMenuFromUrl` answers
   at once, as with `of(menu)`. The title used to be lost and the tab showed a spinner for good.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.22.1] - 2026-12-31
 
@@ -3283,7 +3289,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.22.1...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.23.0...HEAD
+[1.23.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.23.0
 [1.22.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.1
 [1.22.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.0
 [1.21.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.21.0
