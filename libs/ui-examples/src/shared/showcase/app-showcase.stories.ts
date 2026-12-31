@@ -20,16 +20,20 @@ import {
   CustomReuseStrategy,
   DefaultDetailsTabViewComponent,
   DefaultTabViewComponent,
+  FileUploadComponent,
   FRAMEWORK_VIEW_TYPE,
   FrameworkViewType,
   FormView,
   MultiEditorModal,
+  MultiSelectModal,
   Tab,
   TabService,
   TabViewBase,
   TabViewList,
 } from '@zambon-dev/ui/framework';
 import {
+  BadgeIntent,
+  CatalogSelectComponent,
   DataGridComponent,
   DataGridDataset,
   DataProviderService,
@@ -42,9 +46,13 @@ import {
   IGridColumn,
   IListParameters,
   IListResult,
+  IMultiSelectorChanges,
   ISidebarProfile,
   MultiEditorComponent,
   MultiEditorDataset,
+  MultiSelectComponent,
+  MultiSelectResultDataset,
+  NumberInputComponent,
   RibbonGroupComponent,
   SidebarMenu,
   SidebarMenuOpenMode,
@@ -143,6 +151,7 @@ interface ICustomersRow {
   id: number;
   isActive: boolean;
   name: string;
+  tier: string;
 }
 
 // The read model the grid, filter and export see. `city` is the first address's city, resolved on
@@ -152,21 +161,64 @@ interface ICustomersList extends ICustomersRow {
 }
 
 const CUSTOMERS: ICustomersRow[] = [
-  { id: 1, name: 'Acme Industries', email: 'contact@acme.com', isActive: true },
-  { id: 2, name: 'Globex Corporation', email: 'hello@globex.com', isActive: true },
-  { id: 3, name: 'Initech Systems', email: 'info@initech.com', isActive: false },
-  { id: 4, name: 'Umbrella Health', email: 'care@umbrella.com', isActive: true },
-  { id: 5, name: 'Stark Manufacturing', email: 'sales@stark.com', isActive: true },
+  { id: 1, name: 'Acme Industries', email: 'contact@acme.com', isActive: true, tier: 'Gold' },
+  { id: 2, name: 'Globex Corporation', email: 'hello@globex.com', isActive: true, tier: 'Silver' },
+  { id: 3, name: 'Initech Systems', email: 'info@initech.com', isActive: false, tier: 'Bronze' },
+  { id: 4, name: 'Umbrella Health', email: 'care@umbrella.com', isActive: true, tier: 'Gold' },
+  { id: 5, name: 'Stark Manufacturing', email: 'sales@stark.com', isActive: true, tier: 'Silver' },
 ];
 
-// Detail-only field: phone isn't part of the list row, so it lives beside the seed array.
-const CUSTOMERS_PHONES: Map<number, string> = new Map<number, string>([
-  [1, '+1 416 555 0101'],
-  [2, '+1 514 555 0102'],
-  [3, '+1 604 555 0103'],
-  [4, '+1 403 555 0104'],
-  [5, '+1 613 555 0105'],
+// The customer tiers. They are product names, so they are the same in every language and are not
+// translation keys.
+const CUSTOMER_TIERS: { display: string; value: string }[] = [
+  { display: 'Bronze', value: 'Bronze' },
+  { display: 'Silver', value: 'Silver' },
+  { display: 'Gold', value: 'Gold' },
+];
+
+const CUSTOMER_TIER_TEXTS: Record<string, string> = { Bronze: 'Bronze', Gold: 'Gold', Silver: 'Silver' };
+
+const CUSTOMER_TIER_INTENTS: Record<string, BadgeIntent> = { Bronze: 'neutral', Gold: 'success', Silver: 'info' };
+
+// Detail-only fields: they aren't part of the list row, so they live beside the seed array.
+interface ICustomerDetails {
+  accountManagerID: number | null;
+  creditLimit: number | null;
+  customerSince: string | null;
+  documents: File[];
+  notes: string;
+  phone: string;
+}
+
+const CUSTOMERS_DETAILS: Map<number, ICustomerDetails> = new Map<number, ICustomerDetails>([
+  [
+    1,
+    {
+      accountManagerID: 1,
+      creditLimit: 250000,
+      customerSince: '2019-03-18',
+      documents: [new File(['Showcase contract'], 'master-agreement.pdf', { type: 'application/pdf' })],
+      notes: 'Deliveries only on weekday mornings.\nInvoices go to the finance team.',
+      phone: '+1 416 555 0101',
+    },
+  ],
+  [2, customerDetails({ accountManagerID: 2, creditLimit: 80000, phone: '+1 514 555 0102' })],
+  [3, customerDetails({ accountManagerID: 3, creditLimit: 15000.5, phone: '+1 604 555 0103' })],
+  [4, customerDetails({ accountManagerID: 1, creditLimit: 320000, phone: '+1 403 555 0104' })],
+  // Customer 5 has no account manager or credit limit, so the empty fields are on show too.
+  [5, customerDetails({ phone: '+1 613 555 0105' })],
 ]);
+
+function customerDetails(values: Partial<ICustomerDetails> = {}): ICustomerDetails {
+  return {
+    accountManagerID: values.accountManagerID ?? null,
+    creditLimit: values.creditLimit ?? null,
+    customerSince: values.customerSince ?? null,
+    documents: values.documents ?? [],
+    notes: values.notes ?? '',
+    phone: values.phone ?? '',
+  };
+}
 
 // A customer's addresses — the child collection edited through lib-multi-editor. Flat with a
 // customerID rather than nested per customer so `nextId`/`upsertById` apply unchanged, the way a
@@ -223,13 +275,27 @@ function primaryCityOf(customerID: number): string {
   return addressesOf(customerID)[0]?.city ?? '';
 }
 
-interface ICustomersDisplay extends ICustomersList {
-  phone: string;
+// `accountManagerName` and `tierName` are the display texts of the two catalog selects. The record
+// brings them, as a real API would, or the fields would open empty.
+interface ICustomersDisplay extends ICustomersList, ICustomerDetails {
+  accountManagerName: string;
+  tierName: string;
+}
+
+function toCustomersDisplay(customer: ICustomersRow): ICustomersDisplay {
+  const details: ICustomerDetails = customerDetails(CUSTOMERS_DETAILS.get(customer.id));
+  return {
+    ...customer,
+    ...details,
+    accountManagerName: USERS.find((row: IUsersList) => row.id === details.accountManagerID)?.name ?? '',
+    city: primaryCityOf(customer.id),
+    tierName: customer.tier,
+  };
 }
 
 function findCustomer(id: number): ICustomersDisplay | null {
   const customer: ICustomersRow | undefined = CUSTOMERS.find((row: ICustomersRow) => row.id === id);
-  return customer ? { ...customer, city: primaryCityOf(id), phone: CUSTOMERS_PHONES.get(id) ?? '' } : null;
+  return customer ? toCustomersDisplay(customer) : null;
 }
 
 // Writes the saved customer back to the seed array, the way a real backend would persist it, so
@@ -237,22 +303,23 @@ function findCustomer(id: number): ICustomersDisplay | null {
 function saveCustomer(model: Omit<ICustomersDisplay, 'id'>, entityID?: number): ICustomersDisplay {
   const id: number = entityID ?? nextId(CUSTOMERS);
 
-  CUSTOMERS_PHONES.set(id, model.phone ?? '');
+  CUSTOMERS_DETAILS.set(id, customerDetails(model));
 
   // Built field-by-field rather than spread: `model` is the form's raw value, so it carries no
-  // id, and spreading would also drag phone into the persisted list row. `city` is not written at
+  // id, and spreading would also drag the detail fields into the persisted list row. `city` is not written at
   // all — it is derived from the customer's addresses, which this form no longer edits.
   const saved: ICustomersRow = upsertById(CUSTOMERS, {
     email: model.email ?? '',
     id,
     isActive: model.isActive,
     name: model.name,
+    tier: model.tier,
   });
 
-  return { ...saved, city: primaryCityOf(id), phone: model.phone ?? '' };
+  return toCustomersDisplay(saved);
 }
 
-// Deleting a customer takes its addresses with it, the way a cascading foreign key would, so no
+// Deleting a customer takes its addresses and unit links with it, the way a cascading foreign key would, so no
 // orphaned rows are left behind. Deferred for the same reason as `deleteById`.
 function deleteCustomer(id: number): Observable<unknown> {
   return defer(() => {
@@ -267,7 +334,8 @@ function deleteCustomer(id: number): Observable<unknown> {
       CUSTOMERS.splice(index, 1);
     }
 
-    CUSTOMERS_PHONES.delete(id);
+    CUSTOMERS_DETAILS.delete(id);
+    CUSTOMER_UNITS.delete(id);
 
     return of(null);
   }).pipe(delay(SHOWCASE_WRITE_LATENCY_MS));
@@ -318,6 +386,31 @@ const UNITS: IUnitsList[] = [
   { id: 4, code: 'LB-04', name: 'Research Lab', description: 'Product development' },
   { id: 5, code: 'BR-05', name: 'Downtown Branch', description: 'Client-facing office' },
 ];
+
+// Which units serve each customer: a many-to-many link, edited through lib-multi-select. Customers
+// without an entry show the child list's empty state.
+const CUSTOMER_UNITS: Map<number, number[]> = new Map<number, number[]>([
+  [1, [1, 3]],
+  [2, [2]],
+  [4, [4, 5]],
+]);
+
+function unitsOf(customerID: number): IUnitsList[] {
+  const unitIDs: number[] = CUSTOMER_UNITS.get(customerID) ?? [];
+  return UNITS.filter((row: IUnitsList) => unitIDs.includes(row.id));
+}
+
+function saveCustomerUnits(customerID: number, changes: IMultiSelectorChanges): Observable<unknown> {
+  // Copied now, not on subscribe: the dataset keeps changing its own arrays.
+  const idsToAdd: number[] = [...changes.idsToAdd];
+  const idsToRemove: number[] = [...changes.idsToRemove];
+
+  return defer(() => {
+    const kept: number[] = (CUSTOMER_UNITS.get(customerID) ?? []).filter((id: number) => !idsToRemove.includes(id));
+    CUSTOMER_UNITS.set(customerID, [...kept, ...idsToAdd]);
+    return of(null);
+  }).pipe(delay(SHOWCASE_WRITE_LATENCY_MS));
+}
 
 // ---------------------------------------------------------------------------
 // Sidebar — the navigable menu tree. Menu `url`s must match the route paths.
@@ -511,10 +604,18 @@ abstract class ShowcaseDataset<TListModel> extends DataGridDataset {
 
     return this.rows().filter((row: TListModel) =>
       active.every(([field, value]: [string, string]) =>
-        `${(row as Record<string, unknown>)[field] ?? ''}`.toLowerCase().includes(`${value}`.toLowerCase()),
+        `${(row as Record<string, unknown>)[toFieldName(field)] ?? ''}`
+          .toLowerCase()
+          .includes(`${value}`.toLowerCase()),
       ),
     );
   }
+}
+
+// lib-multi-select names its search filter after the column with a capital first letter (`Name`), the
+// way a C# backend names the property. The filter forms send the field name as it is.
+function toFieldName(filter: string): string {
+  return filter.charAt(0).toLowerCase() + filter.slice(1);
 }
 
 // Removes a row from an in-memory array. Deferred so the mutation runs when the delete button
@@ -591,6 +692,14 @@ class CustomersDataset extends ShowcaseDataset<ICustomersList> {
     { field: 'name', headerName: 'Showcase-Customers-Column-Name' },
     { field: 'city', headerName: 'Showcase-Customers-Column-City' },
     { field: 'email', headerName: 'Showcase-Customers-Column-Email' },
+    {
+      badgeIntents: CUSTOMER_TIER_INTENTS,
+      enumValues: CUSTOMER_TIER_TEXTS,
+      field: 'tier',
+      headerName: 'Showcase-Customers-Column-Tier',
+      size: '7rem',
+      type: 'badge',
+    },
     { field: 'isActive', headerName: 'Showcase-Customers-Column-IsActive', size: '6rem' },
   ];
 
@@ -686,6 +795,40 @@ class UnitsDataset extends ShowcaseDataset<IUnitsList> {
 
   protected rows(): IUnitsList[] {
     return UNITS;
+  }
+}
+
+// The units already linked to the customer. Scoped to the parent like the addresses.
+@Injectable()
+class CustomerUnitsDataset extends UnitsDataset {
+  protected override exportBaseName(): string {
+    return 'customer-units';
+  }
+
+  protected override rows(): IUnitsList[] {
+    return unitsOf(parentCustomerID(this.dataProvider));
+  }
+}
+
+// Every unit, to pick from. The name comes first because lib-multi-select searches the first column.
+@Injectable()
+class CustomerUnitsModalDataset extends UnitsDataset {
+  public override columns: IGridColumn[] = [
+    { field: 'name', headerName: 'Showcase-Units-Column-Name' },
+    { field: 'code', headerName: 'Showcase-Units-Column-Code', size: '8rem' },
+  ];
+}
+
+// The selection side of the modal, and how a confirmed change is saved.
+@Injectable()
+class CustomerUnitsResultDataset extends MultiSelectResultDataset {
+  public getData(): Observable<IUnitsList[]> {
+    const rows: IUnitsList[] = unitsOf(parentCustomerID(this.dataProvider));
+    return of(rows.map((row: IUnitsList) => ({ ...row }))).pipe(delay(SHOWCASE_READ_LATENCY_MS));
+  }
+
+  protected saveData(changes: IMultiSelectorChanges): Observable<unknown> {
+    return saveCustomerUnits(parentCustomerID(this.dataProvider), changes);
   }
 }
 
@@ -1156,17 +1299,67 @@ class CustomerAddressesChildListComponent extends ChildList<ICustomersDisplay> {
   }
 }
 
+// The multi-select modal: every unit on the left, the customer's units on the right. It provides only
+// the grid to pick from. The result dataset comes from the child list, which listens to it.
+@Component({
+  selector: 'shared-showcase-customer-units-multi-select',
+  imports: [MultiSelectComponent, TranslatePipe],
+  providers: [{ provide: DataGridDataset, useClass: CustomerUnitsModalDataset }],
+  template: `
+    <lib-multi-select size="5xl" [itemTemplate]="unitItem" [title]="'Showcase-CustomerUnits-Modal-Title' | translate">
+    </lib-multi-select>
+
+    <ng-template #unitItem let-unit="rowData">{{ unit.code }} · {{ unit.name }}</ng-template>
+  `,
+})
+class CustomerUnitsMultiSelectModalComponent extends MultiSelectModal {}
+
+// The second child list. Unlike the addresses it needs no savedChanges handler: ChildList refreshes
+// itself when the MultiSelectResultDataset it is given saves.
+@Component({
+  selector: 'shared-showcase-customer-units-child-list',
+  imports: [
+    ButtonEditComponent,
+    ButtonExportComponent,
+    ButtonRefreshComponent,
+    CustomerUnitsMultiSelectModalComponent,
+    DataGridComponent,
+  ],
+  providers: [
+    { provide: DataGridDataset, useClass: CustomerUnitsDataset },
+    { provide: MultiSelectResultDataset, useClass: CustomerUnitsResultDataset },
+  ],
+  template: `
+    <lib-data-grid [lazyLoadRows]="true" [showButtons]="true">
+      <ng-container buttons>
+        <framework-button-edit iconSize="small" [modal]="multiSelect"></framework-button-edit>
+        <framework-button-refresh iconSize="small" [disabled]="loading"></framework-button-refresh>
+        <framework-button-export fileBaseName="customer-units" iconSize="small" [defaultOption]="2">
+        </framework-button-export>
+      </ng-container>
+    </lib-data-grid>
+
+    <shared-showcase-customer-units-multi-select #multiSelect></shared-showcase-customer-units-multi-select>
+  `,
+  styles: [':host { grid-column: 1 / -1; }'],
+})
+class CustomerUnitsChildListComponent extends ChildList<ICustomersDisplay> {}
+
 @Component({
   selector: 'shared-showcase-customers-form',
   imports: [
     ButtonEditComponent,
     ButtonNewComponent,
     ButtonSaveComponent,
+    CatalogSelectComponent,
     CustomerAddressesChildListComponent,
+    CustomerUnitsChildListComponent,
+    FileUploadComponent,
     FormGroupComponent,
     FormInputGroupComponent,
     GroupAccordionComponent,
     GroupScrollSpyComponent,
+    NumberInputComponent,
     ReactiveFormsModule,
     RibbonGroupComponent,
     TranslatePipe,
@@ -1199,6 +1392,63 @@ class CustomerAddressesChildListComponent extends ChildList<ICustomersDisplay> {
             <lib-form-input-group controlName="isActive" label="Showcase-Customers-Field-IsActive" type="checkbox">
             </lib-form-input-group>
           </lib-form-group>
+
+          <lib-form-group label="Showcase-Customers-FormGroup-Commercial">
+            <lib-catalog-select
+              controlName="tier"
+              displayControlName="tierName"
+              label="Showcase-Customers-Field-Tier"
+              [clearable]="false"
+              [entriesList]="tiers"
+              [searchable]="false"
+            >
+            </lib-catalog-select>
+            <lib-catalog-select
+              controlName="accountManagerID"
+              displayControlName="accountManagerName"
+              label="Showcase-Customers-Field-AccountManager"
+              [entriesList]="accountManagers"
+            >
+            </lib-catalog-select>
+            <lib-form-input-group
+              controlName="customerSince"
+              label="Showcase-Customers-Field-CustomerSince"
+              type="date"
+              [validations]="{ dateInvalid: 'Showcase-Customers-Validations-CustomerSince-Invalid' }"
+            >
+            </lib-form-input-group>
+            <lib-form-input-group
+              controlName="creditLimit"
+              inputId="showcase-customer-credit-limit"
+              label="Showcase-Customers-Field-CreditLimit"
+              [template]="creditLimitField"
+              [validations]="{
+                min: 'Showcase-Customers-Validations-CreditLimit-Min',
+                numberInvalid: 'Showcase-Customers-Validations-CreditLimit-Invalid',
+              }"
+            >
+            </lib-form-input-group>
+          </lib-form-group>
+
+          <lib-form-group label="Showcase-Customers-FormGroup-Additional">
+            <lib-form-input-group
+              controlName="notes"
+              label="Showcase-Customers-Field-Notes"
+              type="textarea"
+              [maxLength]="500"
+              [rows]="3"
+            >
+            </lib-form-input-group>
+            <framework-file-upload
+              accept=".pdf,image/*"
+              controlName="documents"
+              label="Showcase-Customers-Field-Documents"
+              [maxFiles]="5"
+              [maxFileSize]="5242880"
+              [multiple]="true"
+            >
+            </framework-file-upload>
+          </lib-form-group>
         </lib-group-accordion>
 
         <!-- Gated on hasEntityID: a child collection needs a persisted parent to hang off, and
@@ -1208,19 +1458,48 @@ class CustomerAddressesChildListComponent extends ChildList<ICustomersDisplay> {
           <lib-group-accordion [label]="'Showcase-EditSection-Addresses' | translate">
             <shared-showcase-customer-addresses-child-list> </shared-showcase-customer-addresses-child-list>
           </lib-group-accordion>
+          <lib-group-accordion [label]="'Showcase-EditSection-Units' | translate">
+            <shared-showcase-customer-units-child-list></shared-showcase-customer-units-child-list>
+          </lib-group-accordion>
         }
+
+        <!-- Inside the form, so its formControlName finds the form group. -->
+        <ng-template #creditLimitField>
+          <lib-number-input
+            currency="CAD"
+            formControlName="creditLimit"
+            inputId="showcase-customer-credit-limit"
+            [min]="0"
+          >
+          </lib-number-input>
+        </ng-template>
       </form>
     </lib-group-scroll-spy>
   `,
 })
 class CustomersFormComponent extends FormView<ICustomersDisplay> {
+  protected readonly accountManagers: { display: string; value: number }[] = USERS.map((row: IUsersList) => ({
+    display: row.name,
+    value: row.id,
+  }));
+
+  protected readonly tiers: { display: string; value: string }[] = CUSTOMER_TIERS;
+
   // No `city` control: it is derived from the customer's addresses, which the child list edits.
   protected formSetup(): FormGroup {
     return this.formBuilder.group({
+      accountManagerID: [null],
+      accountManagerName: [''],
+      creditLimit: [null],
+      customerSince: [null],
+      documents: [[]],
       email: [null],
       isActive: [true, { nonNullable: true }],
       name: [null, Validators.required],
+      notes: [null],
       phone: [null],
+      tier: ['Bronze'],
+      tierName: ['Bronze'],
     });
   }
 }
@@ -1602,7 +1881,9 @@ export const ListView: StoryObj<MainLayoutComponent> = showcaseWith([
 ]);
 
 /**
- * A details view: the form, its ribbon, the child list, and the breadcrumb trail
+ * A details view with every kind of field and both kinds of child list: addresses, edited in a
+ * multi-editor, and units, picked in a multi-select. This is the one to open when checking a change
+ * to a form field, a child list or their modals. It also shows the ribbon and the breadcrumb trail
  * that the tab history builds up as you go list -> record.
  */
 export const DetailsView: StoryObj<MainLayoutComponent> = showcaseWith([
