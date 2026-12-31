@@ -25,6 +25,9 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+- `MainLayoutComponent`: a reloaded tab gets its title when `SidebarService.getMenuFromUrl` answers
+  at once, as with `of(menu)`. The title used to be lost and the tab showed a spinner for good.
+
 ### ⚠ Breaking Changes / Migration
 
 ## [1.21.0] - 2026-12-15

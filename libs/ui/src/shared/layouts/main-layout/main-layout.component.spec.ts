@@ -1,8 +1,17 @@
-import { EventEmitter } from '@angular/core';
+import { Component, EventEmitter } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { APP_CONFIG, AuthService, ITab } from '@zambon-dev/ui/framework';
-import { SidebarMenu, SidebarMenuOpenMode } from '@zambon-dev/ui/library';
+import { provideRouter, Router } from '@angular/router';
+import {
+  APP_CONFIG,
+  AuthService,
+  DefaultTabViewComponent,
+  FRAMEWORK_VIEW_TYPE,
+  FrameworkViewType,
+  ITab,
+  TabService,
+} from '@zambon-dev/ui/framework';
+import { SidebarMenu, SidebarMenuOpenMode, SidebarService } from '@zambon-dev/ui/library';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { AuthenticationService } from '../../services';
 import { MainLayoutComponent } from './main-layout.component';
@@ -24,6 +33,44 @@ describe(MainLayoutComponent.name, () => {
     const component: MainLayoutComponent = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+});
+
+@Component({ template: 'Customers page' })
+class CustomersPageStub {}
+
+describe(`${MainLayoutComponent.name} title of a reloaded tab`, () => {
+  it('names the tab when the menu is already in memory', async () => {
+    TestBed.configureTestingModule({
+      imports: [MainLayoutComponent, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([
+          {
+            path: 'customers',
+            component: DefaultTabViewComponent,
+            data: { [FRAMEWORK_VIEW_TYPE]: FrameworkViewType.List },
+            children: [{ path: '', component: CustomersPageStub }],
+          },
+        ]),
+        { provide: AuthService, useValue: { isAuthenticated: true } },
+        { provide: APP_CONFIG, useValue: { BASE_URL: '', version: '0.0.0-test' } },
+        { provide: AuthenticationService, useValue: { isAuthenticated: true, getUserInfo: () => null } },
+      ],
+    });
+    const sidebarService: SidebarService = TestBed.inject(SidebarService);
+    sidebarService.getMenuFromUrl = (url: string): Observable<SidebarMenu> =>
+      of(new SidebarMenu({ label: 'Customers', url }));
+    sidebarService['loadMenus'] = (): Observable<SidebarMenu[]> => of([]);
+    sidebarService.getUserProfile = () => undefined;
+
+    await TestBed.inject(Router).navigateByUrl('/customers');
+    const fixture: ComponentFixture<MainLayoutComponent> = TestBed.createComponent(MainLayoutComponent);
+    await fixture.whenStable();
+
+    const tab: ITab = TestBed.inject(TabService).activeTabs[0];
+    expect(tab.url).toBe('/customers');
+    expect(tab.title).toBe('Customers');
+    expect(tab.isTitleLoading).toBe(false);
   });
 });
 
@@ -128,18 +175,20 @@ describe(`${MainLayoutComponent.name} sidebar menu handling`, () => {
     expect(register).not.toHaveBeenCalled();
   });
 
-  it('resolves a deep-linked tab title from the menu endpoint', () => {
+  it('resolves a deep-linked tab title from the menu endpoint', async () => {
     routerUrl = '/dashboard';
     build();
+    await Promise.resolve();
 
     expect(updateTabTitle).toHaveBeenCalledWith('/dashboard', 'Deep linked');
   });
 
-  it('swallows a menu endpoint that cannot resolve the deep-linked URL', () => {
+  it('swallows a menu endpoint that cannot resolve the deep-linked URL', async () => {
     getMenuFromUrl = jest.fn((_url: string) => throwError(() => new Error('404')));
     routerUrl = '/external-content/9';
 
     expect(() => build()).not.toThrow();
+    await Promise.resolve();
     expect(updateTabTitle).not.toHaveBeenCalled();
   });
 });
