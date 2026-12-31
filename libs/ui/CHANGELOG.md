@@ -17,9 +17,6 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
-- `lib-catalog-select`: `clearable` hides the clear button when set to `false`. Use it where a value
-  must always be chosen. The button still shows by default.
-
 ### Changed
 
 ### Deprecated
@@ -28,13 +25,22 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+### ⚠ Breaking Changes / Migration
+
+## [1.24.0] - 2026-12-31
+
+### Added
+
+- `lib-catalog-select`: `clearable` hides the clear button when set to `false`. Use it where a value
+  must always be chosen. The button still shows by default.
+
+### Fixed
+
 - `lib-catalog-select` offers every entry again after a search. Once an entry was chosen, or the
   field was cleared or reset, the list kept only the entries that matched the last typed text.
 - `lib-catalog-select`: an entry chosen right after typing no longer has the list narrowed behind it.
 - `lib-catalog-select`: the clear button appears and disappears when the form sets, resets, enables
   or disables the value. It kept its last state until something else redrew the field.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.23.0] - 2026-12-31
 
@@ -3298,7 +3304,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.23.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.24.0...HEAD
+[1.24.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.24.0
 [1.23.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.23.0
 [1.22.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.1
 [1.22.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.0
