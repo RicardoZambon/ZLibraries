@@ -85,6 +85,13 @@ the keys in `validations`. A touched control with errors turns red.
 
 <!-- example: number-input-percent -->
 
+### View mode
+
+In a form view that is not being edited, the field shows its value as text instead of a disabled box,
+with its currency, prefix or suffix. This needs the control bound by `formControlName` and a
+`FormService` above it, as in a `FormView`. A field bound by `[formControl]` or `ngModel` always stays
+a field.
+
 ### Language
 
 The format follows `LocaleService`, which follows the language chosen with ngx-translate. When the

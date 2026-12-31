@@ -1,8 +1,9 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component, signal, WritableSignal } from '@angular/core';
+import { Component, inject, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { FormService } from '../../services/form.service';
 import { DateInputComponent, DateInputMode } from './date-input.component';
 
 @Component({
@@ -325,5 +326,70 @@ describe(DateInputComponent.name, () => {
     await fixture.whenStable();
 
     expect(dateField().disabled).toBe(false);
+  });
+});
+
+@Component({
+  imports: [DateInputComponent, ReactiveFormsModule],
+  providers: [FormService],
+  template: `
+    <form [formGroup]="form">
+      <lib-date-input formControlName="bound" mode="datetime"></lib-date-input>
+    </form>
+    <lib-date-input [formControl]="own"></lib-date-input>
+  `,
+})
+class ViewModeHostComponent {
+  public readonly form: FormGroup = new FormGroup({ bound: new FormControl('2026-12-05T14:30') });
+  public readonly own: FormControl = new FormControl({ disabled: true, value: '2026-12-05T14:30' });
+  public readonly formService: FormService = inject(FormService);
+
+  constructor() {
+    this.formService.initializeForm(this.form);
+  }
+}
+
+describe(`${DateInputComponent.name} in a form view`, () => {
+  let fixture: ComponentFixture<ViewModeHostComponent>;
+
+  function parts(): { input: HTMLInputElement | null; text: string | undefined }[] {
+    const fields: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('lib-date-input'));
+    return fields.map((field: HTMLElement) => ({
+      input: field.querySelector('input'),
+      text: field.querySelector('.value')?.textContent?.trim(),
+    }));
+  }
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [ViewModeHostComponent], providers: [provideTranslateService()] });
+    fixture = TestBed.createComponent(ViewModeHostComponent);
+    await fixture.whenStable();
+  });
+
+  it('shows the value as text until the form is edited, and again after a cancel', async () => {
+    expect(parts()[0]).toEqual({ input: null, text: expect.stringMatching(/^12\/05\/2026 .*30/) });
+
+    fixture.componentInstance.formService.beginEdit();
+    await fixture.whenStable();
+    expect(parts()[0].input?.disabled).toBe(false);
+    expect(parts()[0].text).toBeUndefined();
+
+    fixture.componentInstance.formService.cancelEdit();
+    await fixture.whenStable();
+    expect(parts()[0].input).toBeNull();
+  });
+
+  it('keeps a field while the form is enabled outside edit mode, even when that control is disabled', async () => {
+    fixture.componentInstance.form.addControl('other', new FormControl(''));
+    fixture.componentInstance.form.enable();
+    fixture.componentInstance.form.get('bound')?.disable();
+    await fixture.whenStable();
+
+    expect(parts()[0].input?.disabled).toBe(true);
+  });
+
+  it('keeps a disabled field bound on its own', () => {
+    expect(parts()[1].input?.disabled).toBe(true);
+    expect(parts()[1].text).toBeUndefined();
   });
 });

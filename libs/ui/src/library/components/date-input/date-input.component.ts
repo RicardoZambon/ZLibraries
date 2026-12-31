@@ -13,6 +13,7 @@ import {
   InputSignal,
   linkedSignal,
   OnDestroy,
+  OnInit,
   output,
   OutputEmitterRef,
   signal,
@@ -30,6 +31,7 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
+import { FormViewMode } from '../../helpers/form-view-mode';
 import {
   DatePart,
   formatDateText,
@@ -67,6 +69,8 @@ export type DateInputMode = 'date' | 'datetime';
  *
  * It also accepts a `Date` as the value. It adds these validation errors: `dateInvalid` when the
  * text is not a date, `dateMin` and `dateMax` when the date is outside `min` and `max`.
+ *
+ * In a form view that is not being edited, a field bound by `formControlName` shows its value as text.
  */
 @Component({
   selector: 'lib-date-input',
@@ -81,7 +85,7 @@ export type DateInputMode = 'date' | 'datetime';
     class: 'lib-date-input',
   },
 })
-export class DateInputComponent implements ControlValueAccessor, Validator, OnDestroy {
+export class DateInputComponent implements ControlValueAccessor, Validator, OnDestroy, OnInit {
   //#region Inputs and outputs
   /** Whether the field holds a day (`date`) or a day and a time (`datetime`). Defaults to `date`. */
   public readonly mode: InputSignal<DateInputMode> = input<DateInputMode>('date');
@@ -137,6 +141,7 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
   protected readonly calendarId: string = `lib-date-input-calendar-${nextCalendarId++}`;
   protected readonly isDisabled: WritableSignal<boolean> = signal(false);
   protected readonly isOpen: WritableSignal<boolean> = signal(false);
+  protected readonly viewMode: FormViewMode = new FormViewMode();
 
   protected readonly locale: Signal<string> = computed(() => this.localeService.locale());
 
@@ -150,6 +155,16 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
   protected readonly timeText: WritableSignal<string> = linkedSignal(() => {
     const value: Date | null = this.current();
     return value ? formatTimeText(value, this.locale()) : '';
+  });
+
+  /** The value as text, for the view mode. */
+  protected readonly shownText: Signal<string> = computed(() => {
+    const value: Date | null = this.current();
+    if (!value) {
+      return '';
+    }
+    const date: string = formatDateText(value, this.locale());
+    return this.mode() === 'datetime' ? `${date} ${formatTimeText(value, this.locale())}` : date;
   });
 
   /** The date order in the language's own words, such as `dia/mês/ano`. */
@@ -194,6 +209,10 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnDe
       }
       previous = limits;
     });
+  }
+
+  public ngOnInit(): void {
+    this.viewMode.connect();
   }
 
   public ngOnDestroy(): void {

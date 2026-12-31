@@ -42,6 +42,20 @@
     @apply text-end;
   }
 
+  // A badge is centred by the box model, like the checkbox above. On the text's line it sat too low,
+  // and the cell cut its bottom edge off.
+  &.badge-cell {
+    @apply flex items-center;
+
+    &.align-center {
+      @apply justify-center;
+    }
+
+    &.align-end {
+      @apply justify-end;
+    }
+  }
+
   // Figures of one width, so the digits of a right-aligned column line up from row to row.
   &.numeric {
     font-variant-numeric: tabular-nums;

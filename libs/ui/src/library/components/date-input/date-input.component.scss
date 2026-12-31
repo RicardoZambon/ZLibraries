@@ -4,6 +4,11 @@
   @apply block;
 }
 
+/* The value as text, while the form is in view mode. Matches lib-form-input's read-only value. */
+.value {
+  @apply block py-1 break-words;
+}
+
 /*
  * The container draws the field's border, so the date text, the time text and the calendar button
  * read as one control. It matches lib-form-input: same border, radius, padding and focus ring.

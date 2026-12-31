@@ -83,6 +83,12 @@ The field validates again whenever `min` or `max` changes. A range of two fields
 
 <!-- example: date-input-range -->
 
+### View mode
+
+In a form view that is not being edited, the field shows its value as text instead of a disabled box.
+This needs the control bound by `formControlName` and a `FormService` above it, as in a `FormView`. A
+field bound by `[formControl]` or `ngModel` always stays a field.
+
 ### Language
 
 The format follows `LocaleService`, which follows the language chosen with ngx-translate. When the

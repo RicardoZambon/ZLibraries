@@ -38,6 +38,7 @@ the focused row toggles the selection instead. -->
     [class.actions]="column.type === 'actions' && !column.template"
     [class.align-center]="alignOf(column) === 'center'"
     [class.align-end]="alignOf(column) === 'end'"
+    [class.badge-cell]="column.type === 'badge' && !column.template"
     [class.disabled]="disabled"
     [class.numeric]="isNumeric(column)"
     [ngClass]="column.customClass"
