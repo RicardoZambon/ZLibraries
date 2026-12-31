@@ -25,11 +25,15 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Fixed
 
+### ⚠ Breaking Changes / Migration
+
+## [1.24.1] - 2026-12-31
+
+### Fixed
+
 - `lib-catalog-select` finds an entry of `entriesList` with or without its accents: "saude" finds
   "Saúde". A search endpoint still compares the text its own way.
 - `lib-catalog-select`: Escape closes only the open list. It also closed the dialog around the field.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.24.0] - 2026-12-31
 
@@ -3308,7 +3312,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.24.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.24.1...HEAD
+[1.24.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.24.1
 [1.24.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.24.0
 [1.23.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.23.0
 [1.22.1]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.1
