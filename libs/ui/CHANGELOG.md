@@ -17,6 +17,10 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+- `framework-button-save`: `newAllowedActions` hides **Save & New** from users who may not create
+  records. Give it the same actions as `framework-button-new`. Without it, the option shows to
+  everyone who can save, as before.
+
 ### Changed
 
 ### Deprecated

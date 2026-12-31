@@ -1,7 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, forwardRef, inject, input, InputSignal, Signal, viewChild } from '@angular/core';
+import { Component, effect, forwardRef, inject, input, InputSignal, Signal, viewChild } from '@angular/core';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { DataProviderService, FormService, RibbonButtonComponent, RibbonGroupChild } from '@zambon-dev/ui/library';
+import {
+  DataProviderService,
+  FormService,
+  IRibbonButtonOption,
+  RibbonButtonComponent,
+  RibbonGroupChild,
+} from '@zambon-dev/ui/library';
 import { Observable, take, throwError } from 'rxjs';
 import { RouteHelper } from '../../../helpers';
 import { FRAMEWORK_VIEW_TYPE, FrameworkViewType, ITab, Tab } from '../../../models';
@@ -26,6 +32,13 @@ export class ButtonSaveComponent extends BaseButton {
 
   /** Index of the option in `options` that the main button runs. Defaults to `0` (Save). */
   public readonly defaultOption: InputSignal<number> = input(0);
+
+  /**
+   * Actions the user needs for "Save & New", which creates a record; one allowed action is enough.
+   * Use the same ones as on `framework-button-new`. Defaults to `[]`, which always shows the option.
+   * An option that brings its own `allowedActions` keeps them.
+   */
+  public readonly newAllowedActions: InputSignal<string[]> = input<string[]>([]);
   //#endregion
 
   //#region Variables
@@ -33,6 +46,9 @@ export class ButtonSaveComponent extends BaseButton {
   private formService: FormService = inject(FormService);
   private router: Router = inject(Router);
   private tabService: TabService = inject(TabService);
+
+  /** The value of `newAllowedActions` the option holds, to tell it from one the host set. */
+  private appliedNewActions?: string[];
   //#endregion
 
   //#region Properties
@@ -55,6 +71,32 @@ export class ButtonSaveComponent extends BaseButton {
       { id: 'save-and-new', label: 'Button-Save-And-New', icon: 'fa-save' },
     ]);
   }
+
+  /** Puts `newAllowedActions` on the option, where the base class checks it like any other. */
+  private readonly newOptionAccess = effect(() => {
+    const allowedActions: string[] = this.newAllowedActions();
+    const option: IRibbonButtonOption | undefined = this.options().find(
+      (candidate: IRibbonButtonOption) => candidate.id === 'save-and-new',
+    );
+
+    const isSetByHost: boolean =
+      option?.allowedActions !== undefined && option.allowedActions !== this.appliedNewActions;
+    if (
+      !option ||
+      isSetByHost ||
+      option.allowedActions === allowedActions ||
+      (!option.allowedActions && allowedActions.length === 0)
+    ) {
+      return;
+    }
+
+    this.appliedNewActions = allowedActions;
+    this.options.set(
+      this.options().map((candidate: IRibbonButtonOption) =>
+        candidate === option ? { ...option, allowedActions, isAccessAllowed: undefined } : candidate,
+      ),
+    );
+  });
   //#endregion
 
   //#region Event handlers
@@ -76,7 +118,8 @@ export class ButtonSaveComponent extends BaseButton {
           this.formService.model = model;
           this.formService.cancelEdit();
 
-          switch (option) {
+          // `defaultOption` can point at an option the user may not use; the main button then saves.
+          switch (this.isOptionAllowed(option) ? option : 'save') {
             case 'save-and-close':
               this.tabService.navigateBackOrCloseActiveTab();
               break;
@@ -164,6 +207,13 @@ export class ButtonSaveComponent extends BaseButton {
   //#endregion
 
   //#region Private methods
+  private isOptionAllowed(id?: string): boolean {
+    const option: IRibbonButtonOption | undefined = this.options().find(
+      (candidate: IRibbonButtonOption) => candidate.id === id,
+    );
+    return !option?.allowedActions?.length || option.isAccessAllowed === true;
+  }
+
   private navigateToNew(): void {
     const targetRoute: ActivatedRouteSnapshot | null = RouteHelper.getRouteByData(
       this.router.routerState.root.snapshot,

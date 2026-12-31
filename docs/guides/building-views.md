@@ -429,7 +429,7 @@ import { Observable } from 'rxjs';
   template: `
     <ng-template #ribbon>
       <lib-ribbon-group [label]="'RibbonGroup-Entity' | translate">
-        <framework-button-new></framework-button-new>
+        <framework-button-new [allowedActions]="['Contracts-Insert']"></framework-button-new>
         <framework-button-open-record></framework-button-open-record>
         <framework-button-delete [action]="deleteSelected()" [disabled]="!hasRowsSelected"></framework-button-delete>
       </lib-ribbon-group>
@@ -478,9 +478,9 @@ import { FormGroupComponent, FormInputGroupComponent, FormService, RibbonGroupCo
   template: `
     <ng-template #ribbon>
       <lib-ribbon-group [label]="'RibbonGroup-Entity' | translate">
-        <framework-button-new></framework-button-new>
+        <framework-button-new [allowedActions]="['Contracts-Insert']"></framework-button-new>
         <framework-button-edit></framework-button-edit>
-        <framework-button-save></framework-button-save>
+        <framework-button-save [newAllowedActions]="['Contracts-Insert']"></framework-button-save>
       </lib-ribbon-group>
     </ng-template>
 
