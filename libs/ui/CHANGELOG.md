@@ -17,6 +17,20 @@ packages are listed under [Package history](#package-history) at the end.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### ⚠ Breaking Changes / Migration
+
+## [1.22.0] - 2026-12-31
+
+### Added
+
 - `framework-button` emits the `id` of the chosen option through `(action)` when it has `options`. It
   emitted nothing, so the page could not tell which one was chosen. Without `options` it emits
   `undefined`, as before.
@@ -36,10 +50,6 @@ packages are listed under [Package history](#package-history) at the end.
   goes above its field. Before, a long label left almost no room for the field. Wider windows are
   unchanged.
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - `lib-data-grid` without rows spreads its headings over the columns. They bunched up at the start,
@@ -54,8 +64,6 @@ packages are listed under [Package history](#package-history) at the end.
 - `shared-main-layout` names the sidebar's navigation and its collapse button in the user's language.
 - The close button of the operations history modal is translated.
 - A wide icon in the title of `lib-group-container` no longer touches the text.
-
-### ⚠ Breaking Changes / Migration
 
 ## [1.21.0] - 2026-12-15
 
@@ -3244,7 +3252,8 @@ URL) in `AppConfig`, and implement a hub that pushes the notification list to cl
   available via [GitHub Releases](https://github.com/RicardoZambon/ZLibraries/releases) and the
   `shared-v*` tags.
 
-[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.21.0...HEAD
+[Unreleased]: https://github.com/RicardoZambon/ZLibraries/compare/ui-v1.22.0...HEAD
+[1.22.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.22.0
 [1.21.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.21.0
 [1.20.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.20.0
 [1.19.0]: https://github.com/RicardoZambon/ZLibraries/releases/tag/ui-v1.19.0
