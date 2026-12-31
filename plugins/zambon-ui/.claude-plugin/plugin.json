@@ -1,0 +1,11 @@
+{
+  "name": "zambon-ui",
+  "description": "Reviews an Angular application against the @zambon-dev/ui pattern and migrates what does not follow it",
+  "author": {
+    "name": "Ricardo Zambon"
+  },
+  "homepage": "https://github.com/RicardoZambon/ZLibraries/tree/main/plugins/zambon-ui",
+  "repository": "https://github.com/RicardoZambon/ZLibraries",
+  "license": "MIT",
+  "keywords": ["angular", "ui", "review", "migration"]
+}

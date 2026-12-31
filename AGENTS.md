@@ -17,6 +17,9 @@ This repository publishes one Angular package, `@zambon-dev/ui`, from `libs/ui`.
   `libs/ui/CHANGELOG.md`, written for the consumer.
 - **Commit types drive releases.** See the commit table in CONTRIBUTING. Only commits that touch
   `libs/ui` count, so mark a breaking change on a commit inside `libs/ui`.
+- **Keep the review skill current.** When a change to `libs/ui` affects how applications should be
+  written, update the skill in `plugins/zambon-ui` in the same pull request. Applications install it
+  from this repository, so what is on `main` is what they get.
 - **`docs/superpowers` is history.** It holds design notes for finished work. Do not treat it as
   current guidance, and do not add new plans there.
 
@@ -30,5 +33,5 @@ This repository publishes one Angular package, `@zambon-dev/ui`, from `libs/ui`.
 | `apps/storybook-host` | Local host app for Storybook; not published                 |
 | `docs/guides`         | Guides for consumers; the docs site renders them            |
 | `docs/maintainers`    | Releasing, retired lines and dependency holds               |
-| `skills`              | Claude skill to review and migrate consumer apps            |
+| `plugins/zambon-ui`   | Claude Code plugin to review and migrate consumer apps      |
 | `tools`               | Checks: style snapshot, overflow probe, packaged styles     |

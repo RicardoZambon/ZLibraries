@@ -64,12 +64,14 @@ function report(rule, file, line, message) {
 // TypeScript
 // ---------------------------------------------------------------------------------------------
 
-/** Up to 1.21.0, a menu answered at once left a reloaded tab without its title. */
+/**
+ * Up to 1.22.1, a menu answered at once left a reloaded tab without its title. The release that fixed
+ * it also added `newAllowedActions`, so its presence tells the two apart whatever the version is.
+ */
 const LOSES_SYNC_TITLE = (() => {
   try {
-    const manifest = readFileSync(join(root, 'node_modules/@zambon-dev/ui/package.json'), 'utf8');
-    const [major, minor, patch] = JSON.parse(manifest).version.split(/[.-]/).map(Number);
-    return major < 1 || (major === 1 && (minor < 21 || (minor === 21 && patch === 0)));
+    const types = join(root, 'node_modules/@zambon-dev/ui/types/zambon-dev-ui-framework.d.ts');
+    return !readFileSync(types, 'utf8').includes('newAllowedActions');
   } catch {
     return true;
   }

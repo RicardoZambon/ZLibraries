@@ -38,7 +38,7 @@ adds it.
 | `apps/storybook-host` | Host app that Storybook builds against; not published         |
 | `docs/guides`         | Consumer guides; the docs site renders them                   |
 | `docs/maintainers`    | Releasing, retired lines and dependency holds                 |
-| `skills`              | Claude skill to review and migrate consumer apps              |
+| `plugins/zambon-ui`   | Claude Code plugin to review and migrate consumer apps        |
 | `tools`               | Checks: style snapshot, overflow probe, packaged styles       |
 
 ## Commands

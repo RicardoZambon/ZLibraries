@@ -24,7 +24,7 @@ Check that:
   request waits for itself: once a session expires, no request is sent and nobody can sign in again.
 - The `SidebarService` subclass answers `getMenuFromUrl` with the menu whose URL matches, and with
   `EMPTY` when none does. A fallback to some other menu titles a reloaded record wrongly until its data
-  arrives. Up to 1.21.0 it must not answer synchronously, as `of(menu)` does: the tab does not exist
+  arrives. Up to 1.22.1 it must not answer synchronously, as `of(menu)` does: the tab does not exist
   yet, the title is lost, and a reloaded list shows a spinner in its tab for good. Later versions
   handle it. See [Setup](patterns.md#setup).
 - The build loads `theme.css` and then `common.scss`, and copies both i18n folders.

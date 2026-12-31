@@ -1,0 +1,14 @@
+{
+  "name": "zambon-dev",
+  "description": "Claude Code plugins for applications built with @zambon-dev/ui",
+  "owner": {
+    "name": "Ricardo Zambon"
+  },
+  "plugins": [
+    {
+      "name": "zambon-ui",
+      "source": "./plugins/zambon-ui",
+      "description": "Reviews an Angular application against the @zambon-dev/ui pattern and migrates what does not follow it"
+    }
+  ]
+}
