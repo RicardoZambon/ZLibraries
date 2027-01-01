@@ -38,18 +38,18 @@ try {
 
 const SKIPPED_FOLDERS = new Set(['node_modules', 'dist', 'coverage', 'tmp', 'bin', 'obj', 'e2e']);
 
-function* walk(folder) {
+function* walk(folder, kind) {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (!SKIPPED_FOLDERS.has(entry.name) && !entry.name.startsWith('.')) yield* walk(join(folder, entry.name));
-    } else if (/\.ts$/.test(entry.name) && !/\.(spec|test|stories|d)\.ts$/.test(entry.name)) {
+      if (!SKIPPED_FOLDERS.has(entry.name) && !entry.name.startsWith('.')) yield* walk(join(folder, entry.name), kind);
+    } else if (kind.test(entry.name) && !/\.(spec|test|stories|d)\.ts$/.test(entry.name)) {
       yield join(folder, entry.name);
     }
   }
 }
 
 const findings = [];
-const classes = new Map(); // name -> { name, base, file, line, template, templateFile, templateLine }
+const classes = new Map(); // name -> { name, base, file, line, template, templateFile, templateLine, editStarts }
 const routeArrays = new Map(); // exported name, or file for a default export -> AST array
 const routeRoots = []; // { file, sourceFile, node, name }
 
@@ -147,6 +147,13 @@ function readTypeScript(file) {
   const visit = (node, owner) => {
     if (ts.isClassDeclaration(node)) owner = readClass(sourceFile, file, node);
 
+    if (owner && ts.isCallExpression(node) && /(^|\.)beginEdit$/.test(node.expression.getText(sourceFile)))
+      (owner.editStarts ??= []).push(lineOf(sourceFile, node));
+
+    // Inline styles of a component.
+    if (ts.isPropertyAssignment(node) && node.name.getText(sourceFile) === 'styles')
+      readStyles(file, node.initializer.getText(sourceFile), lineOf(sourceFile, node.initializer));
+
     if (ts.isImportDeclaration(node)) {
       const from = node.moduleSpecifier.text;
       if (OLD_PACKAGES.test(from))
@@ -239,7 +246,22 @@ function readTypeScript(file) {
   visit(sourceFile, undefined);
 }
 
-for (const file of walk(source)) readTypeScript(file);
+/** CSS that hides the breadcrumbs, or that changes a library component from outside. */
+function readStyles(file, css, firstLine) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+  for (const match of text.matchAll(/([^{};]*\b(?:lib|framework|shared)-[a-z][\w-]*[^{};]*)\{([^{}]*)/g)) {
+    const [whole, selector, body] = match;
+    const start = match.index + whole.search(/\S/);
+    const line = firstLine + text.slice(0, start).split('\n').length - 1;
+    const name = /\b(?:lib|framework|shared)-[a-z][\w-]*/.exec(selector)[0];
+    if (/framework-tab-breadcrumbs/.test(selector) && /display:\s*none/.test(body))
+      report('LAYOUT', file, line, 'the breadcrumbs are hidden; they always show');
+    else report('CMP', file, line, `CSS on <${name}> from outside; use the theme tokens`);
+  }
+}
+
+for (const file of walk(source, /\.ts$/)) readTypeScript(file);
+for (const file of walk(source, /\.(css|scss)$/)) readStyles(file, readFileSync(file, 'utf8'), 1);
 
 // ---------------------------------------------------------------------------------------------
 // Routes
@@ -548,6 +570,69 @@ function readTemplate(entry) {
 
 const templates = [...classes.values()].filter((entry) => entry.template !== undefined);
 for (const entry of templates) readTemplate(entry);
+
+// ---------------------------------------------------------------------------------------------
+// The two views, as the App Showcase builds them. See references/showcase.md.
+// ---------------------------------------------------------------------------------------------
+
+const bySelector = new Map(templates.filter((entry) => entry.selector).map((entry) => [entry.selector, entry]));
+
+/** The tags of a template in order, with those of the application's own components in their place. */
+function flatten(html, seen = new Set()) {
+  return [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g)].flatMap(
+    ([, name, attributes]) => {
+      const own = bySelector.get(name);
+      const inner = own && !seen.has(own) ? flatten(own.template, new Set([...seen, own])) : [];
+      return [{ name, attributes }, ...inner];
+    },
+  );
+}
+
+const GOES_BACK =
+  /\b(undo|discard|revert|back|close|desfazer|descartar|voltar|fechar)\b|fa-(arrow-left|rotate-left|undo|trash)/i;
+
+function checkLayout(entry) {
+  const base = rootBase(entry);
+  const add = (message, line = entry.templateLine, file = entry.templateFile) => report('LAYOUT', file, line, message);
+
+  if (base === 'FormView')
+    for (const line of entry.editStarts ?? [])
+      add('beginEdit() in a form view; a saved record opens read-only and Edit unlocks it', line, entry.file);
+  if (entry.template === undefined || !['FormView', 'ListView', 'TabViewList'].includes(base)) return;
+
+  const [, ribbonHtml = ''] = /<ng-template\s[^>]*#ribbon\b[^>]*>([\s\S]*?)<\/ng-template>/.exec(entry.template) ?? [];
+  const ribbon = flatten(ribbonHtml);
+  const at = (button) => ribbon.findIndex((tag) => tag.name === `framework-button-${button}`);
+  const inOrder = (buttons) => {
+    const places = buttons.map(at).filter((place) => place >= 0);
+    return places.every((place, i) => i === 0 || places[i - 1] < place);
+  };
+  const content = entry.template.replace(ribbonHtml, '');
+
+  if (/<h[1-3]\b/.test(content)) add('a heading in the page; the tab, breadcrumbs and title bar name it');
+
+  if (base === 'FormView') {
+    for (const button of ['edit', 'save']) if (at(button) < 0) add(`no framework-button-${button} in the ribbon`);
+    if (at('delete') >= 0) add('Delete on a record; it belongs on the list');
+    if (!inOrder(['new', 'edit', 'save'])) add('the order is New, Edit, Save');
+    for (const { attributes } of ribbon.filter((tag) => tag.name === 'framework-button')) {
+      const word = GOES_BACK.exec(attributes)?.[0];
+      if (word)
+        add(`a ribbon button with "${word}"; Edit turns into Cancel, Delete is on the list, breadcrumbs go back`);
+    }
+    const body = flatten(content);
+    for (const part of ['lib-group-scroll-spy', 'lib-group-accordion'])
+      if (!body.some((tag) => tag.name === part)) add(`a record without <${part}>`);
+    return;
+  }
+
+  for (const button of ['refresh', 'export']) if (at(button) < 0) add(`no framework-button-${button} in the ribbon`);
+  if (base === 'TabViewList' && at('new') >= 0 && at('delete') < 0) add('no framework-button-delete in the ribbon');
+  if (!inOrder(['new', 'open-record', 'delete'])) add('the order is New, Open, Delete');
+  if (!inOrder(['filters', 'refresh', 'export'])) add('the order is Filter, Refresh, Export');
+}
+
+for (const entry of classes.values()) checkLayout(entry);
 
 // ---------------------------------------------------------------------------------------------
 // Output

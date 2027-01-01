@@ -3,7 +3,7 @@
 What breaks each rule, what is allowed, and how to fix it. Code for the fixes is in
 [patterns.md](patterns.md).
 
-Contents: [SETUP](#setup) · [NAV](#nav) · [VIEW](#view) · [AUDIT](#audit) · [BUTTON](#button) ·
+Contents: [SETUP](#setup) · [NAV](#nav) · [VIEW](#view) · [LAYOUT](#layout) · [AUDIT](#audit) · [BUTTON](#button) ·
 [FILTER](#filter) · [SELECT](#select) · [CMP](#cmp) · [CODE](#code)
 
 ## SETUP
@@ -96,6 +96,29 @@ Breaks the rule:
 **Allowed:** a small lookup collection with no record page, such as units, can be a list alone; its
 ribbon then has no New or Open. A small edit inside a record can be a modal based on `ViewModal`,
 `MultiEditorModal` or `MultiSelectModal`.
+
+## LAYOUT
+
+The users know the two views from every other application. The same button in another place, or a
+record that opens in another state, makes them stop and look. [showcase.md](showcase.md) has every
+detail. These are the ones that go wrong most:
+
+- A list without Delete or Export, while the application can delete or export in some other way.
+- Buttons in another order: it is New, Open, Delete, and then Filter, Refresh, Export.
+- Delete on a record. It belongs on the list.
+- An Undo, Discard, Back or Close button on a record. Edit turns into Cancel, which does that.
+- A record that opens ready to edit, or a page that calls `beginEdit()` for a saved record.
+- Breadcrumbs that are hidden, always or on the first page of a tab.
+- A record without `lib-group-scroll-spy`, or with fields outside a `lib-group-accordion`.
+- A title, a summary or a maximum width that the page adds around the grid or the form.
+- A phone version of a page, with its own buttons, menu or order.
+
+**Allowed:** more ribbon groups for the application's own actions, after the standard ones. A lookup
+list with the General group alone. No Edit or Save on a record the user may not change. A button the
+backend has no action for: list it under open questions.
+
+An application may have chosen something else on purpose, and say so in its notes. It is still a
+finding. Report it with the reason the notes give.
 
 ## AUDIT
 
