@@ -119,7 +119,7 @@ export class CustomersDataset extends DataGridDataset {
     return this.customersService.list(parameters);
   }
 
-  // Only with an Export button. The base method throws.
+  // For the Export button. The base method throws.
   public override export(format: string, parameters: IListParameters): Observable<HttpResponse<Blob>> {
     return this.customersService.export(format, parameters);
   }
@@ -136,6 +136,7 @@ Each row needs an `id`. `getData` may return a plain array, but then the grid ha
   selector: 'app-customers-list',
   imports: [
     ButtonDeleteComponent,
+    ButtonExportComponent,
     ButtonNewComponent,
     ButtonOpenRecordComponent,
     ButtonRefreshComponent,
@@ -159,6 +160,7 @@ Each row needs an `id`. `getData` may return a plain array, but then the grid ha
       <lib-ribbon-group [label]="'RibbonGroup-General' | translate">
         <app-customers-filter></app-customers-filter>
         <framework-button-refresh></framework-button-refresh>
+        <framework-button-export fileBaseName="customers"></framework-button-export>
       </lib-ribbon-group>
     </ng-template>
 
@@ -176,6 +178,10 @@ export class CustomersListComponent extends TabViewList<ICustomersList> {
 
 - `onDelete()` runs on every render, so it must return a **cold** observable, such as an `HttpClient`
   call. Never subscribe or change state in it.
+- Keep the buttons and their order as they are here. See [the list view](showcase.md#list-view).
+- Export offers Excel, PDF, CSV, XML and MHTML. When the backend writes only some of them, pass those:
+  `[options]="[{ icon: 'fa-file-csv', id: 'csv', label: 'Button-Export-CSV' }]"`, from a field.
+- A delete that the backend refuses shows its reason in the dialog when the error's body is a string.
 - Offer only the buttons that lead somewhere. A list without a record page has no New or Open.
 - A double click already opens the record, through the Open button. Do not add a handler.
 - `allowedActions` values are the backend's action names. Take them from the application; leave the
@@ -263,6 +269,8 @@ export class CustomersDataProvider extends DataProviderService<ICustomer> {
     CatalogSelectComponent,
     FormGroupComponent,
     FormInputGroupComponent,
+    GroupAccordionComponent,
+    GroupScrollSpyComponent,
     ReactiveFormsModule,
     RibbonGroupComponent,
     TranslatePipe,
@@ -277,18 +285,22 @@ export class CustomersDataProvider extends DataProviderService<ICustomer> {
       </lib-ribbon-group>
     </ng-template>
 
-    <form ngNoForm [formGroup]="dataForm">
-      <lib-form-group label="Customers-FormGroup-General">
-        <lib-form-input-group
-          controlName="name"
-          label="Customers-Field-Name"
-          [maxLength]="200"
-          [validations]="{ required: 'Customers-Validations-Name-Required' }"
-        ></lib-form-input-group>
-        <lib-form-input-group controlName="isActive" label="Customers-Field-IsActive" type="checkbox">
-        </lib-form-input-group>
-      </lib-form-group>
-    </form>
+    <lib-group-scroll-spy>
+      <form ngNoForm [formGroup]="dataForm">
+        <lib-group-accordion [label]="'Customers-Section-Details' | translate">
+          <lib-form-group label="Customers-FormGroup-General">
+            <lib-form-input-group
+              controlName="name"
+              label="Customers-Field-Name"
+              [maxLength]="200"
+              [validations]="{ required: 'Customers-Validations-Name-Required' }"
+            ></lib-form-input-group>
+            <lib-form-input-group controlName="isActive" label="Customers-Field-IsActive" type="checkbox">
+            </lib-form-input-group>
+          </lib-form-group>
+        </lib-group-accordion>
+      </form>
+    </lib-group-scroll-spy>
   `,
 })
 export class CustomersFormComponent extends FormView<ICustomer> {
@@ -302,14 +314,20 @@ export class CustomersFormComponent extends FormView<ICustomer> {
 ```
 
 - `FormService` is provided here, on the form view.
-- The form opens read-only for a saved record. Do not disable fields yourself to get that.
+- The form opens read-only for a saved record. Do not disable fields yourself to get that, and do not
+  call `beginEdit()` to skip it: the Edit button would still say Edit.
+- There is no Delete and no Undo here. Delete is on the list, and Edit turns into Cancel. See
+  [the details view](showcase.md#details-view).
+- A custom field in the `template` of `lib-form-input-group` must show text in view mode. It reads
+  `FormService.isEditMode`, which is a signal inside.
 - Save sends the form's raw value. Only fields with a control are sent; a value the API needs back,
   such as a row version, needs a control without a field.
 - Only the errors named in `validations` show a text. The others turn the field red without a word. A
   number field reports `numberInvalid`, and `min` and `max` from its own inputs, so it needs no
   `Validators.min`.
-- For a long form, wrap it in `lib-group-scroll-spy` and split it in `lib-group-accordion`s. Their
-  `label` is not translated for you.
+- Every form is in `lib-group-scroll-spy`, with its parts in `lib-group-accordion`s, also when there is
+  only one. Their `label` is not translated for you. A group placed directly in an accordion gets
+  its column by itself.
 
 ## Catalog select
 
@@ -426,7 +444,8 @@ protected onBlock(confirm: ConfirmModalComponent): void {
 - Put the modal **outside** the form. Inside it, opening the modal resets the form.
 - Finish with `updateModel()` and the record the API answers. That refreshes the form, the title, the
   child lists and the Views menu.
-- After deleting the open record, call `tabService.navigateBackOrCloseActiveTab()` instead.
+- An action that takes the record away ends with `tabService.navigateBackOrCloseActiveTab()` instead.
+  A plain delete is not one of these: it is on the list.
 - `framework-button` here is `ButtonComponent` from `@zambon-dev/ui/framework`, and `lib-button` is
   `ButtonComponent` from `@zambon-dev/ui/library`. Alias one of them when you import both.
 

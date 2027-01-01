@@ -24,20 +24,22 @@ happen to see elsewhere in one line each, and do not change it.
 
 ## The rules
 
-| Rule   | The application must                                                                                              |
-| ------ | ----------------------------------------------------------------------------------------------------------------- |
-| SETUP  | Use `@zambon-dev/ui`, with the shell, reuse strategy, styles and translations wired up.                           |
-| NAV    | Open every page in a tab, from the sidebar or `TabService`. No `Router.navigate`, `routerLink` or own menus.      |
-| VIEW   | Make every page a list view or a details view, on the framework's shells and base classes.                        |
-| AUDIT  | Give every details view of an auditable entity the audit history as a child view.                                 |
-| BUTTON | Put every page action in the ribbon, as a framework button. No loose buttons in a view.                           |
-| FILTER | Filter grids only through the Filters button in the ribbon. No filter fields or filter buttons around the grid.   |
-| SELECT | Use `lib-catalog-select` for every dropdown. Entries come from an endpoint, or from the frontend for a fixed set. |
-| CMP    | Use the library's component wherever one exists. Custom UI only where the library has nothing similar.            |
-| CODE   | Follow the library's conventions for translations, signals and theme tokens.                                      |
+| Rule   | The application must                                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| SETUP  | Use `@zambon-dev/ui`, with the shell, reuse strategy, styles and translations wired up.                                        |
+| NAV    | Open every page in a tab, from the sidebar or `TabService`. No `Router.navigate`, `routerLink` or own menus.                   |
+| VIEW   | Make every page a list view or a details view, on the framework's shells and base classes.                                     |
+| LAYOUT | Build lists and records like the App Showcase: the same buttons in the same order, breadcrumbs, read-only records, scroll spy. |
+| AUDIT  | Give every details view of an auditable entity the audit history as a child view.                                              |
+| BUTTON | Put every page action in the ribbon, as a framework button. No loose buttons in a view.                                        |
+| FILTER | Filter grids only through the Filters button in the ribbon. No filter fields or filter buttons around the grid.                |
+| SELECT | Use `lib-catalog-select` for every dropdown. Entries come from an endpoint, or from the frontend for a fixed set.              |
+| CMP    | Use the library's component wherever one exists. Custom UI only where the library has nothing similar.                         |
+| CODE   | Follow the library's conventions for translations, signals and theme tokens.                                                   |
 
 [references/rules.md](references/rules.md) defines each rule: what breaks it, the exceptions, the
-fix. Read it before you judge anything. [references/patterns.md](references/patterns.md) has the
+fix. Read it before you judge anything. [references/showcase.md](references/showcase.md) lists every
+detail of the two views, for the LAYOUT rule. [references/patterns.md](references/patterns.md) has the
 code to copy. [references/components.md](references/components.md) maps a need to a component.
 
 **These rules win over the examples in the library's documentation.** The docs also show each
@@ -79,7 +81,10 @@ rows.
 ### 3. Review every page
 
 Work from the page list, not from the candidates. Open each page's class, template, dataset, data
-provider and the components it uses, and judge it against every rule. Also check for routes the
+provider and the components it uses, and judge it against every rule. For LAYOUT, go through
+`showcase.md` line by line, with the list view for a list and the details view for a record. A page
+whose parts come from a shared base or ribbon component still needs the check: look at what ends up
+on the screen. Also check for routes the
 scanner could not follow: compare its page list with the route files and the sidebar menu.
 
 Then review the components no page uses directly: modals, shared folders, the layout.
@@ -101,7 +106,10 @@ is the moment to fix them, but do not count them against compliance.
 Several of the worst defects do not show in the code: a session that cannot renew itself, a reload
 that lands on another page, a tab whose title never loads. When the application can start, run it even
 in review mode, with a fake API if the real one is out of reach. At least: open each list from the
-menu, reload the page on a list and on a record, and look at the console.
+menu, reload the page on a list and on a record, and look at the console. Take a screenshot of each
+list and record and hold it against `showcase.md`, and against the App Showcase when you can open it.
+Hidden breadcrumbs or a record that opens ready to edit are seen at once there, and are easy to miss
+in the code.
 
 Without a backend, sign in by putting an unexpired JWT in `token` and any name in `username` in
 `localStorage`, and answer `POST <BASE_URL>/Authentication/GetActions` with an array of action names.
@@ -126,7 +134,7 @@ Library: @zambon-dev/ui <version>. Pages reviewed: <n> of <n>.
 
 ## Pages
 
-| Page | Type | NAV | VIEW | AUDIT | BUTTON | FILTER | SELECT | CMP | CODE |
+| Page | Type | NAV | VIEW | LAYOUT | AUDIT | BUTTON | FILTER | SELECT | CMP | CODE |
 
 <One row per page of the application, without the library's own views such as the audit history. In a
 cell: ok, the number of findings, "n/a", or "?" when it could not be decided.>
@@ -199,7 +207,9 @@ Some changes come with the library. Tell the user about them, and do not work ar
 
 - Save stays on the record. "Save & Close" returns to the list.
 - The list stays alive behind the record, so it shows the old values after a save until Refresh.
-- A record opens read-only, and Edit unlocks it.
+- A record opens read-only, and Edit unlocks it. An application that opened records ready to edit
+  changes here, even when that was on purpose.
+- Deleting moves from the record to the list.
 
 ### 7. Verify
 
@@ -207,7 +217,7 @@ Some changes come with the library. Tell the user about them, and do not work ar
 2. Run the scanner again. Explain every candidate that is left, with the exception it falls under.
 3. Run the application, as in step 4. A build does not catch these: open the list from the
    menu, open a record, switch to the audit view and back, press New, Edit and Save, apply and clear
-   a filter, open two tabs and switch between them. Look for errors in the console,
+   a filter, delete a row, export the list, open two tabs and switch between them. Look for errors in the console,
    `NullInjectorError` above all.
 4. Report again with the same structure. Say what you ran and what you could not run.
 
